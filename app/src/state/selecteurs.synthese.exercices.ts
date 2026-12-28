@@ -11,7 +11,7 @@ import { decalerMois } from '../domain/calculs/periode';
 import { previsionDuMois } from '../domain/calculs/prevision';
 import { type Euros, type Mois, type Resolution, euros } from '../domain/types';
 import type { Faits } from './schema';
-import { dateDuJour, moisCourant, recettesEncaissees } from './selecteurs';
+import { caEncaisseEntre, dateDuJour, moisCourant } from './selecteurs';
 import { moisEnChiffres } from './selecteurs.activite';
 import { joursDuMoisJusquA } from './selecteurs.activite.annee';
 import {
@@ -124,7 +124,7 @@ export function moisDesExercices(
     const r = beneficeNetEntre(source, m, m, date, 'repartie');
     return {
       mois: m, prevu: m >= m0,
-      chiffreDAffaires: euros(recettesEncaissees(source).filter((x) => x.encaisseeLe.startsWith(m)).reduce((t, x) => t + x.montant, 0)),
+      chiffreDAffaires: caEncaisseEntre(source, m, m),
       net: r.statut === 'refuse' || r.valeur.composition.impot === null ? null : r.valeur.composition.benefice
     };
   };

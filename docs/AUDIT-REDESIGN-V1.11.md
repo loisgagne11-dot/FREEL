@@ -2648,6 +2648,14 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 |---|---|---|
 | Simulateurs › CFE | Une ligne « Commune du siège » en tête, sous laquelle un lien mène à l'adresse ; base et taux ne répètent plus son nom | Demande du 28/12, soumise sur capture |
 
+## 28/12 — Lot 134, un seul chiffre d'affaires
+
+| Écran | Ce qui change | Conformité |
+|---|---|---|
+| Analyse, « Ce qui entre et ce qui sort » | « en k€ TTC », « Entré, TTC » et une ligne dessous | Libellés seuls, relus au bureau et à 390 px |
+| Simulateurs | La précision sous le chiffre d'affaires | Libellés seuls, relus au bureau et à 390 px |
+| Pilote, Synthèse | « projetés au 31 décembre » | Libellés seuls |
+
 ## 28/12 — Lot 129, voir le mot de passe
 
 Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montants. La planche `connexion.html` ne le montre pas : ajout demandé par le propriétaire après sa validation.

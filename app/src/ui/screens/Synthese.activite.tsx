@@ -112,7 +112,7 @@ function TeteCa({ s }: { readonly s: ModeleSynthese }) {
       <h2 className={st.lab}>Chiffre d’affaires encaissé en {s.annee}, hors taxes</h2>
       <p className={st.gros}><Montant>{eur(s.caADate)}</Montant></p>
       {p.statut === 'refuse' ? <Motif>{p.motif}</Motif>
-        : <p className={st.suite}><b>≈&nbsp;<Montant>{eur(p.valeur.composition.encaisse)}</Montant></b> au 31 décembre</p>}
+        : <p className={st.suite}><b>≈&nbsp;<Montant>{eur(p.valeur.composition.encaisse)}</Montant></b> projetés au 31 décembre</p>}
     </div>
   );
 }

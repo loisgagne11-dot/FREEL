@@ -68,7 +68,7 @@ export function Reperes({ s }: { readonly s: SyntheseBanque }) {
   const debut = s.identite.debutActivite;
   return (
     <div className={st.reperes}>
-      <Repere libelle={`Chiffre d’affaires ${e.annee}`} valeur={r === null ? '—' : <E v={r.composition.encaisse} />}>encaissé {duree(e, s)}</Repere>
+      <Repere libelle={`Chiffre d’affaires HT ${e.annee}`} valeur={r === null ? '—' : <E v={r.composition.encaisse} />}>encaissé {duree(e, s)}</Repere>
       <Repere libelle={`Bénéfice avant impôt ${e.annee}`} valeur={r === null ? '—' : <E v={r.composition.beneficeAvantImpot} />}>
         {r !== null && r.composition.encaisse > 0 && <>{pct(r.composition.beneficeAvantImpot / r.composition.encaisse)} du chiffre d’affaires</>}
       </Repere>
@@ -361,7 +361,7 @@ export function ClientsEtRegime({ s }: { readonly s: SyntheseBanque }) {
       )}
       <Ligne libelle="Délai de règlement médian">{c.delaiMedian === null ? 'pas encore mesuré' : `${c.delaiMedian} jours`}</Ligne>
       {c.enRetard > 0 && <Ligne libelle="Factures en retard"><E v={c.enRetard} /></Ligne>}
-      {ca !== null && prevu !== undefined && <Ligne libelle={`Chiffre d’affaires prévu en ${prevu.annee}`}><E v={ca} /></Ligne>}
+      {ca !== null && prevu !== undefined && <Ligne libelle={`Chiffre d’affaires HT prévu en ${prevu.annee}`}><E v={ca} /></Ligne>}
       {s.regime.plafond.statut !== 'refuse' && <Ligne libelle="Plafond du régime micro, HT"><Montant>{eur(s.regime.plafond.valeur)}</Montant></Ligne>}
       {(s.regime.perduEn !== null || ca !== null) && (
         <Ligne libelle={`Régime micro en ${s.regime.perduEn ?? annee + 2}`}>{s.regime.perduEn === null ? 'conservé' : 'perdu au 1ᵉʳ janvier'}</Ligne>

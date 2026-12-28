@@ -126,7 +126,7 @@ function Projete() {
     ['Encaissé à ce jour, hors taxes', v.encaisse],
     ['+ Factures envoyées', v.attenduFactures],
     ['+ Planning signé', v.attenduPlanning],
-    ['= Chiffre d’affaires encaissé, projeté', c.encaisse]
+    ['= Chiffre d’affaires HT, projeté au 31 décembre', c.encaisse]
   ];
   return (
     <div className={st.detail}>

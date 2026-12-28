@@ -5,12 +5,13 @@ import { bilanDe, dansLaListe } from '../domain/calculs/partiesDesFactures';
 import { periodeCourante } from '../domain/calculs/periode';
 import { etatDesFactures } from '../state/selecteurs.factures';
 import { suivisDesPaiements } from '../state/selecteurs.ecartsPaiement';
-import { beneficeNetDeLAnnee, beneficeNetProjete } from '../state/selecteurs.analyse';
+import { beneficeNetDeLAnnee, beneficeNetProjete, realiseEtEncaisse } from '../state/selecteurs.analyse';
 import { etatDuCarnet } from '../state/selecteurs.carnet';
 import { vueClients } from '../state/selecteurs.clients';
 import { resteASortir } from '../state/selecteurs.dette';
 import { moisConnus } from '../state/selecteurs.moisParMois';
 import { etatPilote } from '../state/selecteurs.pilote';
+import { caDeLAnnee } from '../state/selecteurs.pipeline';
 import { revenuDeLAnnee } from '../state/selecteurs.simulateurs';
 import { synthese } from '../state/selecteurs.synthese';
 import { syntheseBanque } from '../state/selecteurs.synthese.banque';
@@ -51,6 +52,10 @@ describe.each(DATES.map((d) => ({ jour: isoDe(d) as string, d })))('les pages s�
   it('chiffre d’affaires encaissé, et projeté au 31 décembre', () => {
     const p = valeur(plafondDeLAnnee(f, d));
     memes({ pilote: p.encaisse, analyse: valeur(beneficeNetProjete(f, d)).encaisse, synthese: s.caADate });
+    // Une seule source : le CA de l'année, encaissé, attendu, projeté (28/12).
+    const ca = caDeLAnnee(f, annee, d);
+    memes({ source: ca.encaisse, pilote: p.encaisse, analyse: realiseEtEncaisse(f, d).encaisseADate, simulateur: revenuDeLAnnee(f, annee, {}, d).caEncaisse });
+    memes({ source: ca.projete, compte: ca.encaisse + ca.attendu });
     memes({ pilote: p.projete, synthese: s.projeteSeuils, simulateur: revenuDeLAnnee(f, annee, {}, d).ca ?? 0 });
   });
 

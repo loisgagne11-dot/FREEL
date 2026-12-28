@@ -5,7 +5,7 @@ import type { Faits } from '../../state/schema';
 import { prerempliDuComparateurReel } from '../../state/selecteurs.comparateurReel';
 import { foyerDuComparateur, lireNombre, type RevenuDUneAnnee } from '../../state/selecteurs.simulateurs';
 import { dateLongue } from '../format';
-import { Euro, Ligne, LigneSaisie, nombre, Reponse, Seuil } from './Outils.pieces';
+import { Euro, Ligne, LigneSaisie, NatureDuCa, nombre, Reponse, Seuil } from './Outils.pieces';
 import s from './Outils.module.css';
 
 export interface SaisiesReel { readonly frais?: string; readonly cfe?: string }
@@ -91,7 +91,7 @@ export function SimulateurReel({ faits, revenu: r, cfeEstimee, saisies, onSaisie
           </tbody>
         </table>
         <div className={s.lignes}>
-          <Ligne nom="Chiffre d’affaires" precision={<button type="button" className={s.lien} onClick={onRevenus}>Le changer</button>}><Euro m={r.entrees.ca} /></Ligne>
+          <Ligne nom="Chiffre d’affaires HT" precision={<><NatureDuCa r={r} />. <button type="button" className={s.lien} onClick={onRevenus}>Le changer</button></>}><Euro m={r.entrees.ca} /></Ligne>
           <Ligne nom="Bénéfice imposable au réel"><Euro m={reel.beneficeImposable} /></Ligne>
           <LigneSaisie nom={`CFE de ${annee}`} valeur={saisies.cfe ?? (cfeDesFaits === null ? '' : nombre(Math.round(cfeDesFaits)))}
             precision={saisies.cfe !== undefined ? undefined : p.cfe !== null ? 'ton avis'

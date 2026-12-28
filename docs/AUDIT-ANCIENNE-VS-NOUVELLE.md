@@ -1616,6 +1616,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Savoir de quelle commune viennent la base et le taux | 🟢 gardé | Sur sa propre ligne, avec l'adresse à un lien |
 
+## 28/12 — Lot 134, un seul chiffre d'affaires
+
+| Fonction | État | Où |
+|---|---|---|
+| Lire le CA encaissé et le CA projeté de l'année | 🟢 conservé | Une source, `caDeLAnnee` |
+| Savoir si deux années de suite dépassent le seuil micro | 🟢 corrigé | Au seuil de l'année dont le régime se joue |
+
 ## 28/12 — Lot 129, voir le mot de passe
 
 | Fonction | État | Où |

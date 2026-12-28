@@ -216,12 +216,12 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
      deux années au-dessus, le réel s'applique d'office et il n'y a rien à
      comparer. Une année inconnue (l'activité n'existait pas) compte comme
      « sous le plafond » : on ne sort pas du micro sur une année qu'on n'a pas eue. */
-  const audessus = (recettes: Euros | null, annee: number): boolean => {
+  const audessus = (recettes: Euros | null, annee: number, regimeEn: number): boolean => {
     if (recettes === null) return false;
-    const r = depasseLePlafond(recettes, mois(`${annee}-12`), e.type, e.debutActivite);
+    const r = depasseLePlafond(recettes, mois(`${annee}-12`), e.type, e.debutActivite, regimeEn);
     return estUtilisable(r) && r.valeur;
   };
-  if (audessus(e.recettesN1, e.annee - 1) && audessus(e.recettesN2, e.annee - 2)) {
+  if (audessus(e.recettesN1, e.annee - 1, e.annee) && audessus(e.recettesN2, e.annee - 2, e.annee)) {
     return {
       statut: 'refuse',
       motif: `Tes recettes de ${e.annee - 2} et de ${e.annee - 1} dépassent le plafond du micro : `
@@ -264,7 +264,7 @@ export function comparerMicroEtReel(e: EntreesComparateurReel): Resolution<Compa
   const base = calculer(e, e.frais, p);
   if (base === null) return { statut: 'refuse', motif: 'Abattement du micro introuvable.' };
   const valeur: ComparaisonReel = {
-    ...base, fraisDEquilibre: chercherEquilibre(e, p), depasseLePlafond: audessus(e.recettes, e.annee)
+    ...base, fraisDEquilibre: chercherEquilibre(e, p), depasseLePlafond: audessus(e.recettes, e.annee, e.annee + 1)
   };
 
   const hypothese = lus.find((r) => r.statut === 'hypothese');
