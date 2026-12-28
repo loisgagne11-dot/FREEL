@@ -225,6 +225,9 @@ describe('la CFE', () => {
     await ouvrir('/cfe');
     await waitFor(() => expect(valeur('Taux')).toBe('25'));
     expect(valeur('Base minimum')).toBe('600');
+    // La commune retenue se lit sur sa propre ligne, et l'adresse dont elle vient est à un lien.
+    expect(screen.getByText('Commune du siège').parentElement?.textContent).toMatch(/Commune du siège.*Ville-Test/u);
+    expect(screen.getByRole('link', { name: 'Voir l’adresse' }).getAttribute('href')).toBe('#/reglages/profil');
     // 600 × 25 % = 150, plus 3 % = 154,5 — l'année suivante dit aussi son montant.
     expect(texte()).toMatch(/À payerau plus tard le 15 décembre 2026 ?≈ 155 €/u);
     expect(screen.getByRole('link', { name: 'Saisir l’avis' }).getAttribute('href')).toBe('#/obligations/cfe-paiement-2026');
