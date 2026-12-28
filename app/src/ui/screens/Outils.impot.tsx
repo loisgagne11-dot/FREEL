@@ -8,7 +8,7 @@ import { vlAu } from '../../state/selecteurs';
 import { type ChampFoyer, revenuDeLAnnee, type SaisiesImpot, type Situation } from '../../state/selecteurs.simulateurs';
 import { dateLongue } from '../format';
 import { Escalier, placeAuDessus } from './Outils.escalier';
-import { Euro, Ligne, LigneSaisie, nombre, pourcent, Titre, Total } from './Outils.pieces';
+import { Euro, Ligne, LigneSaisie, NatureDuCa, nombre, pourcent, Titre, Total } from './Outils.pieces';
 import s from './Outils.module.css';
 
 /** Le site, pas l'adresse entière : deux URL de quatre-vingts caractères au milieu d'une phrase (contrôle du lot 30). */
@@ -52,7 +52,7 @@ export function SimulateurImpot({ faits, annee, saisies, onSaisies, maintenant, 
         </>}>{`Ton revenu de ${annee}`}</Titre>
         <div className={s.lignes}>
           {champ('ca', 'Chiffre d’affaires HT', base.ca,
-            saisies.ca === undefined && r.caPrevu > 0 ? <>dont <Euro m={r.caPrevu} /> prévus</> : undefined)}
+            <NatureDuCa r={r} />)}
           {detail.statut !== 'refuse' && (
             <Ligne nom={`Abattement de ${pourcent(detail.valeur.tauxAbattement, 0)}`}><Euro m={detail.valeur.revenuActivite - e.ca} /></Ligne>
           )}

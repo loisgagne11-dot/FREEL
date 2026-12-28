@@ -14,7 +14,8 @@ celui des sommes reçues, une dépense celle qui est payée.
 |---|---|---|
 | **Chiffre d'affaires encaissé (CA HT)** | Les sommes reçues des clients sur la période, hors TVA. | La TVA collectée (elle se reverse) ; ce qui est facturé mais pas encore payé. |
 | **CA projeté au 31/12** | L'encaissé, plus les factures envoyées à leur échéance et le planning signé au délai de paiement du client. | Les prospects ; toute tendance prolongée. |
-| **CA prévu (Analyse)** | Le rythme de chaque mission à son tarif, moins les congés de l'année (Réglages › Activité) répartis sur douze mois en part des jours ouvrés, au mois où le client doit payer. | Ce qui a été réellement travaillé, posé ou facturé : c'est la projection. |
+| **Entré, TTC** | Tout ce que les clients ont versé sur le compte, TVA comprise. Il s'écrit toujours avec « TTC », et nomme le CA encaissé HT qu'il contient. | Ce n'est pas un chiffre d'affaires. |
+| **CA prévu (Analyse)** | Les jours de chaque mission à son tarif, au rythme ou posés un par un, moins les congés de l'année (Réglages › Activité) répartis sur douze mois en part des jours ouvrés, au mois où le client doit payer. | Ce qui a été réellement travaillé, posé ou facturé : c'est la projection. |
 | **Cotisations sociales** | Ce que l'URSSAF prend sur l'encaissé, au taux de chaque mois (ACRE comprise). | — |
 | **CFP** | La contribution à la formation professionnelle : un pourcentage de l'encaissé, payé à l'URSSAF avec les cotisations. | Une dépense de formation : celle-là est une dépense. |
 | **CFE** | La cotisation foncière des entreprises, d'après son avis. Sans avis, dans les provisions et le prévu : la base et le taux publiés pour la commune du siège, marqués « estimée » (décision 67). | Un montant deviné : si la commune ne publie pas sa base, elle n'est pas comptée, et l'écran le dit. |
@@ -84,6 +85,8 @@ porte pas.
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
 | **Passage à la TVA** | Le jour où la franchise cesse : celui de l'encaissement qui dépasse le seuil majoré, ou le 1ᵉʳ janvier qui suit un dépassement du seuil de base. Se compte hors taxes, prorata compris l'année de création. | Les clients établis hors de France, les activités exonérées. |
 | **TVA récupérée** | La TVA des achats payés sur la période que la loi laisse déduire, pièce à l'appui. Jamais celle d'un billet de transport de personnes ; pas celle d'un « Déplacement » tant qu'on n'a pas dit si c'en était un. | La TVA autoliquidée sur un achat hors de France : due et déduite ensemble, elle se dit à part. |
+| **Ce qui revient** | À Achats : le TTC payé des dépenses suivies, et de celles que deux mois voisins montrent chez le même marchand à 1 € près. « Par mois en ce moment » est leur coût d'un an divisé par douze. | Un restaurant, même pris deux fois au même prix ; un abonnement arrêté, dans le « par mois en ce moment ». |
+| **Ponctuel** | À Achats : le dépensé moins ce qui revient. | — |
 
 ## L'activité
 

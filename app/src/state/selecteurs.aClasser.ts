@@ -2,6 +2,7 @@ import { cleDeLibelle } from '../domain/calculs/banque.regles';
 import { ecrituresRattachees } from '../domain/calculs/banque.regroupements';
 import { estUneDesSiennes } from '../domain/calculs/depenses.prevues';
 import type { Faits } from './schema';
+import { lecteurDeCategories } from './selecteurs.categories';
 import { fournisseurDepuisLibelle } from './selecteurs.achats.suivi';
 
 /** Les achats d'un même commerçant que rien ne dit encore : repas, matériel, autre chose. */
@@ -20,10 +21,12 @@ export interface AchatsAClasser {
  * « la sélection ne me permet pas de classer un repas comme repas » (propriétaire, 23/12).
  */
 export function achatsAClasser(faits: Faits): readonly AchatsAClasser[] {
+  // Ce que le libellé ou un autre achat dit déjà ne se demande plus.
+  const lire = lecteurDeCategories(faits);
   const rattachees = ecrituresRattachees(faits);
   const groupes = new Map<string, AchatsAClasser>();
   for (const d of faits.depenses) {
-    if ((d.categorie ?? null) !== null || !rattachees.has(d.id) || faits.depensesRecurrentes.some((r) => estUneDesSiennes(d, r))) continue;
+    if (lire(d).categorie !== null || !rattachees.has(d.id) || faits.depensesRecurrentes.some((r) => estUneDesSiennes(d, r))) continue;
     const chez = fournisseurDepuisLibelle(d.fournisseur) || d.libelle || 'Sans libellé';
     const cle = cleDeLibelle(chez) ?? chez;
     const g = groupes.get(cle);

@@ -3,7 +3,7 @@
     "Jeu des captures et des tests : `app/scripts/capturer-app.mjs` le charge,",
     "horloge figée au 10 juin 2026, pour rendre nos écrans toujours pareils.",
     "Ce n'est PLUS le mode démo de l'application : `state/demonstration.ts` le",
-    "construit pour le jour où on l'ouvre (lot 138).",
+    "construit pour le jour où on l'ouvre (lot 142).",
     "",
     "Il montre une activité SEREINE : déclarations à jour, provisions couvertes,",
     "quelques mois d'autonomie, une facture à relancer. Ses chiffres se tiennent",
@@ -15,7 +15,7 @@
     "invalide) — invariant n°6 : le dépôt est public, aucune donnée personnelle",
     "n'y entre."
   ],
-  "version": 53,
+  "version": 54,
   "entreprise": {
     "nom": "Atelier de démonstration",
     "prenom": "Camille",

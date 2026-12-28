@@ -5,7 +5,7 @@ import { dateLongue, eur, eurExact } from '../format';
 import { Montant } from '../components/Montant';
 import { DateDuSolde } from './Config.ancrage';
 import { Ligne, TitreSection } from './Config.ligne';
-import { DepensesQuiReviennent, ReglesDuReleve } from './Config.regles';
+import { ClasseToutSeul, DepensesQuiReviennent } from './Config.regles';
 import styles from './Config.module.css';
 
 /**
@@ -45,6 +45,7 @@ export function Tresorerie() {
   const definirSoldeInitial = useFaits((e) => e.definirSoldeInitial);
   const suivi = soldeEstSuivi(faits);
   const regles = faits.reglesClassement.length;
+  const actives = [...faits.depensesRecurrentes].filter((d) => d.jusquAu === null).sort((a, b) => b.montantTtc - a.montantTtc);
   return (
     <section className={styles.carte}>
       <TitreSection titre="Trésorerie" info={<>
@@ -64,10 +65,15 @@ export function Tresorerie() {
           onChange={(e) => definirSoldeInitial(euros(Number(e.target.value) || 0))} />
         <DateDuSolde />
       </Ligne>
-      <Ligne id="regles" libelle="Règles de classement" large
-        valeur={regles === 0 ? null : `${regles} règle${regles > 1 ? 's' : ''}`} vide="aucune pour l’instant">
+      <Ligne id="recurrentes" libelle="Dépenses qui reviennent" large
+        valeur={actives.length === 0 ? null : `${actives.length} dépense${actives.length > 1 ? 's' : ''}`} vide="aucune"
+        detail={actives.length === 0 ? undefined : actives.slice(0, 2).map((d) => d.libelle).join(', ') + (actives.length > 2 ? '…' : '')}>
         <DepensesQuiReviennent />
-        <ReglesDuReleve />
+      </Ligne>
+      <Ligne id="regles" libelle="Ce que FREEL classe tout seul" large
+        valeur={regles === 0 ? null : `${regles} ligne${regles > 1 ? 's' : ''}`} vide="rien pour l’instant"
+        detail={regles === 0 ? undefined : 'd’après tes réponses'}>
+        <ClasseToutSeul />
       </Ligne>
     </section>
   );

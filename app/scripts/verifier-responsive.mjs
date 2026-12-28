@@ -407,6 +407,22 @@ for (const taille of TAILLES) {
       );
     }
 
+    // Une fois par taille : le menu des thèmes s'aligne sur la BARRE au téléphone.
+    // Barre en `static`, il s'ouvrait sous le bas de l'écran — `aria-expanded`
+    // à vrai, tests verts, et rien de visible (lot 135).
+    if (ecran === ECRANS[0]) {
+      const bouton = page.getByRole('button', { name: 'Changer de thème' });
+      await bouton.click();
+      const boite = await page.locator('header[aria-label="Barre du haut"] [role="group"][aria-label="Thème"]').boundingBox();
+      const fenetre = page.viewportSize();
+      constate(
+        boite !== null && fenetre !== null && boite.x >= 0 && boite.y >= 0 && boite.x + boite.width <= fenetre.width
+          && boite.y + boite.height <= fenetre.height,
+        `${prefixe} le menu des thèmes s'ouvre dans la fenêtre`
+      );
+      await page.keyboard.press('Escape');
+    }
+
     if (AVEC_CAPTURES) {
       await page.screenshot({
         path: new URL(`../captures/${taille.nom}-${palette}-${ecran.nom}.png`, import.meta.url).pathname

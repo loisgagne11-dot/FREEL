@@ -2642,6 +2642,25 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Écarts de provisions | Dépliés par charge | Conforme ; du plus gros au plus petit |
 | Pilote | Hors planche | La carte la plus courte ne s'étire plus que de 56 px, les noms des parts ne se chevauchent plus |
 
+## 28/12 — Lot 139, l'Analyse après les retours
+
+Planche `direction/analyse-retours-28-decembre.html`, validée le 28/12.
+
+| Élément | Écart avec la planche |
+|---|---|
+| Graphe du versable, trois cartes, volets | Conforme ; au téléphone, les titres des moyennes passent sur deux lignes |
+| Anneau éclaté | Conforme ; au-delà de six clients, la liste en montre cinq et « Voir les autres » |
+| Jours d'un client | Ceux que son montant paie : la planche écrivait les jours posés, 183 pour 146 facturés |
+| Repères de droite | Conforme ; la précision passe sous la valeur quand la colonne est étroite |
+
+## 28/12 — Lot 134, un seul chiffre d'affaires
+
+| Écran | Ce qui change | Conformité |
+|---|---|---|
+| Analyse, « Ce qui entre et ce qui sort » | « en k€ TTC », « Entré, TTC » et une ligne dessous | Libellés seuls, relus au bureau et à 390 px |
+| Simulateurs | La précision sous le chiffre d'affaires | Libellés seuls, relus au bureau et à 390 px |
+| Pilote, Synthèse | « projetés au 31 décembre » | Libellés seuls |
+
 ## 28/12 — Lot 128, la commune de la CFE
 
 | Écran | Ce qui change à l'écran | Maquette |
@@ -2651,6 +2670,25 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 ## 28/12 — Lot 129, voir le mot de passe
 
 Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montants. La planche `connexion.html` ne le montre pas : ajout demandé par le propriétaire après sa validation.
+
+## 28/12 — Lot 136, Achats par catégorie
+
+Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 024 et 1 440 px, en Calme et en Nuit.
+
+| Écran | Ce qui change | Écart avec la planche |
+|---|---|---|
+| Achats, en-tête | Cinq chiffres, deux graphes, à la place de la barre par poste | Aucun |
+| « À ranger » | Les états d'avant, avec la catégorie sur la ligne | Le compte et la TVA restent en colonnes : la planche les avait oubliés |
+| « Par catégorie » | La raison du classement, la pièce, le choix sur la ligne | « Billet de transport » au lieu de « Transport » |
+| « Ce qui revient » | Rythme, prochaine date, prix, coût par an | Une dépense suivie s'ouvre pour être modifiée ; les autres se disent « repérée dans tes achats » |
+| Couleurs | `--achat-revient`, `--achat-ponctuel`, choisies par thème et contrôlées pour les daltonismes | Relevé de Trésorerie : ses couleurs de rubriques n'ont pas changé |
+
+## 28/12 — Lot 135, le thème dans la barre du haut
+
+| Écran | Ce qui change | Conforme à |
+|---|---|---|
+| Barre du haut | Un bouton de thème, à droite de « Masquer les montants » ; au téléphone, entre la synchronisation et « + Nouveau » | `theme-et-classement.html`, 1 |
+| Réglages › Trésorerie | Deux lignes au lieu d'une : « Dépenses qui reviennent », « Ce que FREEL classe tout seul » | `theme-et-classement.html`, 2 |
 
 ## 28/12 — Lot 130, payée en avance ou en retard
 
@@ -2672,6 +2710,6 @@ Planche `premier-envoi.html`. Écarts :
 | Fenêtre, ordinateur | Une croix en plus des boutons | Celle de toutes les fenêtres de FREEL |
 | Un autre appareil a écrit entre-temps | Un état que la planche ne montre pas | « Rien n'a été remplacé », et l'écran du compte fait choisir |
 
-## 28/12 — Lot 138, la démo en chiffres ronds
+## 28/12 — Lot 142, la démo en chiffres ronds
 
 Aucun écran redessiné : contrôlé sur le Pilote, le Planning, l'Analyse, Factures, Trésorerie et Obligations avec le nouveau dossier.

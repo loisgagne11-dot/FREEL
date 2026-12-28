@@ -10,7 +10,7 @@ import { obligationsEntre } from './selecteurs.obligations';
 
 /**
  * Le dossier du mode démo : 80 000 € HT encaissés par an, en dix factures de
- * 8 000 € (lot 138, demande du 28/12 : « simple à comprendre »).
+ * 8 000 € (lot 142, demande du 28/12 : « simple à comprendre »).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * CONSTRUIT POUR LE JOUR OÙ ON L'OUVRE, ET NON DÉCALÉ

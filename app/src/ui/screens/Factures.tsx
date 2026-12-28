@@ -145,6 +145,8 @@ export function Factures({ mois: moisChoisi, onMois }: ProprietesFactures = {}) 
               onGranularite={setGranularite}
               /* `#/factures/client-<nom>` : « Voir ses factures », sur la fiche d'un client. */
               clientAOuvrir={routeIci.startsWith('client-') ? decode(routeIci.slice(7)) : null}
+              /* `#/factures/relance-<id>` : « Relancer », du volet « À encaisser » de l'Analyse. */
+              relanceAOuvrir={routeIci.startsWith('relance-') ? decode(routeIci.slice(8)) : null}
               tvaAOuvrir={routeIci.startsWith('tva-') ? decode(routeIci.slice(4)) : null}
             />
           </Suspense>

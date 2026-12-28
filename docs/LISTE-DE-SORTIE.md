@@ -91,7 +91,11 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 76 | Le solde part de toutes les lignes du relevé, et se vérifie contre la banque | ✅ planche `solde-cale-sur-le-releve.html`, montrée le 26/12 et validée le même jour (« Ok »). Ajout par rapport à la planche : une rentrée sans réponse est dans le solde, mais pas dans la trésorerie nette, parce que la TVA et les cotisations y sont peut-être dues | Lot 126 |
 | 77 | Chaque facture payée dit de combien de jours elle l'a été en avance ou en retard, en couleurs | ✅ demandé le 28/12 : « pour chaque facture c'est possible de rajouter "paye x jours en avance ou en retard, un statut sur le paiement avec des couleurs ». Planche `factures-ponctualite.html` validée le même jour : « Je valide tes planches ». Le retard est en rouge | Lot 130 |
 | 86 | Le mode démo se choisit sur l'écran de connexion, et le premier envoi se propose tout seul | ✅ demandé le 28/12 : « faudrait un choix au moment de la connexion à un compte de se connecter en mode demo » et « pour le premier geste faut un popup ou un truc pour informer ». Planche `premier-envoi.html` validée le même jour, « OK top » | Lot 137 |
-| 87 | La démo montre 80 000 € HT par an, en dix factures égales | 🟡 recommandé le 28/12, codé en attendant la réponse du propriétaire, qui avait dit 100 000 € | Lot 138 |
+| 89 | La démo montre 80 000 € HT par an, en dix factures égales | 🟡 recommandé le 28/12, codé en attendant la réponse du propriétaire, qui avait dit 100 000 € | Lot 142 |
+| 80 | Un seul CA, et dire s'il est encaissé ou projeté, HT ou TTC | ✅ demandé le 28/12 : « Il faut pas plusieurs calcul quand on parle du CA il faudrait n'avoir qu'une même formule et piocher l'info au même endroit », puis « Faut indiqué si c'est un CA projeté ou la valeur HT réalisé actuellement dans ce cas » et, sur le cumul de l'Analyse, « faut bien indiquer que c'est du TTC alors » | Lot 134 |
+| 81 | L'Analyse après ses retours : moyennes sur le graphe, délai avant retard, d'où vient le prévu, CA de tous les clients | ✅ demandé le 28/12 : « j'aimerais la moyenne sur la période de ce que je peux me verser et la moyenne de ce que je me suis versé aussi sur le graph avec deux lignes », « combien de jours il reste avant que la prochaine facture soit en retard », « sur quoi est basé le prévu ? », « un camembert éclaté de la répartition du CA par client et pas juste le premier ». Planche `analyse-retours-28-decembre.html` validée le même jour : « Nickel » | Lot 139 |
+| 82 | Achats : une catégorie posée automatiquement, et ce qui revient séparé de ce qui est ponctuel | ✅ demandé le 28/12, planche `achats-categories.html` validée le même jour (« Nickel »). Une catégorie devinée se lit avec sa raison, ne s'enregistre pas et n'ouvre aucun droit à TVA. La mutuelle compte dans les dépenses | Lot 136 |
+| 84 | Le thème se change depuis la barre du haut, et « Règles de classement » se dit autrement | ✅ demandé le 28/12 : « "tes règles de classement" je ne comprends pas ce que c'est. Possible d'avoir un raccourci pour modifier les thèmes depuis la barre du haut tout le temps accessible ». Planche `theme-et-classement.html` validée le même jour, « OK top ». Revient sur la décision 4 pour le thème | Lot 135 |
 | 68 | FREEL aide à repérer une erreur d'impôt : cases à laisser vides, avis comparé, prélèvement anormal | ✅ demandé le 23/12 : « c'est aussi un atout que l'appli peut avoir, si j'ai fait l'erreur dautres peuvent aussi la faire », planche `avis-d-impot.html` validée le même jour : « je valide le model » | Lot 116. |
 | 64 | Le relevé rangé par rubrique, comparé au prévu du mois | ✅ planche `releve-par-rubrique.html` validée le 23/12. Sa demande, au test du lot 111 : « ça reste compliqué à mettre a jour. c'est possible d'essayer de repartir automatiquement entre categories genre "autre dépense réccurente" […], URSSAF, Impot, TVA, CFE, Rémunération (que dans ce cas de figure, on a le "dont impot") ensuite faut voir si on peut faire un rapprochement par rapport aux previsions de sorties et de rentrée par mois. […] et répondre juste sur les trucs ou ya un doute surtout pour les impots ». Sa réponse à la planche : « beaucoup plus lisible et plus simple pour faire les rapprochement. presque ça pourrait lors d'un import indiquer qu'une facture a été payée et proposer de changer le statut en 1 clic dans le pilote. code et je teste ». Lu comme : FREEL range tout, un seul « Enregistrer » écrit, parce qu'encaisser une facture entre au livre des recettes ; le Pilote propose la facture trouvée payée, et ce clic n'écrit qu'elle | Lot 112. |
 | 63 | Le rapprochement du relevé, à plusieurs, et les dépenses qui reviennent | ✅ planche `rapprochement.html` validée le 23/12. Sa demande : « t'as une liste de dépenses anticipée […] il faut que je puisse en définir. comme ma rc pro et qu'il comprenne que ces depenses sont une depenses reccurentes […] le rapprochement peut se faire partiellement si le montant colle. par exemple j'ai deux virement vers mon compte pro pour 3 prelevements ». Sa réponse, mot pour mot : « faut pouvoir ajouter la facture a posteriori comme justificatif et faut aussi pouvoir le rajouté independament du relevé et que le rapprochement se fasse lorsque j'ajouterai un relevé à jour. partons sur ta proposition et je teste et je te fais un retour ». Lu comme : la planche telle quelle ; un achat noté avant le relevé se range seul à l'import (montant et date), ce que la décision 41 laissait à confirmer ; une combinaison de lignes se propose et ne se classe jamais seule | Lot 111 |
@@ -401,6 +405,59 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 136 — Achats par catégorie, et ce qui revient (décision 82, schéma 54)
+
+« Il me manque de pouvoir classer par catégorie, et que ça se fasse automatiquement […] aussi ce qui est des dépenses récurrentes et les non récurrentes » (propriétaire, 28/12).
+
+| Ligne | État |
+|---|---|
+| **Chaque achat a sa catégorie, et dit pourquoi** : la dépense qui revient, le dernier achat chez le même marchand, un mot du libellé ; sinon « À classer ». Se change sur la ligne ; les achats du même marchand jamais classés suivent | ✅ testé, muté |
+| **Devinée, elle n'est pas enregistrée**, et la TVA ne la lit pas. « SNCF » jamais classé demande « un billet ? » avant de promettre une TVA que la loi exclut | ✅ testé, muté |
+| **« Mutuelle » et « Frais bancaires »** s'ajoutent (schéma 54). « Assurance » seule ne choisit pas entre RC Pro et mutuelle. « Repas » et « Assurance RC Pro » se lisent « Restaurant » et « RC Pro » partout ; la valeur gardée ne change pas | ✅ testé |
+| **Ce qui revient** réunit les dépenses suivies et celles que deux mois voisins montrent, sauf un restaurant : le même menu le mois suivant n'est pas un abonnement. Rythme, prochaine date, coût par an, changement de prix | ✅ testé, muté |
+| **Graphes** : mois par mois en deux couleurs, avec la moyenne ; une barre par catégorie, à toucher pour ses mois et ses achats | ✅ testé, captures relues à 1440, 1024 et 390 |
+| **Aucune fonction perdue** : voir `AUDIT-ANCIENNE-VS-NOUVELLE.md` | ✅ |
+
+À savoir : les frais que la banque prélève elle-même se rangent au relevé en « Frais de banque » et ne sont pas des achats (décision 64). La catégorie « Frais bancaires » sert à un abonnement qu'on note.
+
+### Lot 128 — La commune de la CFE, en toutes lettres
+
+### Lot 139 — L'Analyse après les retours du 28/12 (décision 81)
+
+Une mission dont les jours sont posés un par un, sans rythme, valait zéro au prévu : 3 769 € au lieu de 91 107 € au jeu d'essai, et rien ne le disait.
+
+| Ligne | État |
+|---|---|
+| **Le prévu compte les jours posés**, et ne leur retire pas de congés théoriques | ✅ testé, muté |
+| **« D'où vient le prévu »** : chaque mission, ses jours, son tarif, moins les congés ; un client payé sans planning est nommé, avec un lien vers ses jours, même quand le prévu est nul | ✅ testé |
+| **Deux moyennes en travers du graphe** du versable, et l'excès d'un mois trop versé (« +0,5 ») à la place du versable | ✅ testé, muté |
+| **Trois cartes à toucher** sous les graphes : la valeur sous son nom, et « échéance dans 16 jours » quand rien n'est en retard | ✅ testé, muté |
+| **« À encaisser, HT » facture par facture** : HT, TTC, délai écoulé, échéance, habitude du client, « Relancer » (`#/factures/relance-<id>`). Le rangement par ancienneté reste dès qu'une facture est en retard | ✅ testé, muté |
+| **Le CA de chaque client**, final ou facturé, en anneau éclaté (`AnneauEclate`, `encaisseParClientFinal`) ; une facture d'agence se partage à la valeur des jours, au centime | ✅ testé, muté |
+| **La colonne de droite** garde sa hauteur | ✅ captures relues à 390 et 1440 |
+
+Limite : une facture d'agence sans jour au planning reste « Non réparti ».
+
+### Lot 135 — Le thème dans la barre du haut, et ce que FREEL classe tout seul (décision 84, #483)
+
+| Ligne | État |
+|---|---|
+| **Un bouton de thème dans la barre du haut**, sur toutes les pages, au bureau et au téléphone. Le menu reste ouvert pour comparer ; il s'accorde avec Réglages › Affichage | ✅ testé, captures 1440, 390 et 360 ; `verifier:responsive` ouvre le menu à chaque taille |
+| **« Règles de classement » devient « Ce que FREEL classe tout seul »** : la ligne du relevé, ce que FREEL en fait, « Me redemander » au lieu d'« Effacer », du plus gros montant au plus petit | ✅ testé |
+| **Les dépenses qui reviennent ont leur propre ligne** dans Réglages › Trésorerie : elles étaient cachées sous les règles | ✅ testé |
+### Lot 134 — Un seul chiffre d'affaires, encaissé ou projeté, HT ou TTC (décision 80)
+
+L'Analyse écrivait en cumul le total entré sur le compte, TVA comprise, et le simulateur d'impôt un chiffre d'affaires hors taxes qui comptait une facture pas encore payée. Aucun des deux ne le disait : les deux montants passaient pour le même CA.
+
+| Ligne | État |
+|---|---|
+| **Une seule addition** : `caEncaisseEntre` pour l'encaissé HT, `caDeLAnnee` pour l'encaissé, l'attendu et le projeté. Pilote, Analyse, Synthèse, simulateurs et seuils les lisent | ✅ testé à sept dates, muté |
+| **Encaissé ou projeté** s'écrit à côté du CA : les simulateurs, le Pilote, la Synthèse, le volet du projeté | ✅ testé |
+| **« Ce qui entre et ce qui sort » se dit TTC**, et l'entrée nomme le CA HT et la TVA qu'elle contient | ✅ testé, muté |
+| **L'an passé se juge au seuil de l'année dont le régime se joue** (BOI-BNC-DECLA-20-10, § 110) : 80 000 € en 2025 ne sont pas un dépassement pour 2027 | ✅ testé, muté sur quatre calculs |
+
+Limite : le seuil de 2029 n'est pas connu. D'ici là, 2027 et 2028 se jugent à 83 600 €. L'onglet Clients compte encore par date d'émission ; son lot le change.
+
 ### Lot 130 — Payée en avance ou en retard (décision 77)
 
 La page donnait la date de paiement et la date attendue, dans deux colonnes : l'écart restait à calculer de tête, facture par facture.
@@ -415,7 +472,7 @@ La page donnait la date de paiement et la date attendue, dans deux colonnes : l'
 | **La colonne du geste, vide dans « C'est réglé »**, est rendue aux dates | ✅ captures relues à 390, 820, 1024 et 1440, en calme et en nuit |
 | `npm run verifier` vert (327 fichiers, 5 163 tests) ; six mutations, toutes tuées ; écran différé le plus lourd 38,52 / 40 Ko | ✅ |
 
-### Lot 138 — Une démo qui se comprend de tête (décision 87)
+### Lot 142 — Une démo qui se comprend de tête (décision 89)
 
 | Ligne | État |
 |---|---|

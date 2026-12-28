@@ -2,7 +2,7 @@ import type { MouvementBancaire } from '../domain/calculs/banque';
 import { classeeSeule } from '../domain/calculs/banque.etat';
 import { cleDeLibelle, regleDe } from '../domain/calculs/banque.regles';
 import { regroupementDe } from '../domain/calculs/banque.regroupements';
-import { BILLET, type CategorieDepense, REPAS } from '../domain/calculs/depenses.categories';
+import { BILLET, type CategorieDepense, MUTUELLE, RC_PRO, REPAS } from '../domain/calculs/depenses.categories';
 import { type DepenseRecurrente, FENETRE_OCCURRENCE, type Rythme, occurrencesEntre } from '../domain/calculs/depenses.prevues';
 import { decaler } from '../domain/calculs/calendrier';
 import { joursEntre } from '../domain/dates';
@@ -42,7 +42,7 @@ const SANS_TVA = /\b(?:assurances?|assur|assureur|mutuelle|prevoyance|rc pro)\b/
  * ne s'en récupère avant que l'utilisateur l'ait lu sur la facture.
  */
 export function tauxPresume(libelle: string, categorie: CategorieDepense | null): { readonly tauxTva: Ratio; readonly tauxSuppose?: true } {
-  if (categorie === 'Assurance RC Pro' || SANS_TVA.test(cleDeLibelle(libelle) ?? '')) return { tauxTva: ratio(0) };
+  if (categorie === RC_PRO || categorie === MUTUELLE || SANS_TVA.test(cleDeLibelle(libelle) ?? '')) return { tauxTva: ratio(0) };
   return { tauxTva: ratio(categorie === REPAS || categorie === BILLET ? 0.1 : 0.2), tauxSuppose: true };
 }
 

@@ -102,7 +102,7 @@ describe('le versable et le versé', () => {
     poser();
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const carte = await capacite();
-    expect(within(carte).getByText('Versable par mois, avant impôt')).toBeTruthy();
+    expect(within(carte).getByText('Versable avant impôt, en moyenne')).toBeTruthy();
     expect(carte.textContent).toMatch(/◇ Avant impôt/u);
   });
 });
@@ -124,13 +124,23 @@ describe('la balance', () => {
     expect(texte(c)).toMatch(/Depuis mars ?balance \+1 500 €/u);
   });
 
+  /* 76 224 € TTC passaient pour le chiffre d'affaires, à côté de 79 680 € au
+     simulateur (28/12) : le total se dit TTC, et nomme le CA qu'il contient. */
+  it('dit les entrées TTC, et le chiffre d’affaires HT et la TVA dedans', async () => {
+    poser({ recettes: useFaits.getState().faits.recettes.map((r) => ({ ...r, tvaCollectee: euros(Number(r.montant) / 5) })) });
+    render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
+    const c = await balance();
+    fireEvent.click(within(c).getByRole('button', { name: 'Cumulé' }));
+    expect(texte(c)).toMatch(/Entré, TTC ?dont [\d ]+ € de CA HT encaissé et [\d ]+ € de TVA/u);
+  });
+
   /* Une ligne pas encore nommée peut être une échéance déjà comptée : la
      soustraire la compterait deux fois. Elle se dit à part, et s'ouvre. */
   it('laisse les lignes à classer hors de la balance, et les dit', async () => {
     poser({ mouvementsBancaires: [ligneReleve('l1', '2026-05-12', -47)] });
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     expect(texte(await balance())).toMatch(/Mai ?balance 0 €/u);
-    fireEvent.click(screen.getByRole('button', { name: /^Une ligne du relevé à classer.*47\s€\s*hors de la balance/u }));
+    fireEvent.click(screen.getByRole('button', { name: /^Relevé à classer 1 ligne ◇ Répondre, 47\s€\s*hors de la balance/u }));
     expect(await screen.findByRole('dialog', { name: /mai 2026/ })).toBeTruthy();
   });
 });
@@ -229,10 +239,10 @@ describe('le détail d’un mois de rémunération', () => {
     poser({ mouvementsBancaires: [{ ...ligneReleve('v1', '2026-03-20', -1_000), sansContrepartie: 'remuneration' as const }] });
     render(<Versements periode={{ pas: 'exercice', debut: mois('2026-01') }} />);
     const carte = await capacite();
-    expect(carte.textContent).toMatch(/Versable par mois.*Versé par mois/u);
+    expect(carte.textContent).toMatch(/Versable.*, en moyenne.*Versé, en moyenne/u);
     // Deux moyennes de mois différents : leur écart ne dirait rien, il se tait.
     expect(carte.textContent).not.toMatch(/Laissé/u);
-    expect(carte.textContent).toMatch(/Versé par mois1\s000\s€\s*sur 1 mois connu/u);
+    expect(carte.textContent).toMatch(/Versé, en moyenne1\s000\s€\s*sur 1 mois connu/u);
   });
 
   /* Un prélèvement URSSAF pointé « versement à moi » comptait deux fois : dans

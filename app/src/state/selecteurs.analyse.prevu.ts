@@ -26,13 +26,24 @@
  * jours en moins. Seul ce qui dépasse est une cause d'écart. Compter à part
  * « 17 congés pas pris » et « 42 jours en moins » aurait mis deux lignes qui
  * se contredisent : ce sont souvent les mêmes jours, jamais posés au planning.
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * UN JOUR POSÉ SANS RYTHME EST PRÉVU LUI AUSSI
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * Une mission dont les jours sont posés un par un n'a pas de rythme : elle
+ * valait zéro ici, 3 769 € prévus au lieu de 91 107 € au jeu d'essai, et tout
+ * son travail passait en « factures hors de ton planning » (propriétaire,
+ * 28/12 : « ça ne prend pas en compte la mission »). Ces jours ne perdent pas de
+ * congés théoriques : on ne les pose pas pendant ses vacances.
  */
 
 import { type DateISO, type Euros, type Mois, euros } from '../domain/types';
 import { calendrierDuMois } from '../domain/calculs/activite';
 import { joursDuMois, joursFeries } from '../domain/calculs/calendrier';
-import { planifier } from '../domain/calculs/planification';
+import { planifier, rythmePour } from '../domain/calculs/planification';
 import { previsionDuMois } from '../domain/calculs/prevision';
+import { partsDe } from '../domain/calculs/tvaEnDedans';
 import { type Faits, zoneFeriesDe } from './schema';
 import { dateDuJour } from './selecteurs';
 import { moisEntre, type RealiseEtEncaisse } from './selecteurs.analyse';
@@ -58,7 +69,39 @@ export interface MoisPrevu {
   readonly alerte: { readonly jours: number; readonly enRetard: Euros } | null;
 }
 
+/** Ce qu'une mission met dans le prévu de la période, avant tes congés. */
+export interface MissionPrevue {
+  readonly missionId: string;
+  readonly nom: string;
+  readonly clientNom: string;
+  readonly jours: number;
+  readonly montant: Euros;
+}
+
+/** Des factures de la période qu'aucun planning n'annonçait. */
+export interface TravailSansPlanning {
+  readonly clientNom: string;
+  /** La mission à compléter ; `null` quand aucune n'est à ce nom. */
+  readonly missionId: string | null;
+  /** Les mois facturés, dans l'ordre. */
+  readonly mois: readonly Mois[];
+  readonly factures: number;
+  readonly montant: Euros;
+}
+
+/** D'où vient le prévu : les missions moins les congés FONT le prévu. */
+export interface CompositionDuPrevu {
+  /** Le premier et le dernier mois TRAVAILLÉS que la période paie. */
+  readonly du: Mois;
+  readonly au: Mois;
+  /** De la plus grosse à la plus petite. */
+  readonly missions: readonly MissionPrevue[];
+  readonly conges: { readonly jours: number; readonly montant: Euros };
+  readonly sansPlanning: readonly TravailSansPlanning[];
+}
+
 export interface PrevuEtEncaisse {
+  readonly composition: CompositionDuPrevu;
   readonly mois: readonly MoisPrevu[];
   readonly prevu: Euros;
   /** L'encaissé et ce qui doit encore arriver. */
@@ -91,6 +134,7 @@ interface Travail {
   /** Un mois fini que rien n'a facturé, par payeur : il n'arrivera pas tout seul. */
   readonly nonFactures: ReadonlyMap<string, number>;
   readonly paiements: ReadonlyMap<Mois, number>;
+  readonly parMission: readonly { readonly missionId: string; readonly paye: Mois; readonly jours: number; readonly brut: number; readonly repos: number }[];
 }
 
 function travailDuMois(faits: Faits, m: Mois, formules: Parameters<typeof echeanceDuTravail>[2], courant: Mois): Travail {
@@ -102,7 +146,8 @@ function travailDuMois(faits: Faits, m: Mois, formules: Parameters<typeof echean
   const part = ouvres === 0 ? 0 : Math.min(1, faits.joursDeReposParAn / 12 / ouvres);
   const paiements = new Map<Mois, number>();
   const nets = new Map<string, number>();
-  let brut = 0; let joursBruts = 0; let net = 0;
+  const parMission: Travail['parMission'][number][] = [];
+  let brut = 0; let joursBruts = 0; let net = 0; let repos = 0;
   for (const mission of faits.missions) {
     if (mission.statut !== 'active' && mission.statut !== 'terminee') continue;
     /* Le 28, pas le 31 : trente jours après le 31 janvier tombent en mars, et
@@ -112,12 +157,22 @@ function travailDuMois(faits: Faits, m: Mois, formules: Parameters<typeof echean
       const selon = (conges: Readonly<Record<string, number>>) => previsionDuMois(
         m, planifier(dates, { rythmes: entite.rythmes, ajustements: {}, feries, conges }), entite.rythmes, mission.tjm
       );
-      const sansConge = selon({});
-      const avecConges = selon(poses);
+      const poseSeul = previsionDuMois(m, planifier(dates, { rythmes: [], ajustements: entite.ajustements, feries, conges: {} })
+        .map((j) => ({ ...j, prevu: rythmePour(j.date, entite.rythmes) === undefined ? j.retenu : 0 })), entite.rythmes, mission.tjm);
+      const auRythme = selon({});
+      const sansConge = {
+        montantPrevu: auRythme.montantPrevu + poseSeul.montantPrevu, joursPrevus: auRythme.joursPrevus + poseSeul.joursPrevus
+      };
+      const avecConges = { montantPrevu: selon(poses).montantPrevu + poseSeul.montantPrevu };
+      const enRepos = auRythme.montantPrevu * part;
       brut += sansConge.montantPrevu; joursBruts += sansConge.joursPrevus;
       net += avecConges.montantPrevu;
       nets.set(mission.clientNom, (nets.get(mission.clientNom) ?? 0) + avecConges.montantPrevu);
-      paiements.set(paye, (paiements.get(paye) ?? 0) + sansConge.montantPrevu * (1 - part));
+      paiements.set(paye, (paiements.get(paye) ?? 0) + sansConge.montantPrevu - enRepos);
+      repos += enRepos;
+      if (sansConge.montantPrevu > 0) {
+        parMission.push({ missionId: mission.id, paye, jours: sansConge.joursPrevus, brut: sansConge.montantPrevu, repos: enRepos });
+      }
     }
   }
   /* La facture émise dit ce qui a été fait ; à défaut, le planning. Un mois à
@@ -130,7 +185,7 @@ function travailDuMois(faits: Faits, m: Mois, formules: Parameters<typeof echean
     if (oublie) nonFactures.set(b.clientNom, (nonFactures.get(b.clientNom) ?? 0) + b.total);
   }
   return {
-    mois: m, brut, joursBruts, repos: brut * part,
+    mois: m, brut, joursBruts, repos, parMission,
     conges: brut - net, ecarts, nonFactures, paiements
   };
 }
@@ -172,13 +227,69 @@ function pesent<T extends { readonly mois: Mois }>(travaux: readonly T[], poids:
   return [...travaux].filter((t) => poids(t) > 0.5).sort((a, b) => poids(b) - poids(a)).slice(0, 3).map((t) => t.mois).sort();
 }
 
+const cleDe = (nom: string): string => nom.trim().toLowerCase();
+
+/** Ce que la période met dans le prévu, mission par mission, et ce qui y manque. */
+function composer(faits: Faits, travaux: readonly Travail[], premier: Mois, dernier: Mois, enJours: (v: number) => number): CompositionDuPrevu {
+  const missions = new Map(faits.missions.map((m) => [m.id, m]));
+  const lignes = travaux.flatMap((t) => t.parMission.filter((x) => x.paye >= premier && x.paye <= dernier).map((x) => ({ ...x, mois: t.mois })));
+  const parId = new Map<string, { jours: number; montant: number }>();
+  for (const l of lignes) {
+    const x = parId.get(l.missionId) ?? { jours: 0, montant: 0 };
+    parId.set(l.missionId, { jours: x.jours + l.jours, montant: x.montant + l.brut });
+  }
+  const mois = lignes.map((l) => l.mois).sort();
+  const repos = lignes.reduce((t, l) => t + l.repos, 0);
+  return {
+    du: mois[0] ?? premier, au: mois[mois.length - 1] ?? dernier,
+    missions: [...parId].map(([missionId, x]) => {
+      const m = missions.get(missionId);
+      const clientNom = m?.clientNom ?? '';
+      return { missionId, nom: m === undefined || m.description === '' ? clientNom : m.description, clientNom, jours: x.jours, montant: euros(Math.round(x.montant)) };
+    }).sort((a, b) => b.montant - a.montant),
+    conges: { jours: enJours(repos), montant: euros(Math.round(repos)) },
+    sansPlanning: travailSansPlanning(faits, travaux, premier, dernier)
+  };
+}
+
+/**
+ * Les clients qui ont payé la période sans qu'aucun jour ne l'annonce. Une
+ * facture du 3 juin pour mai se lit contre mai : le mois d'avant suffit.
+ */
+function travailSansPlanning(faits: Faits, travaux: readonly Travail[], premier: Mois, dernier: Mois): readonly TravailSansPlanning[] {
+  const missions = new Map(faits.missions.map((m) => [m.id, m]));
+  const planifies = new Set(travaux.flatMap((t) => t.parMission.flatMap((x) => {
+    const m = missions.get(x.missionId);
+    if (m === undefined) return [];
+    // Une plage peut se facturer à un autre que le payeur de la mission.
+    return [m.clientNom, ...m.entites.flatMap((e) => e.rythmes.map((r) => r.facturerA ?? ''))].map((n) => `${t.mois}|${cleDe(n)}`);
+  })));
+  const oublis = new Map<string, { clientNom: string; mois: Set<Mois>; factures: number; montant: number }>();
+  for (const { recette: r, statut } of facturesSuivies(faits)) {
+    const paye = r.encaisseeLe?.slice(0, 7);
+    if (statut !== 'encaissee' || r.reprise === true || r.montant <= 0 || paye === undefined || paye < premier || paye > dernier) continue;
+    const m = (r.moisFacture ?? r.emiseLe?.slice(0, 7) ?? paye) as Mois;
+    const cle = cleDe(r.clientNom);
+    if (planifies.has(`${m}|${cle}`) || planifies.has(`${reculer(m, 1)}|${cle}`)) continue;
+    const x = oublis.get(cle) ?? { clientNom: r.clientNom, mois: new Set<Mois>(), factures: 0, montant: 0 };
+    x.mois.add(m); x.factures += 1; x.montant += partsDe(r).ht;
+    oublis.set(cle, x);
+  }
+  return [...oublis].map(([cle, x]) => ({
+    clientNom: x.clientNom.trim() === '' ? 'Sans client' : x.clientNom,
+    missionId: faits.missions.find((m) => cleDe(m.clientNom) === cle && m.statut !== 'perdue')?.id ?? null,
+    mois: [...x.mois].sort(), factures: x.factures, montant: euros(Math.round(x.montant))
+  })).sort((a, b) => b.montant - a.montant);
+}
+
 /**
  * Le prévu des mois de `r`, son écart avec l'encaissé projeté, et les causes de
  * cet écart. Leur somme EST l'écart : ce que les jours n'expliquent pas — une
  * facture hors planning, un avoir, un paiement passé d'une année à l'autre —
  * reste une ligne, jamais un reste caché.
  *
- * `null` sans rythme sur la période : sans prévu, il n'y a pas d'écart.
+ * `null` sans jour ni facture à expliquer sur la période ; un prévu à zéro, sans
+ * causes, quand des factures y sont payées sans planning.
  */
 export function prevuEtEncaisse(faits: Faits, r: RealiseEtEncaisse, maintenant: Date = new Date()): PrevuEtEncaisse | null {
   const premier = r.mois[0]?.mois;
@@ -190,7 +301,13 @@ export function prevuEtEncaisse(faits: Faits, r: RealiseEtEncaisse, maintenant: 
   const bilans = rapprocher(travaux);
   const prevuDe = (m: Mois): number => travaux.reduce((t, x) => t + (x.paiements.get(m) ?? 0), 0);
   const prevu = r.mois.reduce((t, m) => t + prevuDe(m.mois), 0);
-  if (prevu <= 0) return null;
+  if (prevu <= 0) {
+    /* Rien de prévu, mais des factures payées : sans prévu il n'y a pas d'écart,
+       et c'est justement là qu'il faut dire quelle mission n'a pas ses jours. */
+    const composition = composer(faits, travaux, premier, dernier, () => 0);
+    return composition.sansPlanning.length === 0 ? null
+      : { composition, mois: [], prevu: euros(0), projection: euros(0), ecart: euros(0), causes: [], ecartADate: null };
+  }
   const projection = r.mois.reduce((t, m) => t + m.encaisse + m.attendu, 0);
 
   /* La part d'un mois travaillé qui se paie dans la période : deux clients,
@@ -253,6 +370,7 @@ export function prevuEtEncaisse(faits: Faits, r: RealiseEtEncaisse, maintenant: 
   });
   const finis = r.mois.filter((m) => m.mois < courant);
   return {
+    composition: composer(faits, travaux, premier, dernier, enJours),
     mois, prevu: euros(prevu), projection: euros(projection), ecart: euros(ecart), causes,
     ecartADate: finis.length === 0 || finis.length === r.mois.length ? null
       : euros(finis.reduce((t, m) => t + m.encaisse - prevuDe(m.mois), 0))
