@@ -2671,3 +2671,7 @@ Planche `premier-envoi.html`. Écarts :
 | Bandeau de la démo, ordinateur | Le bouton est sur la ligne du texte | La planche ne montre que le téléphone |
 | Fenêtre, ordinateur | Une croix en plus des boutons | Celle de toutes les fenêtres de FREEL |
 | Un autre appareil a écrit entre-temps | Un état que la planche ne montre pas | « Rien n'a été remplacé », et l'écran du compte fait choisir |
+
+## 28/12 — Lot 138, la démo en chiffres ronds
+
+Aucun écran redessiné : contrôlé sur le Pilote, le Planning, l'Analyse, Factures, Trésorerie et Obligations avec le nouveau dossier.

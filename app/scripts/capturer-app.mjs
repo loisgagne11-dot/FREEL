@@ -25,7 +25,7 @@
  * LE MÊME JEU DE DONNÉES DES DEUX CÔTÉS
  * ─────────────────────────────────────────────────────────────────────────
  *
- * `docs/design/jeu-de-demonstration.json` reprend les clients, missions,
+ * `app/src/test/jeu-de-captures.json` reprend les clients, missions,
  * factures et échéances du handoff. Sans lui, notre capture montrerait des
  * écrans vides et la comparaison ne dirait rien : un écran vide est conforme à
  * tout.
@@ -80,16 +80,13 @@ const JEU_ESSAI = jeuDemande === 'essai';
 const LARGEUR = Number(argument('largeur') ?? 1440) || 1440;
 
 const SORTIE = join(RACINE, 'docs/design/captures-app', JEU_ESSAI ? 'essai' : '');
-/* Le jeu de démonstration vient de `app/public/`, d'où l'application elle-même
-   le charge — et non d'une copie dans `docs/`. Le script pointait vers
-   `docs/design/`, où rien ne se trouve : il levait avant d'ouvrir un
-   navigateur, et personne ne l'a vu parce qu'aucune capture manquante ne fait
-   échouer `npm run verifier`. Une seconde copie du jeu aurait de toute façon
-   fini par diverger de celle que l'application sert. */
+/* Un seul fichier, partagé avec les tests : une seconde copie finirait par
+   diverger. Le mode démo de l'application, lui, se construit au jour où on
+   l'ouvre (`state/demonstration.ts`) : il changerait les captures chaque jour. */
 const JEU = JSON.parse(readFileSync(
   JEU_ESSAI
     ? join(RACINE, 'app/src/test/jeu-d-essai.json')
-    : join(RACINE, 'app/public/jeu-de-demonstration.json'),
+    : join(RACINE, 'app/src/test/jeu-de-captures.json'),
   'utf8'
 ));
 const PORT = Number(argument('port') ?? 4174) || 4174;
@@ -1237,7 +1234,7 @@ writeFileSync(join(SORTIE, 'INDEX.md'),
       + 'Ce compte est fictif mais de forme réelle : il ne se compare à aucune capture du\n'
       + 'handoff, il se REGARDE — champs vides, libellés qui débordent, graphes aplatis.\n\n'
     : 'Générées par `app/scripts/capturer-app.mjs` sur\n'
-      + '`docs/design/jeu-de-demonstration.json`, horloge figée au 10 juin 2026.\n\n')
+      + '`app/src/test/jeu-de-captures.json`, horloge figée au 10 juin 2026.\n\n')
   + 'Les captures portent le nom de l’écran de l’application (lot 51). La colonne\n'
   + '« Handoff » donne son homonyme dans `docs/design/captures/` : c’est la paire\n'
   + 'que `controleur-visuel` compare. Sans homonyme, la référence est la maquette\n'

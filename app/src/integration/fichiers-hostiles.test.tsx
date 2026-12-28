@@ -190,7 +190,7 @@ describe('sauvegarde JSON, compte, archive : le bloc de faits', () => {
   /* Le contrôle ne doit pas refuser ce que l'application livre elle-même : la
      démonstration se charge par la même porte qu'une sauvegarde. */
   it('laisse passer le jeu de démonstration et le jeu d’essai, au schéma courant', () => {
-    for (const chemin of ['public/jeu-de-demonstration.json', 'src/test/jeu-d-essai.json']) {
+    for (const chemin of ['src/test/jeu-de-captures.json', 'src/test/jeu-d-essai.json']) {
       expect(motifRefusExterieur(JSON.parse(readFileSync(chemin, 'utf8')))).toBeNull();
     }
   });

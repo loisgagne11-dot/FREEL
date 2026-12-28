@@ -91,6 +91,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 76 | Le solde part de toutes les lignes du relevé, et se vérifie contre la banque | ✅ planche `solde-cale-sur-le-releve.html`, montrée le 26/12 et validée le même jour (« Ok »). Ajout par rapport à la planche : une rentrée sans réponse est dans le solde, mais pas dans la trésorerie nette, parce que la TVA et les cotisations y sont peut-être dues | Lot 126 |
 | 77 | Chaque facture payée dit de combien de jours elle l'a été en avance ou en retard, en couleurs | ✅ demandé le 28/12 : « pour chaque facture c'est possible de rajouter "paye x jours en avance ou en retard, un statut sur le paiement avec des couleurs ». Planche `factures-ponctualite.html` validée le même jour : « Je valide tes planches ». Le retard est en rouge | Lot 130 |
 | 86 | Le mode démo se choisit sur l'écran de connexion, et le premier envoi se propose tout seul | ✅ demandé le 28/12 : « faudrait un choix au moment de la connexion à un compte de se connecter en mode demo » et « pour le premier geste faut un popup ou un truc pour informer ». Planche `premier-envoi.html` validée le même jour, « OK top » | Lot 137 |
+| 87 | La démo montre 80 000 € HT par an, en dix factures égales | 🟡 recommandé le 28/12, codé en attendant la réponse du propriétaire, qui avait dit 100 000 € | Lot 138 |
 | 68 | FREEL aide à repérer une erreur d'impôt : cases à laisser vides, avis comparé, prélèvement anormal | ✅ demandé le 23/12 : « c'est aussi un atout que l'appli peut avoir, si j'ai fait l'erreur dautres peuvent aussi la faire », planche `avis-d-impot.html` validée le même jour : « je valide le model » | Lot 116. |
 | 64 | Le relevé rangé par rubrique, comparé au prévu du mois | ✅ planche `releve-par-rubrique.html` validée le 23/12. Sa demande, au test du lot 111 : « ça reste compliqué à mettre a jour. c'est possible d'essayer de repartir automatiquement entre categories genre "autre dépense réccurente" […], URSSAF, Impot, TVA, CFE, Rémunération (que dans ce cas de figure, on a le "dont impot") ensuite faut voir si on peut faire un rapprochement par rapport aux previsions de sorties et de rentrée par mois. […] et répondre juste sur les trucs ou ya un doute surtout pour les impots ». Sa réponse à la planche : « beaucoup plus lisible et plus simple pour faire les rapprochement. presque ça pourrait lors d'un import indiquer qu'une facture a été payée et proposer de changer le statut en 1 clic dans le pilote. code et je teste ». Lu comme : FREEL range tout, un seul « Enregistrer » écrit, parce qu'encaisser une facture entre au livre des recettes ; le Pilote propose la facture trouvée payée, et ce clic n'écrit qu'elle | Lot 112. |
 | 63 | Le rapprochement du relevé, à plusieurs, et les dépenses qui reviennent | ✅ planche `rapprochement.html` validée le 23/12. Sa demande : « t'as une liste de dépenses anticipée […] il faut que je puisse en définir. comme ma rc pro et qu'il comprenne que ces depenses sont une depenses reccurentes […] le rapprochement peut se faire partiellement si le montant colle. par exemple j'ai deux virement vers mon compte pro pour 3 prelevements ». Sa réponse, mot pour mot : « faut pouvoir ajouter la facture a posteriori comme justificatif et faut aussi pouvoir le rajouté independament du relevé et que le rapprochement se fasse lorsque j'ajouterai un relevé à jour. partons sur ta proposition et je teste et je te fais un retour ». Lu comme : la planche telle quelle ; un achat noté avant le relevé se range seul à l'import (montant et date), ce que la décision 41 laissait à confirmer ; une combinaison de lignes se propose et ne se classe jamais seule | Lot 111 |
@@ -414,6 +415,15 @@ La page donnait la date de paiement et la date attendue, dans deux colonnes : l'
 | **La colonne du geste, vide dans « C'est réglé »**, est rendue aux dates | ✅ captures relues à 390, 820, 1024 et 1440, en calme et en nuit |
 | `npm run verifier` vert (327 fichiers, 5 163 tests) ; six mutations, toutes tuées ; écran différé le plus lourd 38,52 / 40 Ko | ✅ |
 
+### Lot 138 — Une démo qui se comprend de tête (décision 87)
+
+| Ligne | État |
+|---|---|
+| **80 000 € HT par an, dix factures de 8 000 €**, seize jours par mois à 500 €. Demande du 28/12 : « un CA de 100000 genre simple à comprendre ». 100 000 € dépasse le plafond micro BNC de 83 600 € : la démo se serait ouverte sur un dépassement. Réponse du propriétaire attendue sur ce montant | 🟡 à confirmer |
+| **Construite pour le jour où on l'ouvre** (`state/demonstration.ts`) : le fichier daté du 10 juin, avancé par semaines, accueillait le 28 décembre par « sept choses à faire », dont une erreur d'URSSAF qui n'en était pas une | ✅ testé sur 29 dates, rien en retard |
+| Déclarations et paiements repris de ce que FREEL calcule, jamais écrits à la main | ✅ testé |
+| Le jeu daté reste pour les captures et les tests (`src/test/jeu-de-captures.json`), hors du site publié | ✅ |
+
 ### Lot 137 — Le mode démo à la connexion, et le premier envoi (décision 86, #488)
 
 | Ligne | État |
@@ -422,7 +432,6 @@ La page donnait la date de paiement et la date attendue, dans deux colonnes : l'
 | **« Quitter la démo »** sur le bandeau, partout : retour à la connexion ; connecté, le compte se recharge ; si un vrai dossier était mis de côté, on arrive dans Données, où il se reprend | ✅ testé |
 | **La démonstration ne chasse plus un vrai dossier** de « Revenir à l'état d'avant » : l'essayer par-dessus ses données puis la quitter effaçait leur seule copie | ✅ testé |
 | **« Sauvegarder tes données sur ton compte ? »** s'ouvre quand le compte est vide et l'appareil non, à l'inscription puis à chaque ouverture. Jamais avec la démonstration. « C'est sauvegardé » ne s'affiche qu'après la réponse du serveur ; si un autre appareil a écrit entre-temps, rien n'est remplacé | ✅ testé, vu avec un serveur simulé ; pas joué contre le vrai Supabase |
-| Une démonstration au chiffre d'affaires rond, plus simple à lire | ⬜ à faire, montant demandé au propriétaire (le plafond micro BNC 2026 est de 83 600 €) |
 
 ### Lot 129 — Voir le mot de passe qu'on tape
 

@@ -20,7 +20,7 @@ const MAINTENANT = new Date(2026, 5, 10, 12);
 
 const charger = (fichier: string): Faits =>
   completerFaitsCourants(JSON.parse(readFileSync(fichier, 'utf8')) as Record<string, unknown>);
-const DEMO = charger('public/jeu-de-demonstration.json');
+const DEMO = charger('src/test/jeu-de-captures.json');
 const ESSAI = charger('src/test/jeu-d-essai.json');
 
 function poser(m: Partial<Faits> = {}): Faits {

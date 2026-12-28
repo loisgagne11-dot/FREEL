@@ -19,7 +19,7 @@ beforeEach(() => {
 
 /** La démonstration porte le jeudi 11 juin posé en congé ET corrigé en journée. */
 const demonstration = (): Faits =>
-  completerFaits(JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')));
+  completerFaits(JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8')));
 
 describe('trancher un congé travaillé au planning (décision 35)', () => {
   it('le bandeau nomme le jour ; « Garder le travail » retire le congé et le bandeau', async () => {

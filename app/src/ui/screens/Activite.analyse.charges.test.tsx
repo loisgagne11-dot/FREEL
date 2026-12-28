@@ -52,7 +52,7 @@ it('ouvre le détail, et mène à l’endroit où agir', async () => {
 
 it('le reste est l’écart des deux nombres lus, et l’automne n’est dit que de l’impôt', async () => {
   vi.setSystemTime(new Date('2026-06-10T09:00:00Z'));
-  useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8'))) });
+  useFaits.setState({ faits: completerFaits(JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8'))) });
   const t = texte(await afficher());
   expect(t).toContain('1 484 € payés sur 3 482 €, reste 1 998 €');
   // Au versement libératoire, l'échéance couvre les deux : la ligne le dit, sous son nom à elle.

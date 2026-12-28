@@ -2365,3 +2365,7 @@ Aucun nombre ni graphe ajouté, déplacé ou retiré.
 | Missions, factures, dépenses à envoyer | Fenêtre du premier envoi | Le compte de chaque liste du dossier ; un zéro ne s'écrit pas |
 
 Aucun autre nombre ni graphe ajouté, déplacé ou retiré.
+
+## 28/12 — Lot 138, la démo en chiffres ronds
+
+Aucun indicateur ajouté ni retiré ; seuls les chiffres fictifs de la démo changent.

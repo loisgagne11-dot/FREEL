@@ -15,7 +15,7 @@ const JUIN = new Date(2026, 5, 10, 12);
 const DECEMBRE = new Date(2026, 11, 14, 12);
 
 const DEMO = completerFaitsCourants(
-  JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')) as Record<string, unknown>
+  JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8')) as Record<string, unknown>
 );
 
 function poser(m: Partial<Faits> = {}): Faits {

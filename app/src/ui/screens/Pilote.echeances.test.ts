@@ -9,7 +9,7 @@ import { montantLisible, motsDEtat } from './Obligations.lecture';
 
 /** Le jeu réel, tel qu'il est servi — ancré au 10 juin 2026. */
 const demo = completerFaits(JSON.parse(
-  readFileSync(new URL('../../../public/jeu-de-demonstration.json', import.meta.url), 'utf8')
+  readFileSync(new URL('../../../src/test/jeu-de-captures.json', import.meta.url), 'utf8')
 ));
 const lignes = (j: string) =>
   obligationsEntre(demo, '1970-01-01' as DateISO, '2027-12-31' as DateISO, j as DateISO);

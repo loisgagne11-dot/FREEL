@@ -567,26 +567,15 @@ const VIDER: Restauration = {
 };
 
 /**
- * Le jeu de démonstration, servi comme fichier statique.
+ * Le dossier de démonstration, construit pour aujourd'hui (`dossierDemonstration`).
  *
- * Il n'est PAS importé dans le paquet : ce sont douze kilo-octets que quelqu'un
- * qui saisit ses vraies données ne téléchargera jamais. Il est aussi la source
- * dont `scripts/capturer-app.mjs` se sert pour rendre nos écrans dans les mêmes
- * conditions que le handoff — un seul fichier, pas une copie qui dérive.
- *
- * Écrit au 10 juin 2026, il est recalé sur la date du jour avant d'être
- * proposé : voir `recalerDemonstration`. Les captures, elles, le chargent tel
- * quel, horloge figée.
+ * À la demande : quelqu'un qui saisit ses vraies données ne le téléchargera
+ * jamais.
  */
 async function lireJeuDeDemonstration(): Promise<Restauration> {
   try {
-    const reponse = await fetch(`${import.meta.env.BASE_URL}jeu-de-demonstration.json`);
-    if (!reponse.ok) {
-      return { statut: 'illisible', motif: 'Le jeu de démonstration n’a pas pu être chargé.' };
-    }
-    const brut: unknown = await reponse.json();
-    const { recalerJeuBrut } = await import('../../state/demonstration.recalage');
-    return resumerBloc(recalerJeuBrut(brut, dateDuJour()));
+    const { dossierDemonstration } = await import('../../state/demonstration');
+    return resumerBloc(dossierDemonstration(dateDuJour()));
   } catch {
     return { statut: 'illisible', motif: 'Le jeu de démonstration n’a pas pu être chargé.' };
   }

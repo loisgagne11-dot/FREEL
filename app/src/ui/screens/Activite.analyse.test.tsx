@@ -18,7 +18,7 @@ import { joursEntiers } from './Activite.analyse.lecture';
  */
 
 const DEMO = completerFaitsCourants(
-  JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')) as Record<string, unknown>
+  JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8')) as Record<string, unknown>
 );
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });

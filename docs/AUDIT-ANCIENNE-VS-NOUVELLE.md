@@ -1637,3 +1637,9 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Quitter la démonstration d'un geste | 🟢 nouveau | Bandeau, sur tous les écrans |
 | Commencer sans compte, restaurer une sauvegarde | 🟢 gardé | Accueil, deux liens |
 | Envoyer ses données sur un compte vide | 🟢 gardé, proposé tout seul | Fenêtre à l'ouverture et sur Réglages › Compte ; « Synchroniser maintenant » reste |
+
+## 28/12 — Lot 138, la démo en chiffres ronds
+
+| Fonction | État | Où |
+|---|---|---|
+| Voir l'application remplie | 🟢 gardé | Mêmes entrées ; le dossier se construit sans rien télécharger d'autre que son module |
