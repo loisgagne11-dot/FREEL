@@ -371,6 +371,8 @@ const VUES = [
   { hash: '#/achats', nom: 'achats', handoff: 'achats', attendre: '[aria-label="Poids de tes frais"]' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
      côte à côte (lot 39). */
+  { hash: '#/achats', nom: 'achats-categories', clics: ['button:text-matches("^(Par catégorie|Catégories)$")'] },
+  { hash: '#/achats', nom: 'achats-revient', clics: ['button:text-is("Ce qui revient")'], apres: 'text=par an' },
   { hash: '#/achats', nom: 'achats-detail', clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'], apres: 'text=Photographier la pièce', cadre: true,
     hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/achats/photo', nom: 'achats-ajout-photo', attendre: 'text=Photo de la pièce', cadre: true },

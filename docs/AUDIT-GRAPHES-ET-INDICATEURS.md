@@ -2345,3 +2345,15 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 ## 28/12 — Lot 129, voir le mot de passe
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.
+
+## 28/12 — Lot 135, Achats par catégorie
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Ce qui revient | Achats, en-tête | Le TTC payé sur la période des achats suivis, ou vus deux mois voisins à 1 € près, hors restaurant. Remplace « de dépenses récurrentes sur la période » |
+| … par mois en ce moment | Sous le précédent, et en tête de « Ce qui revient » | Le coût annuel de ce qui est en cours aujourd'hui, divisé par douze : une RC Pro annuelle y compte pour un douzième |
+| Ponctuel | Achats, en-tête | Dépensé moins ce qui revient |
+| Mois par mois | Graphe | Le TTC de chaque mois de l'année, en deux parts ; « Tout » montre les douze derniers mois. Les mois hors de la période choisie sont estompés |
+| Moyenne | Trait pointillé | Sur les mois commencés, depuis le premier achat noté : ni les mois à venir, ni ceux d'avant FREEL |
+| Par catégorie | Barres, du plus gros au plus petit | Le TTC de la période et sa part. La somme redonne « Dépensé » (test). Remplace la barre par poste, qui fondait les petites en « autres » |
+| Par an, changement de prix | « Ce qui revient » | Montant fois le rythme ; écart avec le montant d'avant, sur un an. Payée une seule fois : « rien à comparer » |

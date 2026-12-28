@@ -3,7 +3,7 @@ import { classerDepenses, reprendreLesLignes } from '../../state/ecritures.range
 import { defaireRegroupement } from '../../state/ecritures.regroupements';
 import type { EcritureRapprochable } from '../../domain/calculs/banque';
 import { classeeSeule } from '../../domain/calculs/banque.etat';
-import { REPAS, categoriesProposees, estCategorieDepense } from '../../domain/calculs/depenses.categories';
+import { REPAS, categoriesProposees, estCategorieDepense, nomDeCategorie } from '../../domain/calculs/depenses.categories';
 import { useFaits } from '../../state/store';
 import { echeanceDite } from '../components/AvertirEcheance';
 import { VirementAvecImpot } from '../components/VirementAvecImpot';
@@ -53,7 +53,7 @@ export function LigneTranchee({ ligne: r, titre = r.titre, montant = r.montant, 
             <label className={styles.categorie}>{!enCarte && 'Catégorie'}
               <select value={achat.categorie ?? ''} aria-label={`Catégorie, ${titre}`} onChange={(e) => classerDepenses(new Set([achat.id]), estCategorieDepense(e.target.value) ? e.target.value : null)}>
                 <option value="">Sans catégorie</option>
-                {categoriesProposees(achat.categorie ?? null).map((c) => <option key={c} value={c}>{c}</option>)}
+                {categoriesProposees(achat.categorie ?? null).map((c) => <option key={c} value={c}>{nomDeCategorie(c)}</option>)}
               </select>
             </label>
           )}

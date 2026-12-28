@@ -1,9 +1,10 @@
 import { Fragment, type ReactNode, useId, useState } from 'react';
 import { confirmerTaux, definirLienDepense, definirRapprochement, modifierDepense, rapprocherMouvement, supprimerDepense } from '../../state/ecritures.achats';
-import type { LigneAchat, PageAchats, PaiementANoter } from '../../state/selecteurs.achats.page';
+import { type LigneAchat, type PageAchats, type PaiementANoter, billetSuppose } from '../../state/selecteurs.achats.page';
+import { classerDepenses } from '../../state/ecritures.rangement';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
 import { type Compte, libelleDuCompte } from '../../domain/calculs/comptes';
-import { BILLET, PEAGE } from '../../domain/calculs/depenses.categories';
+import { BILLET, PEAGE, categoriesProposees, estCategorieDepense, nomDeCategorie } from '../../domain/calculs/depenses.categories';
 import { tvaContenue } from '../../domain/calculs/depenses.tva';
 import { lienDe } from '../../domain/calculs/lienPiece';
 import { LienPiece } from '../components/LienPiece';
@@ -18,6 +19,7 @@ import styles from './Achats.carte.module.css';
 /**
  * Les groupes de la carte des achats (lot 102) : ce qui manque, ce qui attend,
  * ce qui est en ordre. Un à la fois, le montant de chacun toujours à l'écran.
+ * Et la même liste par catégorie (lot 135), qui dit pourquoi chaque achat y est.
  */
 
 /** Ce que l'écran sait faire d'un achat, une fois pour tous les groupes. */
@@ -28,13 +30,15 @@ export interface GestesAchat {
   readonly onPiece: (id: string, fichier: File) => Promise<string | null>;
 }
 
-interface Contexte extends GestesAchat {
+export interface Contexte extends GestesAchat {
   readonly telephone: boolean;
   readonly comptes: readonly Compte[];
   readonly avecTva: boolean;
   /** L'année est dans le titre de la période : la répéter à chaque ligne l'alourdit. */
   readonly sansAnnee: boolean;
   readonly mouvementDe: (id: string) => MouvementBancaire | undefined;
+  /** Par catégorie : la raison du classement et l'état de la pièce, à la place du compte et de la TVA. */
+  readonly parCategorie?: boolean;
 }
 
 export function Groupes({ page, ...contexte }: Contexte & { readonly page: PageAchats }) {
@@ -48,7 +52,7 @@ export function Groupes({ page, ...contexte }: Contexte & { readonly page: PageA
   }]);
   return (
     <div className={styles.contenu}>
-      <UnEtatALaFois libelle="Achats par état" etats={[
+      <UnEtatALaFois dansUneCarte libelle="Achats par état" etats={[
         ...groupe('sansDate', 'Sans date de paiement', 'attente', sansDate, `${pluriel(sansDate.length, 'achat')}, dans aucune année ni déclaration`),
         ...groupe('piece', 'Il manque la pièce', 'souci', piece, (
           <>
@@ -123,7 +127,7 @@ function ANoter({ paiements, comptes }: { readonly paiements: readonly PaiementA
   );
 }
 
-function Achats({ lignes, ...contexte }: Contexte & { readonly lignes: readonly LigneAchat[] }) {
+export function Achats({ lignes, ...contexte }: Contexte & { readonly lignes: readonly LigneAchat[] }) {
   const [ouvertes, setOuvertes] = useState<ReadonlySet<string>>(new Set());
   const { vus, suite } = useSuite(lignes);
   const basculer = (id: string): void => setOuvertes((o) => {
@@ -131,7 +135,7 @@ function Achats({ lignes, ...contexte }: Contexte & { readonly lignes: readonly 
     if (!n.delete(id)) n.add(id);
     return n;
   });
-  const { telephone, comptes, avecTva } = contexte;
+  const { telephone, comptes, avecTva, parCategorie = false } = contexte;
   if (telephone) {
     return (
       <>
@@ -152,11 +156,17 @@ function Achats({ lignes, ...contexte }: Contexte & { readonly lignes: readonly 
             <tr>
               <th scope="col" className={styles.colDate}>Payé le</th>
               <th scope="col">Achat</th>
-              <th scope="col" className={styles.colPiece}>Pièce</th>
-              <th scope="col" className={styles.colCompte}>{comptes.length > 0 ? 'Compte' : 'Relevé'}</th>
-              {avecTva && <th scope="col" className={styles.colTva}>TVA</th>}
+              <th scope="col" className={styles.colCategorie}>Catégorie</th>
+              {parCategorie ? (
+                <><th scope="col" className={styles.colPourquoi}>Pourquoi</th><th scope="col" className={styles.colPiece}>Pièce</th></>
+              ) : (
+                <>
+                  <th scope="col" className={styles.colCompte}>{comptes.length > 0 ? 'Compte' : 'Relevé'}</th>
+                  {avecTva && <th scope="col" className={styles.colTva}>TVA</th>}
+                </>
+              )}
               <th scope="col" className={styles.colMontant}>TTC</th>
-              <th scope="col" className={styles.colGeste}><span className={styles.horsEcran}>Geste</span></th>
+              <th scope="col" className={parCategorie ? styles.colChevron : styles.colGeste}><span className={styles.horsEcran}>Geste</span></th>
             </tr>
           </thead>
           <tbody>
@@ -174,13 +184,13 @@ function Achats({ lignes, ...contexte }: Contexte & { readonly lignes: readonly 
 type PropsLigne = Contexte & { readonly ligne: LigneAchat; readonly ouverte: boolean; readonly onBasculer: () => void };
 
 function EnTableau(props: PropsLigne) {
-  const { ligne, comptes, avecTva, ouverte, onBasculer } = props;
+  const { ligne, comptes, avecTva, ouverte, onBasculer, parCategorie = false } = props;
   const { depense: d } = ligne;
   const id = useId();
   const piece = usePiece(d.id, props.onPiece);
   const tva = tvaDite(ligne);
   const question = <Question ligne={ligne} onCorriger={props.onCorriger} />;
-  const colonnes = avecTva ? 7 : 6;
+  const colonnes = parCategorie || avecTva ? 7 : 6;
   return (
     <Fragment>
       {/* La ligne entière s'ouvre au clic ; le bouton du fournisseur est là pour le
@@ -190,26 +200,32 @@ function EnTableau(props: PropsLigne) {
         <td>
           <button type="button" className={styles.ouvrir} aria-expanded={ouverte} aria-controls={id}>
             <Nom ligne={ligne} />
-            <small>{pourquoi(ligne)}</small>
+            {pourquoi(ligne) !== '' && <small>{pourquoi(ligne)}</small>}
           </button>
         </td>
-        <td><EtatPiece ligne={ligne} /></td>
-        <td>
-          {comptes.length > 0 && <span>{compteDit(ligne, comptes)}</span>}
-          <small className={ligne.attendue === null ? undefined : styles.ambre}>{releveDit(ligne)}</small>
-        </td>
-        {avecTva && <td><span><Montant>{tva[0]}</Montant></span>{tva[1] !== '' && <small><Montant>{tva[1]}</Montant></small>}</td>}
+        <td><ChoixCategorie ligne={ligne} /></td>
+        {parCategorie ? (
+          <><td>{raisonDite(ligne)}</td><td><EtatPiece ligne={ligne} /></td></>
+        ) : (
+          <>
+            <td>
+              {comptes.length > 0 && <span>{compteDit(ligne, comptes)}</span>}
+              <small className={ligne.attendue === null ? undefined : styles.ambre}>{releveDit(ligne)}</small>
+            </td>
+            {avecTva && <td><span><Montant>{tva[0]}</Montant></span>{tva[1] !== '' && <small><Montant>{tva[1]}</Montant></small>}</td>}
+          </>
+        )}
         <td className={styles.colMontant}><b><Montant>{eurExact(d.montantTtc)}</Montant></b></td>
         <td className={styles.colGeste}>
           <span className={styles.geste}>
             {d.payeeLe === null
               ? <button type="button" className={styles.bouton} onClick={(e) => { e.stopPropagation(); props.onCorriger(d.id); }}>Saisir la date</button>
-              : d.justificatifId === null && !ouverte && <ChoixFichier libelle="Joindre la pièce" ligne={ligne} piece={piece} />}
+              : d.justificatifId === null && !ouverte && !parCategorie && <ChoixFichier libelle="Joindre la pièce" ligne={ligne} piece={piece} />}
             <Chevron ouvert={ouverte} />
           </span>
         </td>
       </tr>
-      {(ligne.attendue !== null || ligne.tva.motifNonRecuperable === 'a_preciser' || ligne.tva.motifNonRecuperable === 'taux_a_confirmer' || piece.retour !== null) && (
+      {(ligne.attendue !== null || billetSuppose(ligne) || ligne.tva.motifNonRecuperable === 'a_preciser' || ligne.tva.motifNonRecuperable === 'taux_a_confirmer' || piece.retour !== null) && (
         <tr className={styles.sousRangee}><td /><td colSpan={colonnes - 1}>{piece.message}{question}</td></tr>
       )}
       {ouverte && (
@@ -228,9 +244,10 @@ function EnListe(props: PropsLigne) {
     <li className={styles.achat}>
       <button type="button" className={styles.ouvrir} aria-expanded={ouverte} aria-controls={id} onClick={onBasculer}>
         <span className={styles.enTete}><Nom ligne={ligne} /><b><Montant>{eurExact(d.montantTtc)}</Montant></b></span>
-        <small>{d.categorie ?? (d.libelle || 'Non classé')}, {d.payeeLe === null ? 'date à saisir' : jourDit(d.payeeLe, props.sansAnnee)}</small>
+        <small>{d.payeeLe === null ? 'date à saisir' : jourDit(d.payeeLe, props.sansAnnee)}, {props.parCategorie === true ? d.libelle || 'sans libellé' : ligne.lue.categorie === null ? <span className={styles.ambre}>à classer</span> : nomDeCategorie(ligne.lue.categorie)}</small>
         <span className={styles.enTete}><EtatPiece ligne={ligne} /><Chevron ouvert={ouverte} /></span>
       </button>
+      {props.parCategorie === true && <div className={styles.classement}><small>{raisonDite(ligne)}</small><ChoixCategorie ligne={ligne} /></div>}
       {piece.message}
       <Question ligne={ligne} onCorriger={props.onCorriger} />
       <div id={id} hidden={!ouverte}>{ouverte && <SousLaLigne {...props} piece={piece} />}</div>
@@ -256,11 +273,35 @@ function EtatPiece({ ligne: { depense: d } }: { readonly ligne: LigneAchat }) {
     : <b className={styles.vert}>pièce jointe</b>;
 }
 
-/** « Catégorie, libellé », sauf quand le libellé ne fait que redire la catégorie (relevé au lot 39). */
+/** Ce que le libellé ajoute à la catégorie, ou rien : « Restaurant, Repas » disait deux fois la même chose. */
 function pourquoi({ depense: d }: LigneAchat): string {
-  const texte = d.libelle || 'Sans libellé';
-  if (d.categorie == null || texte.trim().toLowerCase() === d.categorie.toLowerCase()) return texte;
-  return `${d.categorie}, ${texte}`;
+  const texte = d.libelle.trim();
+  return [d.categorie ?? '', d.fournisseur.trim()].some((x) => x.toLowerCase() === texte.toLowerCase()) ? '' : texte;
+}
+
+/** Pourquoi l'achat est dans cette catégorie : sans la raison, un classement automatique se subit. */
+function raisonDite({ depense: d, lue: { pourquoi: p } }: LigneAchat): string {
+  switch (p.de) {
+    case 'toi': return 'classé par toi';
+    case 'revient': return 'comme la dépense qui revient';
+    case 'achat': return `comme ton achat du ${jourDit(p.le, p.le.slice(0, 4) === d.payeeLe?.slice(0, 4))}`;
+    case 'mot': return `« ${p.mot} » dans le libellé`;
+    case 'doute': return 'RC Pro ou mutuelle ?';
+    case 'rien': return 'rien ne dit ce que c’est';
+  }
+}
+
+/** La catégorie se change sur la ligne : les achats du même marchand jamais classés la suivent. */
+function ChoixCategorie({ ligne: { depense: d, lue } }: { readonly ligne: LigneAchat }) {
+  return (
+    <select className={styles.categorie} data-vide={lue.categorie === null} value={lue.categorie ?? ''}
+      aria-label={`Catégorie, ${d.fournisseur || d.libelle || 'achat'}`}
+      onClick={(e) => e.stopPropagation()}
+      onChange={(e) => { if (estCategorieDepense(e.target.value)) classerDepenses(new Set([d.id]), e.target.value); }}>
+      {lue.categorie === null && <option value="">À classer</option>}
+      {categoriesProposees(lue.categorie).map((c) => <option key={c} value={c}>{nomDeCategorie(c)}</option>)}
+    </select>
+  );
 }
 
 const compteDit = (l: LigneAchat, comptes: readonly Compte[]): string =>
@@ -274,7 +315,9 @@ function releveDit(l: LigneAchat): string {
 }
 
 /** La TVA d'un achat, et pourquoi elle ne se récupère pas : un tiret ne disait ni l'un ni l'autre. */
-export function tvaDite({ depense: d, tva, regimeTva }: Pick<LigneAchat, 'depense' | 'tva' | 'regimeTva'>): readonly [string, string] {
+function tvaDite(ligne: LigneAchat): readonly [string, string] {
+  const { depense: d, tva, regimeTva } = ligne;
+  if (billetSuppose(ligne)) return ['à préciser', ''];
   switch (tva.motifNonRecuperable) {
     case null: return [eurExact(tva.recuperable), 'récupérée'];
     case 'justificatif_manquant': return ['à récupérer', `${d.tauxSuppose === true ? 'environ ' : ''}${eurExact(tvaContenue(d.montantTtc, d.tauxTva))} avec la pièce`];
@@ -291,11 +334,12 @@ export function tvaDite({ depense: d, tva, regimeTva }: Pick<LigneAchat, 'depens
 }
 
 /** Ce que seul l'utilisateur sait : c'est bien cette ligne du relevé, ou c'est un billet. */
-function Question({ ligne: { depense: d, attendue, tva }, onCorriger }: { readonly ligne: LigneAchat; readonly onCorriger: (id: string) => void }) {
+function Question({ ligne, onCorriger }: { readonly ligne: LigneAchat; readonly onCorriger: (id: string) => void }) {
+  const { depense: d, attendue, tva } = ligne;
   const m = attendue?.mouvement ?? null;
   return (
     <>
-      {tva.motifNonRecuperable === 'a_preciser' && (
+      {(tva.motifNonRecuperable === 'a_preciser' || billetSuppose(ligne)) && (
         <p className={styles.question}>
           <span>Un billet (train, avion, taxi)&nbsp;? Sa TVA ne se récupère jamais.</span>
           <button type="button" className={styles.bouton} onClick={() => modifierDepense(d.id, { categorie: BILLET })}>Oui, un billet</button>
@@ -303,7 +347,7 @@ function Question({ ligne: { depense: d, attendue, tva }, onCorriger }: { readon
         </p>
       )}
       {/* Noté depuis le relevé, qui ne dit pas la TVA : elle se lit sur la facture qu'on vient de joindre. */}
-      {tva.motifNonRecuperable === 'taux_a_confirmer' && (
+      {tva.motifNonRecuperable === 'taux_a_confirmer' && !billetSuppose(ligne) && (
         <p className={styles.question}>
           <span><Montant>{eurExact(tvaContenue(d.montantTtc, d.tauxTva))}</Montant> de TVA sur la facture&nbsp;?</span>
           <button type="button" className={styles.bouton} onClick={() => confirmerTaux(d.id)}>Oui</button>
@@ -369,7 +413,7 @@ function ChoixFichier({ libelle, ligne, piece, photo = false, plein = false }: {
 }
 
 /** Sous la ligne : ce qu'elle ne dit pas, et les gestes courants. Le reste est dans « Tout le détail ». */
-function SousLaLigne({ ligne, telephone, comptes, avecTva, mouvementDe, onOuvrir, onCorriger, piece }: PropsLigne & { readonly piece: Piece }) {
+function SousLaLigne({ ligne, telephone, comptes, avecTva, mouvementDe, onOuvrir, onCorriger, piece, parCategorie = false }: PropsLigne & { readonly piece: Piece }) {
   const { depense: d } = ligne;
   const [volet, setVolet] = useState<'lien' | 'releve' | null>(null);
   const basculer = (v: 'lien' | 'releve') => (): void => setVolet((x) => (x === v ? null : v));
@@ -392,6 +436,8 @@ function SousLaLigne({ ligne, telephone, comptes, avecTva, mouvementDe, onOuvrir
           ? <Fait nom={`TVA (${taux})`}><Montant>{raison === '' ? tva : `${tva}, ${raison}`}</Montant></Fait>
           : <Fait nom="Taux de TVA">{taux}</Fait>}
         {telephone && comptes.length > 0 && <Fait nom="Compte">{compteDit(ligne, comptes)}</Fait>}
+        {!telephone && parCategorie && avecTva && <Fait nom="TVA"><Montant>{raison === '' ? tva : `${tva}, ${raison}`}</Montant></Fait>}
+        {!telephone && parCategorie && comptes.length > 0 && <Fait nom="Compte">{compteDit(ligne, comptes)}</Fait>}
         <Fait nom="Pays du fournisseur">{libelleProvenance(d.provenance)}</Fait>
         {d.payeeLe !== null && (
           <Fait nom={`TVA au ${dateCourte(d.payeeLe)}`}>{ligne.regimeTva === 'franchise' ? 'en franchise' : 'tu en es redevable'}</Fait>

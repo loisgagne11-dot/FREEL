@@ -235,8 +235,12 @@ export type { PieceAFournir };
  * 53 (lot 126) : le solde lu sur la banque (`soldeConstate`). Une version
  * antérieure l'effacerait, et calculerait un autre solde des mêmes faits. Elle
  * doit refuser le dossier. Aucune migration : facultatif.
+ *
+ * 54 (lot 135) : deux catégories d'achat, « Mutuelle » et « Frais bancaires ».
+ * Une version antérieure ne les connaît pas et dirait le dossier illisible, au
+ * lieu de demander sa mise à jour. Aucune migration : rien n'est reclassé.
  */
-export const VERSION_SCHEMA = 53 as const;
+export const VERSION_SCHEMA = 54 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
