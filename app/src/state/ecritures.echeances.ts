@@ -192,9 +192,9 @@ export function ajouterEcheances(saisies: readonly Omit<Echeance, 'id'>[]): numb
 /**
  * Les lignes du relevé, déliées des échéances qui ne sont plus payées ou plus là.
  *
- * Une ligne rapprochée ne compte pas dans le solde : c'est l'échéance qui la
- * porte. « Repasser à payer » en laissant le lien sortait l'argent des deux
- * côtés — 2 000 € prélevés, et un solde qui ne les voyait plus. Même règle que
+ * « Repasser à payer » en laissant le lien disait la ligne expliquée par une
+ * échéance que rien ne payait : l'argent parti, l'échéance encore due, et plus
+ * personne pour poser la question. Même règle que
  * `supprimerDepense` : la ligne revient dans la file à traiter.
  */
 function sansLiensMorts(actuel: Faits, echeances: readonly Echeance[]): Faits {

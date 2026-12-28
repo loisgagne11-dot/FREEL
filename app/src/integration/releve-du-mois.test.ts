@@ -52,8 +52,8 @@ describe('le mois, rubrique par rubrique', () => {
     expect(apres.mouvementsBancaires[0]).toMatchObject({ sansContrepartie: 'autre', rapprocheAvec: null });
     expect(poste(lire(apres), 'interets')?.passe).toBe(6.4);
     expect(poste(lire(apres), 'rentree')?.passe ?? 0).toBe(0);
-    // Dans le solde, eux.
-    expect(solde(apres) - solde(f)).toBeCloseTo(6.4, 2);
+    // Dans le solde, avant comme après.
+    expect(solde(apres)).toBeCloseTo(solde(f), 2);
   });
 
   it('deux virements vers l’autre compte se lisent dans ce qu’ils ont payé, et le reste à part', () => {

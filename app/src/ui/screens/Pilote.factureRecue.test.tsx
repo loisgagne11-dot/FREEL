@@ -31,7 +31,7 @@ describe('la carte « Bénéfice après impôt »', () => {
 
   // « Ton compte n'en couvre que 640 € » n'était pas clair : ce qu'il faut laisser a sa ligne.
   it('le compte ne suit pas : la phrase « restent sur ton compte » le dit, et le montant à verser s’arrête là', () => {
-    const t = texte({ mouvementsDuCompte: [{ id: 'v', date: dateISO('2026-10-29'), montant: euros(-5_800), nature: 'versementASoi', libelle: '' }] });
+    const t = texte({ soldeInitial: euros(600) });
     expect(t).toMatch(/4 322 €sur/u);
     const encore = /d’avoir (\d+) € Me verser/u.exec(t)?.[1];
     const laisse = /(\d+) € restent sur ton compte : ils servent à payer ce que tu dois/u.exec(t)?.[1];

@@ -1,12 +1,9 @@
 import { dernierMoisAcre } from '../domain/bareme';
 import { type DateISO, type Euros, type Mois, type Resolution, euros, moisDe } from '../domain/types';
 import type { Faits } from './schema';
-import { recettesEncaissees, echeancesDuComptePro } from './selecteurs';
-import { type ProvenanceSolde, soldeAuDernierJourDe, soldeDerive } from '../domain/calculs/solde';
-import { ajouterJours } from '../domain/calculs/aTraiter';
-import type { MouvementBancaire } from '../domain/calculs/banque';
-import { regroupementDe } from '../domain/calculs/banque.regroupements';
-import { soldeBancaire } from '../domain/calculs/banque.solde';
+import { detailDuSolde, echeancesDuComptePro } from './selecteurs';
+import type { ProvenanceSolde } from '../domain/calculs/solde';
+import { ajouterJours, joursEntre } from '../domain/dates';
 import { type Echeance, estPayee } from '../domain/calculs/provisions';
 
 /*
@@ -37,11 +34,7 @@ export function finAcreDe(faits: Faits): Resolution<Mois> | null {
  * d'abstention tant que `soldeInitialAu` est `null`).
  */
 export function provenanceSoldeDe(faits: Faits): ProvenanceSolde {
-  return soldeDerive(
-    faits.soldeInitial, faits.soldeInitialAu,
-    recettesEncaissees(faits), faits.depenses, echeancesDuComptePro(faits),
-    faits.mouvementsBancaires, faits.mouvementsDuCompte
-  ).provenance;
+  return detailDuSolde(faits).provenance;
 }
 
 /**
@@ -70,16 +63,9 @@ export interface ApercuAncrage {
 export function apercuAncrage(
   faits: Faits, montant: Euros, date: DateISO, aujourdhui: DateISO
 ): ApercuAncrage {
-  const recettes = recettesEncaissees(faits);
   const echeances = echeancesDuComptePro(faits);
-  const derive = soldeDerive(
-    montant, date, recettes, faits.depenses, echeances, faits.mouvementsBancaires,
-    faits.mouvementsDuCompte
-  ).montant;
-  const actuel = soldeDerive(
-    faits.soldeInitial, faits.soldeInitialAu, recettes, faits.depenses, echeances,
-    faits.mouvementsBancaires, faits.mouvementsDuCompte
-  ).montant;
+  const derive = detailDuSolde({ ...faits, soldeInitial: montant, soldeInitialAu: date }).montant;
+  const actuel = detailDuSolde(faits).montant;
   const aPointer = echeances.filter(
     (e) => !estPayee(e) && e.echeanceLe > date && e.echeanceLe <= aujourdhui
   );
@@ -92,75 +78,55 @@ export function apercuAncrage(
   };
 }
 
+/** Le plus long silence du relevé à partir duquel on demande s'il manque un fichier. */
+const SILENCE = 14;
+
 /**
- * L'écart entre ce que le relevé a fait bouger et ce que les faits disent, SUR
- * LA PÉRIODE QUE LE RELEVÉ COUVRE — de sa première à sa dernière opération.
+ * Le solde face à celui que la banque affiche (lot 126, décision 76).
  *
- * Deux fonctions existantes, aucune formule nouvelle : `soldeAuDernierJourDe`
- * (les faits) et la somme des lignes (`soldeBancaire`). Le contre-exemple qui a
- * motivé la fenêtre : comparer le solde de la banque (solde de départ + les
- * quatre lignes importées) au solde des faits à la même date affichait −8 387 €
- * sur le jeu de démonstration — le relevé n'en couvrait qu'une partie, et tout
- * ce qui s'était passé entre la date du solde et sa première ligne devenait un
- * « écart ». Une fausse alerte sur l'argent est pire qu'aucune. On compare donc
- * des VARIATIONS : ce que les lignes ont ajouté, contre ce que les faits ont
- * ajouté entre la veille de la première ligne et la dernière.
+ * Le solde compte toutes les lignes du relevé : il ne peut plus différer de la
+ * banque que par une ligne jamais importée ou par un solde de départ faux. Rien
+ * dans les faits ne le dit ; seul le chiffre lu sur la banque le montre. D'où un
+ * fait saisi, `soldeConstate`, au jour de la dernière ligne.
  *
- * ON S'ABSTIENT (`null`) plutôt que de montrer un « 0 € » qui n'a rien contrôlé :
- *   - sans relevé, rien n'est comparé ;
- *   - sans date de solde, les faits ne sont pas dérivés : rien à opposer ;
- *
- * Une ligne datée d'avant ou du jour de la date du solde ne se compare pas : ce
- * montant la contient peut-être déjà. Les suivantes, si — deux petites lignes
- * d'avant l'ouverture taisaient l'écart de toutes les autres (23/12).
- *
- * Limite connue : un fait daté d'avant la première ligne dont la ligne tombe dedans (un
- * paiement daté de la veille de son débit) crée un écart de bord. Il se lit comme les autres.
- *
- * Un écart non nul n'accuse personne : une ligne « à traiter », une saisie du
- * compte absente du relevé, un paiement pointé à une autre date l'expliquent.
+ * `null` quand il n'y a rien à comparer : sans relevé, sans date de départ, ou
+ * avec les relevés de plusieurs comptes, dont aucune banque n'affiche la somme.
  */
-export interface EcartBanque {
-  readonly du: DateISO;
+export interface VerificationDuSolde {
+  readonly etat: 'a_verifier' | 'egal' | 'ecart';
+  /** La dernière ligne du relevé. */
   readonly au: DateISO;
-  /** Ce que les lignes du relevé ont fait bouger, signé. */
-  readonly banque: Euros;
-  /** Ce que les faits ont fait bouger sur la même période, signé. */
-  readonly faits: Euros;
-  /** `banque − faits` : positif, la banque a bougé de plus que ce que disent tes faits. */
+  /** Ce que la banque devrait afficher ce soir-là, d'après FREEL. */
+  readonly freel: Euros;
+  readonly banque: Euros | null;
+  /** `freel − banque` : positif, FREEL en compte plus que la banque. */
   readonly ecart: Euros;
+  /** Compté par la banque et pas par le solde : lignes ignorées, virements vers l'autre compte. Signé. */
+  readonly horsSolde: Euros;
+  /** Le plus long silence du relevé, d'au moins deux semaines : un fichier y manque peut-être. */
+  readonly silence: { readonly du: DateISO; readonly au: DateISO } | null;
 }
 
-/** Ce que l'autre compte professionnel change entre le relevé et les faits : viré, moins payé là-bas sur la période. */
-function parLAutreCompte(faits: Faits, lignes: readonly MouvementBancaire[], du: DateISO, au: DateISO): number {
-  const vires = lignes.filter((m) => regroupementDe(m, faits.regroupements)?.nature === 'autre_compte').reduce((s, m) => s - m.montant, 0);
-  const payees = new Set(faits.regroupements.filter((g) => g.nature === 'autre_compte').flatMap((g) => g.ecritures));
-  const payes = faits.echeances.filter((e) => payees.has(e.id) && e.payeeLe !== null && e.payeeLe >= du && e.payeeLe <= au)
-    .reduce((s, e) => s + (e.montantPaye ?? e.montant), 0);
-  return vires - payes;
-}
-
-export function ecartAvecLaBanque(faits: Faits): EcartBanque | null {
+export function verificationDuSolde(faits: Faits): VerificationDuSolde | null {
   const ancre = faits.soldeInitialAu;
   if (ancre === null) return null;
-  const lignes = faits.mouvementsBancaires.filter((m) => !m.ignoree && m.date > ancre);
-  if (lignes.length === 0) return null;
-  const du = lignes.reduce<DateISO>((d, m) => (m.date < d ? m.date : d), lignes[0]!.date);
-  const au = lignes.reduce<DateISO>((d, m) => (m.date > d ? m.date : d), lignes[0]!.date);
-  const recettes = recettesEncaissees(faits);
-  const echeances = echeancesDuComptePro(faits);
-  const finDe = (jour: DateISO): Euros => soldeAuDernierJourDe(
-    jour, faits.soldeInitial, ancre, recettes, faits.depenses, echeances,
-    faits.mouvementsBancaires, faits.mouvementsDuCompte
-  );
-  /* L'argent viré vers l'autre compte pro reste dans le solde de FREEL, et ce
-     qu'il paie en sort : ce relevé, lui, a vu les virements et jamais les
-     prélèvements. Sans ce passage, deux virements de 1 588 € et 1 500 € d'impôts
-     payés là-bas s'annonçaient comme un écart à chercher. */
-  const variationFaits = finDe(au) - finDe(ajouterJours(du, -1)) - parLAutreCompte(faits, lignes, du, au);
-  const variationBanque = soldeBancaire(euros(0), lignes);
+  const lignes = faits.mouvementsBancaires.filter((m) => m.date > ancre);
+  const jours = [...new Set(lignes.map((m) => m.date))].sort();
+  const au = jours.at(-1);
+  if (au === undefined || new Set(lignes.map((m) => m.compteId ?? null).filter((c) => c !== null)).size > 1) return null;
+  const { parts, releve } = detailDuSolde(faits);
+  const auCentime = (x: number): Euros => euros(Math.round(x * 100) / 100);
+  const freel = auCentime(parts.depart + parts.releve + releve.horsSolde + releve.dansLesTrous);
+  const banque = faits.soldeConstate?.le === au ? faits.soldeConstate.montant : null;
+  const ecart = auCentime(banque === null ? 0 : freel - banque);
+  let silence: VerificationDuSolde['silence'] = null;
+  jours.reduce<DateISO>((veille, jour) => {
+    const long = joursEntre(veille, jour) - 1;
+    if (long >= SILENCE && (silence === null || long > joursEntre(silence.du, silence.au) + 1)) silence = { du: ajouterJours(veille, 1), au: ajouterJours(jour, -1) };
+    return jour;
+  }, ancre);
   return {
-    du, au, banque: variationBanque, faits: euros(Math.round(variationFaits * 100) / 100),
-    ecart: euros(Math.round((variationBanque - variationFaits) * 100) / 100)
+    etat: banque === null ? 'a_verifier' : ecart === 0 ? 'egal' : 'ecart',
+    au, freel, banque, ecart, horsSolde: releve.horsSolde, silence
   };
 }

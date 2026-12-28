@@ -231,8 +231,12 @@ export type { PieceAFournir };
  * 52 (lot 123) : les écarts de paiement dits normaux (`ecartsNormaux`). Une
  * version antérieure les effacerait au premier renvoi, et l'alerte éteinte
  * sonnerait de nouveau. Elle doit refuser le dossier. Aucune migration : facultatif.
+ *
+ * 53 (lot 126) : le solde lu sur la banque (`soldeConstate`). Une version
+ * antérieure l'effacerait, et calculerait un autre solde des mêmes faits. Elle
+ * doit refuser le dossier. Aucune migration : facultatif.
  */
-export const VERSION_SCHEMA = 52 as const;
+export const VERSION_SCHEMA = 53 as const;
 /** Cinq semaines de cinq jours ouvrés : ce que le propriétaire prend (6/12). */
 export const JOURS_DE_REPOS_PAR_DEFAUT = 25;
 export const CLE_STOCKAGE = 'freel.faits.v1' as const;
@@ -875,6 +879,8 @@ export interface Conge {
   readonly quotite: number;
 }
 
+export interface SoldeConstate { readonly le: DateISO; readonly montant: Euros }
+
 export interface Faits {
   readonly version: typeof VERSION_SCHEMA;
   readonly entreprise: Entreprise;
@@ -1142,6 +1148,8 @@ export interface Faits {
   readonly avisImpot?: readonly AvisImpot[];
   /** « C'est normal », dit d'une erreur de paiement probable (schéma 52) : l'alerte se tait, à ce montant seulement. */
   readonly ecartsNormaux?: readonly EcartNormal[];
+  /** Le solde que la banque affiche au soir de `le`, recopié (schéma 53) : le seul chiffre qui dise si un relevé manque. Signé. */
+  readonly soldeConstate?: SoldeConstate | null;
   /**
    * Ce que le démarrage guidé a laissé sans réponse (schéma 51) : une étape
    * passée, un « je ne sais pas ».

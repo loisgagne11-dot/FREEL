@@ -1,6 +1,9 @@
 import { type ReactNode, useMemo } from 'react';
 import type { Faits } from '../../state/schema';
-import { dateDuJour } from '../../state/selecteurs';
+import { dateDuJour, detailDuSolde } from '../../state/selecteurs';
+import { type PaiementAbsent, paiementsAbsents } from '../../state/selecteurs.absentes';
+import { verificationDuSolde } from '../../state/selecteurs.reglages';
+import { VerifierLeSolde } from '../components/VerifierLeSolde';
 import { beneficeNetDeLAnnee } from '../../state/selecteurs.analyse';
 import { type MoisDuCompte, CLES_PARTS, NOM_PART } from '../../state/selecteurs.moisParMois';
 import { etatPilote } from '../../state/selecteurs.pilote';
@@ -8,7 +11,7 @@ import { facturesRecuesDuMois } from '../../state/selecteurs.factureRecue';
 import { VerserSurMonCompte } from '../components/VerserSurMonCompte';
 import { type LigneDePart, compositionAToi, compositionDeLaProvision } from '../partsDuCompte';
 import { useFaits } from '../../state/store';
-import { deMois } from './Pilote.pieces';
+import { deMois, leJour } from './Pilote.pieces';
 import type { VoletDuCompte } from './Tresorerie.compte';
 import { Declarer, Payer } from './Tresorerie.gestes';
 import { moisSeul } from './Tresorerie.lecture';
@@ -28,6 +31,7 @@ export function VoletsDuCompte({ volet, connus, onFermer }: {
   const faits = useFaits((e) => e.faits);
   switch (volet) {
     case 'solde': return <Volet titre="À qui est cet argent" surtitre={SUR} onFermer={onFermer}><Solde faits={faits} /></Volet>;
+    case 'verifier': return <Volet titre="Compare avec ta banque" surtitre={SUR} onFermer={onFermer}><VerifierLeSolde onPlusTard={onFermer} onImporter={() => { onFermer(); window.location.hash = '#/tresorerie/releve'; }} /></Volet>;
     case 'toi': return <Volet titre={TITRE_PART.toi} surtitre={SUR} onFermer={onFermer}><AToi faits={faits} connus={connus} /></Volet>;
     default: return <Volet titre={TITRE_PART[volet]} surtitre={SUR} onFermer={onFermer}><Provision faits={faits} cle={volet} /></Volet>;
   }
@@ -89,6 +93,7 @@ function Solde({ faits }: { readonly faits: Faits }) {
         {parts.map((x) => (x.cle === 'impot' && e.foyerIncomplet !== null
           ? <li key={x.cle}><span>{NOM_PART[x.cle]}</span> <span className={t.attention}>◇ à compléter</span></li>
           : <L key={x.cle} nom={NOM_PART[x.cle]} montant={-x.montant} />))}
+        {e.tresorerie.sansReponse >= 0.5 && <L nom="Reçu, à confirmer" note="des rentrées sans réponse sur ton relevé" montant={-e.tresorerie.sansReponse} />}
       </ul>
       <Versable aToi={e.tresorerie.dispo} reserve={faits.reserve} versable={e.tresorerie.versable}>
         {/* Plus grande que le versable, la facture n'est pas « dedans » : la ligne se tait. */}
@@ -96,7 +101,52 @@ function Solde({ faits }: { readonly faits: Faits }) {
           <L nom={`dont ${f.factures.length > 1 ? 'les factures' : 'la facture'} ${deMois(moisSeul(f.mois))}`} montant={reste} />
         )}
       </Versable>
+      <DOuVientLeSolde faits={faits} />
     </>
+  );
+}
+
+const GENRES: Readonly<Record<PaiementAbsent['genre'], readonly [string, string]>> = {
+  depense: ['dépense notée payée', 'dépenses notées payées'], echeance: ['échéance notée payée', 'échéances notées payées'],
+  recette: ['facture notée encaissée', 'factures notées encaissées'], compte: ['mouvement noté', 'mouvements notés']
+};
+
+/** Du solde de départ au solde du jour : la somme des lignes est le montant du haut, au centime. */
+function DOuVientLeSolde({ faits }: { readonly faits: Faits }) {
+  const aujourdhui = dateDuJour();
+  const { montant, parts: x } = useMemo(() => detailDuSolde(faits), [faits]);
+  const v = useMemo(() => verificationDuSolde(faits), [faits]);
+  const absents = useMemo(() => paiementsAbsents(faits), [faits]);
+  const note = x.recettes - x.depenses - x.echeances + x.compte;
+  const n = x.nombres;
+  return (
+    <section aria-labelledby="dou-vient-le-solde">
+      <h3 id="dou-vient-le-solde" className={t.bloc}>D’où vient ce solde</h3>
+      <ul className={t.compte}>
+        <L nom="Solde de départ" note={faits.soldeInitialAu === null ? 'sans date' : leJour(faits.soldeInitialAu, aujourdhui)} montant={x.depart} />
+        {n.mouvements > 0 && <><L nom="Entrées du relevé" montant={x.entrees} /><L nom="Sorties du relevé" montant={-x.sorties} /></>}
+        <L nom={n.mouvements > 0 ? 'Noté par toi, pas encore au relevé' : 'Noté par toi'} montant={note}
+          {...(n.recettes + n.depenses + n.echeances + n.compte === 0 ? { note: 'rien pour l’instant' } : { note: [
+            n.recettes > 0 && `${n.recettes} encaissement${n.recettes > 1 ? 's' : ''}`, n.depenses > 0 && `${n.depenses} dépense${n.depenses > 1 ? 's' : ''}`,
+            n.echeances > 0 && `${n.echeances} échéance${n.echeances > 1 ? 's' : ''}`, n.compte > 0 && `${n.compte} mouvement${n.compte > 1 ? 's' : ''}`
+          ].filter((m) => m !== false).join(', ') })} />
+        <L total nom="Ton solde" montant={montant} />
+      </ul>
+      {v !== null && Math.abs(v.horsSolde) >= 0.5 && <p className={p.texte}>Ta banque compte aussi <Euro m={v.horsSolde} plus /> que tu as sortis de ton activité ou virés sur ton autre compte.</p>}
+      {absents.length > 0 && (
+        <>
+          <p className={t.bloc}>Absent du relevé, pas compté dans le solde</p>
+          <ul className={t.compte}>
+            {(Object.keys(GENRES) as PaiementAbsent['genre'][]).map((g) => {
+              const siens = absents.filter((a) => a.genre === g);
+              const total = siens.reduce((s, a) => s + a.montant, 0);
+              return siens.length > 0 && <L key={g} nom={`${siens.length} ${GENRES[g][siens.length > 1 ? 1 : 0]}`} montant={total}
+                note={siens.slice(0, 3).map((a) => `${a.nom}, ${leJour(a.le, aujourdhui)}`).join(' · ') + (siens.length > 3 ? ` et ${siens.length - 3} de plus` : '')} />;
+            })}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 

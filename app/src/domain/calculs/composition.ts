@@ -223,17 +223,15 @@ export function compositionSolde(
       date: null
     });
   }
-  // Le net du relevé est la seule part dont le SENS n'est pas connu d'avance :
-  // des frais bancaires et un remboursement peuvent se solder dans les deux
-  // directions. C'est donc l'opérateur qui bascule, jamais le montant — sinon
+  // Le net du relevé est la seule part dont le SENS n'est pas connu d'avance. C'est donc l'opérateur qui bascule, jamais le montant — sinon
   // la ligne s'écrit « + … −3 182 € » et la colonne cesse de s'additionner à
   // l'œil.
   if (parts.releve !== 0 || parts.nombres.mouvements > 0) {
     termes.push({
-      libelle: 'Mouvements du relevé sans contrepartie',
+      libelle: 'Lignes du relevé',
       montant: euros(Math.abs(parts.releve)),
       signe: parts.releve < 0 ? 'moins' : 'plus',
-      precision: comptés(parts.nombres.mouvements, 'mouvement', 'mouvements'),
+      precision: comptés(parts.nombres.mouvements, 'ligne', 'lignes'),
       date: null
     });
   }
@@ -250,7 +248,7 @@ export function compositionSolde(
 
   return composer({
     titre: 'Solde du compte',
-    formule: 'solde de départ + encaissements − dépenses − échéances réglées',
+    formule: 'solde de départ + lignes du relevé + ce que tu as noté et qu’il ne montre pas encore',
     lecture:
       'Ce que la banque doit afficher aujourd’hui. Ce n’est pas ce que tu peux '
       + 'dépenser : une partie est due, et se lit sur « Dû ».',
@@ -337,7 +335,8 @@ export function compositionProvisions(detail: DetailProvisions): Composition {
 export function compositionDisponible(
   solde: Euros,
   provisions: Euros,
-  total: Euros
+  total: Euros,
+  sansReponse: Euros = euros(0)
 ): Composition {
   return composer({
     titre: 'Disponible',
@@ -353,7 +352,11 @@ export function compositionDisponible(
       {
         libelle: 'Dû', montant: provisions, signe: 'moins',
         precision: null, date: null
-      }
+      },
+      ...(sansReponse === 0 ? [] : [{
+        libelle: 'Rentrées à confirmer', montant: sansReponse, signe: 'moins' as const,
+        precision: null, date: null
+      }])
     ],
     total,
     reserves: []

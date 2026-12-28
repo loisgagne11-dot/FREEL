@@ -304,6 +304,10 @@ const VUES = [
     hash: '#/tresorerie', nom: `tresorerie-${nom}`, scene: 'pilote', recharger: true,
     clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")'] : []), ...clics], apres: 'text=Jour le plus bas'
   })),
+  { hash: '#/tresorerie', nom: 'tresorerie-verifier', scene: 'pilote', recharger: true, cadre: true, clics: ['button:has-text("pas encore vérifié")'], apres: '[role="dialog"]' },
+  { hash: '#/tresorerie', nom: 'tresorerie-ecart-banque', scene: 'soldeEcart', recharger: true, cadre: true, clics: ['button:has-text("que ta banque")'], apres: '[role="dialog"]' },
+  { hash: '#/tresorerie', nom: 'tresorerie-ecarts-provisions', scene: 'pilote', recharger: true,
+    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")', 'button:has-text("Trésorerie nette")'] : []), 'summary:has-text("Écarts de provisions")'], apres: 'text=Écarts de provisions' },
   { hash: '#/tresorerie/questions', nom: 'tresorerie-questions', scene: 'pilote', recharger: true, attendre: '[role="dialog"] >> text=À vérifier' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il
@@ -698,6 +702,13 @@ const SCENES = {
   avoir: () => ({ faits: faitsAvoir(), maintenant: '2026-06-10T09:00:00Z' }),
   plateforme: () => ({ faits: faitsPlateforme(), maintenant: '2026-06-10T09:00:00Z' }),
   pilote: () => ({ faits: essaiDuPilote(), maintenant: '2026-11-30T09:00:00Z' }),
+  /* Le solde face à la banque (planche `solde-cale-sur-le-releve.html`) : le relevé
+     dit un montant, FREEL un autre. */
+  soldeEcart: () => {
+    const faits = essaiDuPilote();
+    const le = faits.mouvementsBancaires.map((m) => m.date).sort().at(-1);
+    return { faits: { ...faits, soldeConstate: { le, montant: 36000 } }, maintenant: '2026-11-30T09:00:00Z' };
+  },
   // Tout versé, tout dû : le compte ne couvre plus ce qui te revient.
   compteTropBas: () => ({
     faits: { ...essaiDuPilote(), reserve: 13950 }, maintenant: '2026-11-30T09:00:00Z'

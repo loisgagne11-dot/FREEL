@@ -2331,3 +2331,13 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Part payée, en % | — | Retirée : elle rapportait un encaissé à un émis |
 | Payé en (délai habituel) | Factures | Les factures payées dans la période, et non plus émises dans la période |
 | Barre et montants des états | Factures | Payées dans la période, plus tout ce qui reste dû |
+
+## 26/12 — Lot 126, le solde calé sur le relevé
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Solde | Pilote, Trésorerie, Synthèse, courbes | Départ, toutes les lignes du relevé, et les faits que le relevé ne peut pas encore montrer |
+| Reçu, à confirmer | Pilote, Trésorerie | Les rentrées du relevé sans réponse, hors trésorerie nette |
+| FREEL / Ta banque / Écart | « Compare avec ta banque » | Au jour de la dernière ligne, lignes écartées comprises : ce que la banque affiche |
+| Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
+| Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |

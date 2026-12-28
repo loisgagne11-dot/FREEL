@@ -15,7 +15,7 @@ const AVANT_TOUT = dateISO('2025-12-31');
 
 const parts = (o: Partial<PartsSolde> = {}): PartsSolde => ({
   depart: euros(1_000), recettes: euros(0), depenses: euros(0),
-  echeances: euros(0), releve: euros(0), compte: euros(0),
+  echeances: euros(0), releve: euros(0), entrees: euros(0), sorties: euros(0), compte: euros(0),
   nombres: { recettes: 0, depenses: 0, echeances: 0, mouvements: 0, compte: 0 },
   ...o
 });
@@ -74,7 +74,7 @@ describe('la colonne retombe sur son total', () => {
       AVANT_TOUT
     );
 
-    const releve = c.termes.find((t) => t.libelle.startsWith('Mouvements du relevé'));
+    const releve = c.termes.find((t) => t.libelle.startsWith('Lignes du relevé'));
     expect(releve?.signe).toBe('moins');
     expect(releve?.montant).toBe(3_182);
     expect(c.ecart).toBe(0);
@@ -90,7 +90,7 @@ describe('la colonne retombe sur son total', () => {
       AVANT_TOUT
     );
 
-    const releve = c.termes.find((t) => t.libelle.startsWith('Mouvements du relevé'));
+    const releve = c.termes.find((t) => t.libelle.startsWith('Lignes du relevé'));
     expect(releve?.signe).toBe('plus');
     expect(releve?.montant).toBe(250);
     expect(c.ecart).toBe(0);

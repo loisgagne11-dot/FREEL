@@ -9,7 +9,7 @@ import { VERSION_SCHEMA, type Faits, motifRefusFaits } from '../state/schema';
 import { debutTvaEffectif, dateDuJour, moisCourant, recettesEncaissees, sousAcreLe, solde, caEncaisseAnnee, debutTvaDuDe } from '../state/selecteurs';
 import { etatPilote, provisionIrDe, soldeImpotPrecedentDe } from '../state/selecteurs.pilote';
 import { aTraiter } from '../state/selecteurs.aTraiter';
-import { ecartAvecLaBanque, finAcreDe } from '../state/selecteurs.reglages';
+import { finAcreDe, verificationDuSolde } from '../state/selecteurs.reglages';
 import { ecrituresRapprochables } from '../state/selecteurs.rapprochement';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { etatActivite, craDuMoisParMission, lignesDeMission, tauxCotisationsAu } from '../state/selecteurs.activite';
@@ -205,14 +205,16 @@ describe('le relevé du jeu est un vrai relevé', () => {
     }
   });
 
-  it('la banque et les faits s’accordent, aux quatre débits près qu’aucun fait ne porte encore', () => {
+  it('le solde est celui de la banque, les cinq débits sans réponse compris', () => {
     const sansFait = ['mv-assurance-11', 'mv-assurance-12', 'mv-repas-11', 'mv-cfe-2026'];
     expect(aTrancher.map((m) => m.id).sort()).toEqual([...sansFait, 'mv-ech-impot-acompte-12'].sort());
-    expect(ecartAvecLaBanque(jeu)?.ecart).toBeCloseTo(-(42 + 42 + 46.8 + 214), 2);
+    const toutes = jeu.mouvementsBancaires.reduce<number>((s, m) => s + m.montant, jeu.soldeInitial);
+    expect(verificationDuSolde(jeu)).toMatchObject({ etat: 'a_verifier', au: '2026-12-15', horsSolde: 0 });
+    expect(verificationDuSolde(jeu)?.freel).toBeCloseTo(toutes, 2);
   });
 
-  // 214 € de CFE payés ce jour : le solde et le dû baissent ensemble, le disponible ne bouge pas.
-  it('pointer la CFE sur sa ligne sort 214 € du solde et du dû, une fois', () => {
+  // La ligne est déjà dans le solde : dire que c'est la CFE la retire du dû, et rend 214 € à la trésorerie nette.
+  it('pointer la CFE sur sa ligne sort 214 € du dû, et le solde ne bouge pas', () => {
     const jour = le(2026, 12, 15);
     const avant = etatPilote(jeu, jeu.echeances, jour).tresorerie;
     const cfe = jeu.echeances.find((e) => e.id === 'ech-cfe-2026')!;
@@ -222,8 +224,8 @@ describe('le relevé du jeu est un vrai relevé', () => {
       mouvementsBancaires: jeu.mouvementsBancaires.map((m) => (m.id === 'mv-cfe-2026' ? { ...m, rapprocheAvec: cfe.id } : m))
     };
     const apres = etatPilote(pointe, pointe.echeances, jour).tresorerie;
-    expect(apres.solde).toBeCloseTo(avant.solde - 214, 2);
-    expect(apres.dispo).toBeCloseTo(avant.dispo, 2);
+    expect(apres.solde).toBeCloseTo(avant.solde, 2);
+    expect(apres.dispo).toBeCloseTo(avant.dispo + 214, 2);
   });
 });
 

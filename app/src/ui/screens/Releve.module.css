@@ -17,8 +17,9 @@
 .filtre > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .filtre select { min-width: 0; max-width: 190px; min-height: 44px; border: 0; background: none; color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
 .ecart { padding: 6px 0 12px; }
-.ecart p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
-.ecart b { font-size: 15.5px; font-weight: 650; color: var(--text); }
+.verification { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; font: inherit; cursor: pointer; }
+.verification:hover { background: var(--tint-2); }
+.verification:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .moisTitre { margin: 12px 0 0; font-size: 13.5px; font-weight: 600; color: var(--muted); }
 
 .accent { color: var(--green); }

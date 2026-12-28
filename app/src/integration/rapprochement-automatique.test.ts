@@ -9,7 +9,7 @@ import type { Faits } from '../state/schema';
 import { fournisseurDepuisLibelle } from '../state/selecteurs.achats.suivi';
 import { echeancesDuComptePro, tvaDueNonPortee } from '../state/selecteurs';
 import { type Rangement, rangements } from '../state/selecteurs.rangement';
-import { ecartAvecLaBanque } from '../state/selecteurs.reglages';
+import { verificationDuSolde } from '../state/selecteurs.reglages';
 import { useFaits } from '../state/store';
 import { chargerJeu, faitsAu, le } from '../test/jeu-d-essai';
 
@@ -145,9 +145,9 @@ describe('les libellés de la banque', () => {
   });
 });
 
-describe('l’écart avec la banque', () => {
-  it('une ligne d’avant le solde de départ ne tait plus l’écart des suivantes', () => {
+describe('le solde face à la banque', () => {
+  it('une ligne d’avant le solde de départ n’y entre pas une seconde fois, les suivantes si', () => {
     const f = base({ soldeInitial: euros(40), soldeInitialAu: dateISO('2026-03-03'), mouvementsBancaires: [ligne('2026-02-12', 'VIR RECU DEMO', 10), ligne('2026-04-02', 'PRLV DEMO', -500)] });
-    expect(ecartAvecLaBanque(f)?.ecart).toBe(-500);
+    expect(verificationDuSolde(f)?.freel).toBe(-460);
   });
 });

@@ -4,7 +4,7 @@
  * C'est la question à laquelle l'application existe pour répondre, donc le
  * chiffre le plus regardé et le plus dangereux à se tromper.
  *
- *   dispo    = solde − provisions
+ *   dispo    = solde − provisions − rentrées sans réponse
  *   versable = max(0, dispo − réserve)
  *
  * La réserve est un MONTANT ABSOLU, réglé au curseur sur l'écran Pilote
@@ -22,11 +22,20 @@ export interface EtatTresorerie {
   readonly solde: Euros;
   /** Matelas de sécurité, montant absolu (D4). */
   readonly reserve: Euros;
+  /**
+   * Des rentrées du relevé que personne n'a encore expliquées (`lireLeReleve`).
+   * Elles sont sur le compte, donc dans le solde ; mais une facture payée et
+   * pas encore confirmée porte sa TVA et ses cotisations. La compter en
+   * trésorerie nette ferait se verser de l'argent dû.
+   */
+  readonly sansReponse?: Euros;
 }
 
 export interface ResultatTresorerie {
   readonly solde: Euros;
   readonly provisions: Euros;
+  /** Les rentrées sans réponse, ni à toi ni provisionnées tant que rien n'est dit. */
+  readonly sansReponse: Euros;
   /** Ce qui reste après avoir mis de côté ce qui est dû. Peut être négatif. */
   readonly dispo: Euros;
   readonly reserve: Euros;
@@ -46,7 +55,8 @@ export function calculerTresorerie(
   etat: EtatTresorerie,
   detail: DetailProvisions
 ): ResultatTresorerie {
-  const dispo = euros(etat.solde - detail.total);
+  const sansReponse = etat.sansReponse ?? euros(0);
+  const dispo = euros(etat.solde - detail.total - sansReponse);
   // `versable` est borné à zéro : un dispo négatif signifie que les dettes
   // excèdent le solde, situation qu'il faut montrer telle quelle sur `dispo`
   // sans pour autant proposer un versement négatif.
@@ -55,6 +65,7 @@ export function calculerTresorerie(
   return {
     solde: etat.solde,
     provisions: detail.total,
+    sansReponse,
     dispo,
     reserve: etat.reserve,
     versable,

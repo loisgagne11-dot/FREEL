@@ -28,7 +28,7 @@ import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits } from './schema';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
-import { caEncaisseAnnee, clientEnFrance, dateDuJour, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
+import { type FaitsRelus, caEncaisseAnnee, clientEnFrance, dateDuJour, detailDuSolde, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
 import { etatPilote } from './selecteurs.pilote';
 import { impotAMettreDeCote, remunerationDuMois } from './selecteurs.flux';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
@@ -81,8 +81,9 @@ export function faitsAu(faits: Faits, d: DateISO): Faits {
       ? [0, 1, 2].every((k) => moisDeclares.has(
         `${periode.slice(0, 4)}-${String((Number(periode.slice(6)) - 1) * 3 + 1 + k).padStart(2, '0')}`))
       : moisDeclares.has(periode));
-  return {
+  const relus: FaitsRelus = {
     ...faits,
+    absentsDuReleve: (faits as FaitsRelus).absentsDuReleve ?? detailDuSolde(faits).releve.absents,
     recettes: faits.recettes
       .filter((r) => !(apres(r.emiseLe) && (r.encaisseeLe === null || apres(r.encaisseeLe))))
       .map((r) => (apres(r.encaisseeLe) ? { ...r, encaisseeLe: null, modeReglement: null } : r)),
@@ -91,8 +92,11 @@ export function faitsAu(faits: Faits, d: DateISO): Faits {
       .filter((e) => !apres(e.echeanceLe) || (e.payeeLe !== null && !apres(e.payeeLe)) || appelee(e.periode))
       .map((e) => (apres(e.payeeLe) ? { ...e, payeeLe: null, montantPaye: null } : e)),
     periodesDeclarees: declarees,
-    mouvementsBancaires: faits.mouvementsBancaires.filter((m) => !apres(m.date))
+    mouvementsBancaires: faits.mouvementsBancaires.filter((m) => !apres(m.date)),
+    // Oubliés jusqu'au lot 126 : un versement noté en novembre baissait le solde de juillet.
+    mouvementsDuCompte: faits.mouvementsDuCompte.filter((m) => !apres(m.date))
   };
+  return relus;
 }
 
 /** Midi le jour dit, à l'heure de la personne : `moisCourant` lit l'heure locale. */

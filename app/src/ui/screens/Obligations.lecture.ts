@@ -255,7 +255,8 @@ export function titreObligations(
     .map((e) => dateDeLEtape(e))
     .sort()
     .at(-1);
-  return horizon === undefined ? `${choses(nombre)} à faire.` : `${choses(nombre)} à faire d’ici ${quand(horizon)}.`;
+  // Une limite passée sans retard — déclarée, pas encore payée — donnait « d’ici le 5 novembre » le 12.
+  return horizon === undefined || horizon < aujourdhui ? `${choses(nombre)} à faire.` : `${choses(nombre)} à faire d’ici ${quand(horizon)}.`;
 }
 
 /**

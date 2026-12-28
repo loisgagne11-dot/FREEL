@@ -190,7 +190,7 @@ async function compteLu(page, base) {
   const t = await lire(page);
   const parts = {};
   for (const nom of ['Trésorerie nette', 'Impôt', 'URSSAF', 'TVA', 'CFE']) parts[nom] = montant(t, nom) ?? 0;
-  const solde = Number(/([\d ]+) €\|(?:le [^|]*, )?relevé du/.exec(t)?.[1].replace(/ /g, '') ?? NaN);
+  const solde = Number(/([\d ]+) €\|le \d/.exec(t)?.[1].replace(/ /g, '') ?? NaN);
   return { solde, ...parts, du: parts['Impôt'] + parts.URSSAF + parts.TVA + parts.CFE };
 }
 
@@ -273,8 +273,6 @@ try {
   constate(auPilote.recettes.find((r) => r.numero === '2026-014')?.encaisseeLe === '2026-12-14'
     && auPilote.recettes.filter((r) => r.encaisseeLe !== null).length === avantDOuvrir.recettes.filter((r) => r.encaisseeLe !== null).length + 1,
     'le Pilote n’écrit que cette facture');
-  const attend = (m) => m.rapprocheAvec === null && m.sansContrepartie === null && !m.ignoree;
-  const encore = new Set(auPilote.mouvementsBancaires.filter(attend).map((m) => m.id));
   const f = auPilote;
   constate(f.periodesDeclarees.some((p) => p.periode === '2026-09') && f.echeances.some((e) => e.nature === 'urssaf' && e.periode === '2026-T3' && e.payeeLe === '2026-12-14'),
     'le T3 est déclaré et payé, à la date du débit');
@@ -282,12 +280,9 @@ try {
   constate(f.echeances.some((e) => e.nature === 'cfe' && e.payeeLe === '2026-12-15'), 'la CFE est payée');
 
   const apres = await compteLu(bureau, base);
-  /* Les lignes du jeu qui attendaient se rapprochent à l'ouverture : un achat noté
-     sort du solde ; une échéance déjà notée payée en était déjà sortie. */
-  const payeesAvant = new Set(avantDOuvrir.echeances.filter((e) => e.payeeLe !== null).map((e) => e.id));
-  const autres = avantDOuvrir.mouvementsBancaires.filter(attend).filter((m) => !encore.has(m.id) && !/URSSAF|COMPTE PERSONNEL|CFE/.test(m.libelle)
-    && !payeesAvant.has(f.mouvementsBancaires.find((x) => x.id === m.id)?.rapprocheAvec)).reduce((t, m) => t + m.montant, 0);
-  const bouge = -4597.56 + 2160 - 1000 - 214 + autres;
+  /* La CFE et les lignes du jeu qui attendaient étaient déjà dans le solde (lot 126) :
+     les rapprocher ne le bouge pas. Restent l'URSSAF, la facture et le virement perso. */
+  const bouge = -4597.56 + 2160 - 1000;
   constate(proche(apres.solde, avant.solde + bouge), 'le solde bouge des seules lignes nouvelles', `${avant.solde} → ${apres.solde} €`);
   constate(apres.CFE === 0, 'la CFE payée quitte les provisions', `${avant.CFE} → ${apres.CFE} €`);
   constate(apres.URSSAF < avant.URSSAF - 4000, 'le trimestre payé quitte les provisions', `${avant.URSSAF} → ${apres.URSSAF} €`);

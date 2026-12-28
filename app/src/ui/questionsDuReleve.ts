@@ -1,4 +1,5 @@
 import type { EcritureRapprochable } from '../domain/calculs/banque';
+import { estATraiter } from '../domain/calculs/banque.etat';
 import type { NatureDette } from '../domain/calculs/provisions';
 import type { DateISO } from '../domain/types';
 import { type LigneATrancher, lecteurDeLignes } from '../state/selecteurs.classement';
@@ -175,4 +176,12 @@ export function facturesTrouvees(faits: Faits, rangees: readonly Rangement[]): r
       titre: `${plusieurs ? 'Factures' : 'Facture'} ${enumerer(siennes.map((r) => r.numero || r.libelle))}`
     }];
   }).sort((a, b) => b.montant - a.montant);
+}
+
+/** « 1 ligne sans réponse, 42 €, déjà comptée » ; rien quand tout est répondu. */
+export function dejaComptees(faits: Faits): string | undefined {
+  const lignes = faits.mouvementsBancaires.filter((m) => estATraiter(m) && (faits.soldeInitialAu === null || m.date > faits.soldeInitialAu));
+  if (lignes.length === 0) return undefined;
+  const total = lignes.reduce((s, m) => s + Math.abs(m.montant), 0);
+  return lignes.length === 1 ? `1 ligne sans réponse, ${auCentime(total)}, déjà comptée` : `${lignes.length} lignes sans réponse, déjà comptées`;
 }

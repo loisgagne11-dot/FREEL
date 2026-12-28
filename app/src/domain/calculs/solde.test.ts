@@ -3,7 +3,7 @@ import { dateISO, euros, ratio } from '../types';
 import type { Depense } from './depenses';
 import type { Echeance, RecetteEncaissee } from './provisions';
 import type { MouvementBancaire } from './banque';
-import { provenanceSolde, soldeAuDernierJourDe, soldeDerive } from './solde';
+import { provenanceSolde, soldeDerive } from './solde';
 
 const recette = (id: string, montant: number, encaisseeLe: string): RecetteEncaissee => ({
   id, montant: euros(montant), encaisseeLe: dateISO(encaisseeLe)
@@ -108,16 +108,11 @@ describe('solde dérivé — le piège du double comptage', () => {
     expect(r.montant).toBe(700);
   });
 
-  /**
-   * Le sous-cas qui distingue ce module d'une règle plus simple (« le relevé
-   * fait foi dès qu'il existe ») : un mouvement encore À TRAITER — ni
-   * rapproché, ni classé sans contrepartie — ne doit RIEN ajouter. On ignore
-   * s'il double un fait déjà compté ou représente un mouvement inconnu ;
-   * l'écran Relevé existe pour lever cette ambiguïté, pas ce calcul.
-   */
-  it('n’ajoute pas un mouvement encore à traiter', () => {
+  /* Il ne comptait pas (jusqu'au lot 126) : le solde bougeait à chaque réponse,
+     alors que l'argent, lui, était déjà parti ou arrivé. */
+  it('compte un mouvement encore à traiter', () => {
     const r = soldeDerive(euros(1000), AVANT_TOUT, [], [], [], [mouvement()]);
-    expect(r.montant).toBe(1000);
+    expect(r.montant).toBe(5000);
   });
 
   // Un mouvement « à traiter » qui coexiste avec la recette qu'il double :
@@ -159,10 +154,10 @@ describe('solde dérivé — le piège du double comptage', () => {
         mouvement({ id: 'a-traiter', montant: euros(999) })
       ]
     );
-    // 1000 (initial) + 4000 (recette) − 300 (dépense) − 1500 (échéance)
-    // − 500 (versement) : le mouvement rapproché et celui à traiter ne
-    // changent rien au total.
-    expect(r.montant).toBe(1000 + 4000 - 300 - 1500 - 500);
+    // 1000 (initial) + 4000 (la ligne de la recette, une fois) − 500 (versement)
+    // + 999 (la ligne sans réponse), et ce que le relevé du 12 juillet ne peut
+    // pas encore montrer : la dépense du 5, trop récente, et l'échéance du 31.
+    expect(r.montant).toBe(1000 + 4000 - 500 + 999 - 300 - 1500);
   });
 });
 
@@ -269,18 +264,14 @@ describe('solde dérivé — sans date, le relevé fait foi tout seul', () => {
       .montant).toBe(4600);
   });
 
-  /** Avec une date, le tri reprend son sens : le rapproché est porté par son
-      fait, le « à traiter » reste ambigu, seul le « sans contrepartie » entre
-      au brut. */
-  it('trie de nouveau les mouvements dès qu’une date est posée', () => {
+  it('donne le même total daté : la recette n’y est comptée que par sa ligne', () => {
     const releve = [
       mouvement({ id: 'm1', montant: euros(4000), rapprocheAvec: 'r1' }),
       mouvement({ id: 'm2', montant: euros(-300), sansContrepartie: 'autre', ignoree: false }),
       mouvement({ id: 'm3', montant: euros(-100) })
     ];
-    // 1 000 − 300 (sans contrepartie) + 4 000 (le FAIT, une seule fois).
     expect(soldeDerive(euros(1000), AVANT_TOUT, [recette('r1', 4000, '2026-07-12')], [], [], releve)
-      .montant).toBe(4700);
+      .montant).toBe(4600);
   });
 
   it('une ligne d’avant le solde de départ y est déjà : elle ne se recompte pas', () => {
@@ -366,72 +357,6 @@ describe('provenance du solde', () => {
     expect(provenanceSolde(null, [], [], [], [])).toBe('sansDate');
     expect(provenanceSolde(null, [recette('r1', 4000, '2026-07-10')], [], [], []))
       .toBe('sansDate');
-  });
-});
-
-/**
- * LE SOLDE DE FIN DE MOIS — CE QUE LE GRAPHE DE TRÉSORERIE TRACE POUR LE
- * PASSÉ (lot L1).
- *
- * `soldeDerive` seule ne sait répondre qu'à « combien AUJOURD'HUI » : elle
- * n'a pas de borne haute, elle somme tout ce qui suit `soldeInitialAu` sans
- * jamais s'arrêter. `soldeAuDernierJourDe` ajoute cette borne, pour qu'un
- * mois déjà clos reste un FAIT figé — et non un nombre qui continuerait de
- * bouger si on le relisait le mois suivant.
- */
-describe('solde de fin de mois — un fait figé, pas une photo qui bouge', () => {
-  it('vaut ce que les faits du mois disent, sans ceux du mois suivant', () => {
-    const soldeFinJuillet = soldeAuDernierJourDe(
-      dateISO('2026-07-31'),
-      euros(1000), AVANT_TOUT,
-      [recette('r1', 4000, '2026-07-10')],
-      [depense({ payeeLe: dateISO('2026-08-05') })], // payée en AOÛT : hors du mois regardé
-      [], []
-    );
-    // 1000 (initial) + 4000 (recette de juillet) — la dépense d'août est ignorée.
-    expect(soldeFinJuillet).toBe(5000);
-  });
-
-  /**
-   * PREUVE PAR MUTATION DE LA FRONTIÈRE (voir le compte rendu) : si le filtre
-   * de borne haute utilisait `<` au lieu de `<=`, ce test échouerait — le
-   * dernier jour du mois ferait alors partie du mois SUIVANT.
-   */
-  it('inclut un fait daté du dernier jour du mois lui-même', () => {
-    const soldeFinJuillet = soldeAuDernierJourDe(
-      dateISO('2026-07-31'),
-      euros(1000), AVANT_TOUT,
-      [recette('r1', 4000, '2026-07-31')],
-      [], [], []
-    );
-    expect(soldeFinJuillet).toBe(5000);
-  });
-
-  it('reprend tous les faits une fois la borne haute reculée d’un mois', () => {
-    const soldeFinAout = soldeAuDernierJourDe(
-      dateISO('2026-08-31'),
-      euros(1000), AVANT_TOUT,
-      [recette('r1', 4000, '2026-07-10')],
-      [depense({ payeeLe: dateISO('2026-08-05') })],
-      [], []
-    );
-    expect(soldeFinAout).toBe(1000 + 4000 - 300);
-  });
-
-  // Sans date de solde de départ, le relevé fait foi seul (voir plus haut) —
-  // la borne haute doit s'appliquer À LUI AUSSI, sans quoi un mouvement du
-  // mois suivant se glisserait dans le solde d'un mois déjà clos.
-  it('applique aussi la borne haute au relevé quand aucune date n’est posée', () => {
-    const soldeFinJuillet = soldeAuDernierJourDe(
-      dateISO('2026-07-31'),
-      euros(1000), null, [],
-      [], [],
-      [
-        mouvement({ id: 'm1', date: dateISO('2026-07-20'), montant: euros(500) }),
-        mouvement({ id: 'm2', date: dateISO('2026-08-01'), montant: euros(9000) })
-      ]
-    );
-    expect(soldeFinJuillet).toBe(1500);
   });
 });
 

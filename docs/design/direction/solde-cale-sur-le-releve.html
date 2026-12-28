@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Le solde calé sur le relevé</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     Validée le 26/12 (« Ok »), codée au lot 126. Partie de l'écran en ligne (Trésorerie,
+     « Sur ton compte »). Le solde additionnait les écritures et les seules lignes
+     classées : il changeait à chaque réponse donnée au relevé, alors que l'argent
+     n'avait pas bougé. Il part maintenant de toutes les lignes du relevé, et se
+     vérifie contre le solde écrit par la banque. Jeu d'essai au 30 novembre, fictif. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0;font-family:"Hanken Grotesk",system-ui,sans-serif}
+.sr.ec{width:max-content;display:grid;grid-template-columns:repeat(3,390px);gap:28px;align-items:start;padding:32px;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+.sr h2{font-size:15px;margin:0 0 10px;font-weight:700} .sr section>p.q{margin:0 0 12px;min-height:42px;font-size:14px;line-height:1.45}
+.c{background:var(--card-a);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--sh-1)} .c+.c{margin-top:12px}
+.h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
+.gros{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:10px 0 4px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--card-a);font-weight:600;font-size:14px}
+.b.v{background:var(--green);border-color:var(--green);color:var(--on-accent)} .b.l{width:100%;box-sizing:border-box;margin-top:10px}
+.e{display:flex;gap:10px;align-items:flex-start;margin-top:12px;line-height:1.4;font-weight:600} .e small{display:block;font-weight:400;font-size:14px}
+.s{flex:0 0 22px;height:22px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.ok{background:var(--green)} .at{background:var(--amber)} .ne{background:var(--muted)}
+ul{list-style:none;margin:12px 0 0;padding:0} li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)} li b{white-space:nowrap} li small{display:block;font-size:13.5px} li.t{border-top:2px solid var(--text);font-weight:700}
+.p{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:9px}
+.champ{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line-2);border-radius:12px;min-height:50px;padding:0 14px;font-size:19px;font-weight:650;margin-top:8px;background:#fff}
+.lib{font-weight:600;margin-top:14px} .n{font-size:14px;margin-top:6px;line-height:1.45}
+.an{display:flex;gap:12px;align-items:center;margin-top:14px} .an ul{flex:1;margin:0} .an li{border:0;padding:7px 0;font-size:13.5px;gap:6px} .an li span:first-child{flex:1} .an .p{margin-right:6px}
+.ring{flex:0 0 100px;height:100px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0 41%,var(--c-impot) 41% 67%,var(--c-urssaf) 67% 90%,var(--c-tva) 90% 99%,var(--c-cfe) 99%)} .ring>div{width:70px;height:70px;border-radius:50%;background:var(--card-a);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1;text-align:center} .ring b{font-size:18px}
+</style>
+</head>
+<body class="m-calme" style="background:var(--bg)">
+<div class="ec sr m-calme">
+
+<section><h2>1. Ton compte</h2><p class="q">Le montant compte toutes les lignes du relevé, même sans réponse. Il ne bouge plus quand tu réponds.</p>
+<div class="c"><div class="h">Sur ton compte <span class="b">Importer un relevé</span></div>
+<div class="gros">34 803 €</div><div>le 30 novembre</div>
+<div class="e"><span class="s ok">✓</span><span>Égal à ta banque au 27 novembre<small>1 ligne sans réponse, 42 €, déjà comptée</small></span></div>
+<div class="an"><div class="ring"><div><b>41 %</b>trésorerie<br>nette</div></div><ul><li><span><i class="p" style="background:var(--green)"></i>Trésorerie nette</span><span>41 %</span><b>14 308 € ›</b></li><li><span><i class="p" style="background:var(--c-impot)"></i>Impôt</span><span>26 %</span><b>9 215 € ›</b></li><li><span><i class="p" style="background:var(--c-urssaf)"></i>URSSAF<small style="color:var(--red);font-weight:600">▲ en retard</small></span><span>23 %</span><b>7 926 € ›</b></li><li><span><i class="p" style="background:var(--c-tva)"></i>TVA</span><span>9 %</span><b>3 140 € ›</b></li><li><span><i class="p" style="background:var(--c-cfe)"></i>CFE</span><span>1 %</span><b>214 € ›</b></li></ul></div></div>
+<div class="c"><div class="lib" style="margin:0">Les deux autres états, à la même place</div>
+<div class="e"><span class="s ne">?</span><span>Relevé du 27 novembre, pas encore vérifié<small>Compare avec le solde de ta banque</small></span></div>
+<div class="e"><span class="s at">!</span><span>120 € de plus que ta banque au 27 novembre<small>Trouve d’où vient l’écart</small></span></div></div>
+</section>
+
+<section><h2>2. À la fin de l’import</h2><p class="q">Une seule question. Si ton fichier contient le solde, FREEL le lit et vérifie seul.</p>
+<div class="c"><div class="h">Relevé importé <span style="font-weight:400">✕</span></div>
+<p class="n">14 lignes, du 1ᵉʳ au 27 novembre. 13 sont rapprochées, 1 attend ta réponse.</p>
+<div class="lib">Quel solde ta banque affiche-t-elle au 27 novembre ?</div>
+<div class="champ"><span>34 803,00</span><span>€</span></div>
+<p class="n">C’est le solde après la dernière ligne du relevé.</p>
+<span class="b v l">Vérifier</span><span class="b l">Plus tard</span></div>
+<div class="c"><div class="h">Quand ça ne tombe pas juste</div>
+<ul><li><span>FREEL, au 27 novembre</span><b>34 803 €</b></li><li><span>Ta banque</span><b>34 683 €</b></li><li class="t"><span>Écart</span><b>−120 €</b></li></ul>
+<div class="e"><span class="s at">!</span><span>Aucune ligne du 3 au 19 août<small>Il manque peut-être un relevé.</small></span></div>
+<span class="b v l">Importer août</span><span class="b l">Partir du solde de ma banque</span>
+<p class="n">« Partir du solde de ma banque » corrige ton solde de départ de 120 €. Tes factures et tes dépenses ne changent pas.</p></div>
+</section>
+
+<section><h2>3. Le détail, au toucher</h2><p class="q">D’où vient le solde, puis ce qui se cache derrière « Écarts de provisions ».</p>
+<div class="c"><div class="h">D’où vient ce solde</div>
+<ul><li><span>Solde de départ<small>31 décembre 2025</small></span><b>6 400 €</b></li><li><span>Entrées du relevé</span><b>+79 480 €</b></li><li><span>Sorties du relevé</span><b>−51 077 €</b></li><li class="t"><span>Au 27 novembre</span><b>34 803 €</b></li><li><span>Noté par toi depuis<small>rien pour l’instant</small></span><b>0 €</b></li></ul>
+<div class="e"><span class="s ne">–</span><span>1 dépense notée payée, absente du relevé<small>60 €, le 12 octobre. Elle ne baisse plus le solde.</small></span></div></div>
+<div class="c"><div class="h"><span>Écarts de provisions, novembre</span><span>−106 €</span></div>
+<ul><li><span><i class="p" style="background:var(--c-impot)"></i>Impôt<small>9 215 € mis de côté, 98 € de plus que prévu fin octobre</small></span><b>−98 €</b></li><li><span><i class="p" style="background:var(--c-urssaf)"></i>URSSAF<small>payé 8 € de plus que mis de côté</small></span><b>−8 €</b></li></ul>
+<p class="n">Un écart en moins : cet argent est passé de ta trésorerie nette aux provisions.</p></div>
+</section>
+</div>
+</body></html>

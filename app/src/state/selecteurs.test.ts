@@ -149,7 +149,7 @@ describe('solde dérivé des faits', () => {
     expect(solde(f)).toBe(5000);
   });
 
-  it('n’ajoute pas un mouvement encore à traiter', () => {
+  it('compte un mouvement encore à traiter : l’argent est déjà sur le compte', () => {
     const f = faits({
       soldeInitial: euros(1000),
       mouvementsBancaires: [{
@@ -157,7 +157,7 @@ describe('solde dérivé des faits', () => {
         montant: euros(4000), rapprocheAvec: null, sansContrepartie: null, ignoree: false
       }]
     });
-    expect(solde(f)).toBe(1000);
+    expect(solde(f)).toBe(5000);
   });
 
   it('ajoute un versement, mouvement sans contrepartie', () => {

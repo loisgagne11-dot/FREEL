@@ -39,6 +39,13 @@ describe('le titre d’Obligations', () => {
     expect(titreObligations(1, [tva], AUJ)).toBe('Une chose à faire d’ici le 16 juillet.');
   });
 
+  // Déclarée, prélevée le 5 et pas encore notée payée : le 12, le titre disait « d'ici le 5 novembre ».
+  it('ne date pas ce qui reste à faire d’un jour déjà passé', () => {
+    const passee = obligation('passee', { paiement: etape('a_faire', '2026-06-05') });
+    expect(titreObligations(1, [passee], AUJ)).toBe('Une chose à faire.');
+    expect(titreObligations(1, [passee], dateISO('2026-06-05'))).toBe('Une chose à faire d’ici le 5 juin.');
+  });
+
   // « Rien à faire » sans date se lirait « plus rien de l'année ». Et la date
   // est l'OUVERTURE : « avant le 31 octobre » le 30 septembre, puis « Une
   // chose à faire » le 1ᵉʳ octobre, le titre se contredisait d'un jour à l'autre.

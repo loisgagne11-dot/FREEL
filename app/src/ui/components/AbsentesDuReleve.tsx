@@ -10,8 +10,7 @@ import s from './cartesDuReleve.module.css';
 const EN_VUE = 3;
 
 /**
- * Les dépenses notées payées que le relevé n'a pas vues : la part de l'écart
- * qu'aucune question n'explique. « Une saisie absente du relevé » le disait sans
+ * Les dépenses notées payées que le relevé n'a pas vues. « Une saisie absente du relevé » le disait sans
  * dire laquelle, et il fallait les retirer une par une dans Achats.
  */
 export function AbsentesDuReleve({ absentes, onFait }: { readonly absentes: readonly SaisiesAbsentes[]; readonly onFait: (dit: string) => void }) {
@@ -20,7 +19,7 @@ export function AbsentesDuReleve({ absentes, onFait }: { readonly absentes: read
   return (
     <section className={s.bloc} aria-labelledby="absentes">
       <h3 id="absentes">Pas sur ton relevé <span><Montant>{auCentime(total)}</Montant></span></h3>
-      <p>Notées payées, donc retirées de ton solde, mais ta banque ne les a jamais vues.</p>
+      <p>Notées payées, mais ta banque ne les a jamais vues. Elles ne baissent pas ton solde.</p>
       <ul>
         {absentes.slice(0, EN_VUE).map((a) => {
           const n = a.ids.length;
@@ -33,7 +32,7 @@ export function AbsentesDuReleve({ absentes, onFait }: { readonly absentes: read
               <div className={s.gestes}>
                 {a.sansPiece && (
                   <ConfirmationSurPlace libelle={n > 1 ? `Retirer les ${n}` : 'Retirer'} precision={nom} classeDeclencheur={s.geste}
-                    consequence={<>{n > 1 ? `Ces ${n} dépenses quitteront` : 'Cette dépense quittera'} tes achats, et ton solde remontera de <Montant>{auCentime(a.total)}</Montant>.</>}
+                    consequence={<>{n > 1 ? `Ces ${n} dépenses quitteront` : 'Cette dépense quittera'} tes achats. Ton solde ne change pas.</>}
                     libelleConfirmer={n > 1 ? `Retirer les ${n}` : 'Retirer la dépense'}
                     onConfirmer={() => { retirerDepenses(ids); onFait(`${n > 1 ? `${n} dépenses retirées` : 'Dépense retirée'} de tes achats.`); }} />
                 )}

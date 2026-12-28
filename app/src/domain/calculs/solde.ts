@@ -15,62 +15,38 @@
  * réellement entré et sorti restait invisible du calcul.
  *
  * ─────────────────────────────────────────────────────────────────────────
- * POURQUOI « LES FAITS FONT FOI, LE RELEVÉ NE SERT QU'AU RAPPROCHEMENT »
+ * LÀ OÙ LE RELEVÉ COUVRE, IL FAIT FOI (lot 126, décision 76)
  * ─────────────────────────────────────────────────────────────────────────
  *
- * Deux règles étaient possibles. La première ferait DU RELEVÉ la source dès
- * qu'il existe : `soldeInitial + Σ mouvements`, les faits ne servant que de
- * repli en son absence. Elle échoue sur un cas ordinaire de cette
- * application : les ÉCHÉANCES (URSSAF, TVA, CFE) n'ont aucun mécanisme de
- * rapprochement — `EcritureRapprochable` ne connaît que les recettes et les
- * dépenses (voir `banque.ts`). Un débit d'échéance qui traîne « à traiter »
- * dans le relevé, une fois classé « sans contrepartie » faute de mieux,
- * s'ajouterait à un montant d'échéance déjà retranché côté faits — doublant
- * l'écart dans le sens le plus dangereux : un solde plus haut qu'il ne l'est,
- * qui invite à se verser de l'argent déjà sorti.
+ * Jusqu'ici les faits faisaient toujours foi, et une ligne ne comptait qu'une
+ * fois classée « sans contrepartie ». Le solde bougeait donc à chaque réponse,
+ * alors que l'argent, lui, n'avait pas bougé ; et des dizaines de dépenses
+ * reprises de l'ancienne version, jamais passées en banque, le baissaient.
  *
- * La règle retenue est l'inverse : LES FAITS FONT TOUJOURS FOI — une recette
- * encaissée, une dépense payée, une échéance payée comptent, rapprochées ou
- * non. Le relevé, lui, ne sert qu'à VÉRIFIER ces faits (le rapprochement) et
- * à révéler ce qu'aucun fait ne représente : virements de rémunération, frais
- * bancaires, remboursements — les mouvements que l'utilisateur a
- * explicitement déclarés `sansContrepartie`.
+ * Avec une date de départ, le solde est la somme de :
  *
- * ─────────────────────────────────────────────────────────────────────────
- * COMMENT ÇA ÉVITE LE DOUBLE COMPTAGE — Y COMPRIS PENDANT LE RAPPROCHEMENT
- * ─────────────────────────────────────────────────────────────────────────
+ *   · TOUTES les lignes du relevé postérieures à cette date, répondues ou non.
+ *     Deux exceptions : la ligne IGNORÉE, que l'utilisateur a sortie de son
+ *     activité, et le virement vers l'AUTRE compte professionnel, dont l'argent
+ *     est toujours à lui (`resteSurLAutreCompte`) ;
+ *   · les faits que le relevé ne peut pas encore montrer : d'après sa dernière
+ *     ligne, d'un trou de plus d'un mois, d'un compte sans relevé, ou payés par
+ *     l'autre compte professionnel.
  *
- * Un mouvement bancaire a quatre états, mutuellement exclusifs par
- * construction (voir `MouvementBancaire`) :
- *
- *   - RAPPROCHÉ (`rapprocheAvec` posé)   : sa somme est DÉJÀ comptée, via le
- *     fait auquel il est rattaché. L'ajouter en plus doublerait.
- *   - SANS CONTREPARTIE (`sansContrepartie` posé) : par définition, AUCUN
- *     fait ne le représente ailleurs — c'est le seul cas où le mouvement
- *     brut doit entrer dans la somme.
- *   - À TRAITER (ni l'un ni l'autre) : on ignore encore s'il double un fait
- *     déjà compté ou représente un mouvement inconnu. Le compter par défaut
- *     recréerait exactement le risque que ce calcul doit éviter ; l'écran
- *     Relevé existe pour lever cette ambiguïté, pas ce module.
- *   - IGNORÉ (`ignoree`) : l'utilisateur a dit que la ligne ne regarde pas
- *     l'activité — un virement vers un autre de ses comptes. Elle ne compte
- *     pas : c'est précisément ce qui la distingue de « sans contrepartie ».
- *     Classée, elle ne retient plus le solde dans l'état « dérivé ».
- *
- * Seul le second cas contribue au solde. Le premier est exclu — le fait
- * associé porte déjà sa valeur. Le troisième est exclu aussi, ce qui répond
- * du même geste au trou des échéances : tant qu'un débit d'échéance n'est
- * classé nulle part, il ne compte pas deux fois, il ne compte simplement pas
- * en plus du fait — qui, lui, compte toujours.
+ * Un fait relié à une ligne, ou dont une ligne sans réponse porte le montant
+ * exact, est compté PAR la ligne : jamais deux fois. Un fait que le relevé
+ * aurait dû montrer et ne montre pas ne compte plus (`lireLeReleve`).
  */
 
 import { type DateISO, type Euros, euros } from '../types';
 import type { MouvementBancaire } from './banque';
 import { estATraiter } from './banque.etat';
+import type { Regroupement } from './banque.regroupements';
 import { soldeBancaire } from './banque.solde';
 import type { Depense } from './depenses';
 import type { MouvementDuCompte } from './mouvementsCompte';
 import { type Echeance, type RecetteEncaissee, estPayee } from './provisions';
+import { type FaitDate, type LectureDuReleve, lireLeReleve } from './solde.releve';
 
 /**
  * D'où vient le chiffre affiché — jamais tu, toujours vrai.
@@ -96,8 +72,8 @@ import { type Echeance, type RecetteEncaissee, estPayee } from './provisions';
 export type ProvenanceSolde =
   /**
    * Au moins un fait (recette, dépense ou échéance) ou un mouvement contribue,
-   * mais le relevé — s'il existe — laisse des mouvements « à traiter » : la
-   * somme est juste, mais elle n'a pas encore été vérifiée contre la banque.
+   * mais le relevé — s'il existe — laisse des mouvements « à traiter » : le
+   * total les compte déjà, sa répartition attend une réponse.
    */
   | 'derive'
   /**
@@ -166,12 +142,12 @@ export interface PartsSolde {
   /** Ce qui est sorti depuis : échéances réglées retenues. Positif. */
   readonly echeances: Euros;
   /**
-   * Le net des mouvements du relevé qui ne doublent aucun fait. Signé : un
-   * relevé peut aussi bien ajouter un remboursement que retrancher des frais
-   * bancaires, et les séparer en deux parts donnerait deux lignes qui ne
-   * correspondent à rien de nommable.
+   * Le net des lignes du relevé comptées, signé : `entrees − sorties`.
    */
   readonly releve: Euros;
+  /** Ce que ces lignes ont fait entrer, et sortir. Positifs tous les deux. */
+  readonly entrees: Euros;
+  readonly sorties: Euros;
   /** Le net des mouvements du compte saisis à la main, après la date du solde. Signé. */
   readonly compte: Euros;
   /**
@@ -193,6 +169,8 @@ export interface SoldeDetaille {
   readonly montant: Euros;
   readonly provenance: ProvenanceSolde;
   readonly parts: PartsSolde;
+  /** Ce que le relevé dit des faits : couverture, absents, rentrées sans réponse. */
+  readonly releve: LectureDuReleve;
 }
 
 /**
@@ -260,10 +238,9 @@ export function provenanceSolde(
  * 20 000 €, une recette de 10 000 € encaissée hier et donc déjà dans ces
  * 20 000 €, redonnerait 30 000 € — 10 000 € qui n'existent nulle part sur le
  * compte réel. Le calcul revient alors à celui d'avant la dérivation par les
- * faits : le solde initial, plus les seuls mouvements bancaires déclarés
- * SANS CONTREPARTIE (un relevé importé reste toujours postérieur au solde de
- * départ qu'il prolonge, daté ou non — voir Config, « avant le premier
- * mouvement importé »).
+ * faits : le solde initial, plus toutes les lignes du relevé (un relevé importé
+ * reste toujours postérieur au solde de départ qu'il prolonge, daté ou non —
+ * voir Config, « avant le premier mouvement importé »).
  */
 export function soldeDerive(
   soldeInitial: Euros,
@@ -272,46 +249,35 @@ export function soldeDerive(
   depenses: readonly Depense[],
   echeances: readonly Echeance[],
   mouvements: readonly MouvementBancaire[],
-  mouvementsDuCompte: readonly MouvementDuCompte[] = []
+  mouvementsDuCompte: readonly MouvementDuCompte[] = [],
+  regroupements: readonly Regroupement[] = [],
+  /** Les absents lus sur le relevé ENTIER, quand on relit un mois passé : voir `faitsAu`. */
+  absents: ReadonlySet<string> | null = null
 ): SoldeDetaille {
-  // Seuls les mouvements SANS CONTREPARTIE s'ajoutent au solde bancaire brut :
-  // les rapprochés sont déjà comptés via leur fait, les « à traiter »
-  // resteraient ambigus (voir l'en-tête du fichier). `soldeBancaire` est
-  // réutilisée telle quelle : une seule fonction somme un solde initial et des
-  // mouvements, qu'ils soient TOUS les mouvements d'un relevé complet ou,
-  // comme ici, le seul sous-ensemble qui ne double aucun fait.
   /*
-   * L'ABSTENTION EST TOTALE, OU ELLE FAIT DISPARAÎTRE DE L'ARGENT.
+   * SANS DATE, L'ABSTENTION EST TOTALE : aucun fait ne compte, et toutes les
+   * lignes comptent. Une première version écartait le mouvement rapproché
+   * (« son fait le compte ») ET le fait (« sans date ») : plusieurs milliers
+   * d'euros disparaissaient du jeu de démonstration, sans qu'un test bronche.
    *
-   * Une première version ne retenait JAMAIS que les mouvements sans
-   * contrepartie, y compris sans date de solde de départ. Les deux exclusions
-   * se cumulaient alors : le mouvement rapproché était écarté parce que « son
-   * fait le compte déjà », pendant que le fait était écarté lui aussi, faute
-   * de date. Le contrôle visuel l'a vu sur le jeu de démonstration — le solde
-   * tombait de plusieurs milliers d'euros et les provisions passaient à
-   * découvert, sans qu'aucun test ne bronche.
+   * Une opération IGNORÉE reste dehors dans les deux cas : 5 000 € virés sur un
+   * livret et écartés par l'utilisateur donnaient deux soldes selon qu'une
+   * date était saisie ou non. Voir `MouvementBancaire['ignoree']`.
    *
-   * Sans date, on ne dérive donc RIEN : le relevé redevient la seule source et
-   * TOUS ses mouvements comptent, exactement comme avant que ce module
-   * existe. Aucun double compte n'est possible, puisqu'aucun fait n'est
-   * compté en face.
-   *
-   * Avec une date, le tri reprend son sens : les rapprochés sont portés par
-   * leur fait, les « à traiter » restent ambigus, seuls les « sans
-   * contrepartie » s'ajoutent au brut.
+   * Une ligne d'avant le solde de départ y est déjà : dix euros versés à
+   * l'ouverture du compte se comptaient une seconde fois.
    */
-  /*
-   * Une opération IGNORÉE reste dehors dans les deux cas. Sans date, « tous
-   * les mouvements » la reprenait : 5 000 € virés sur un livret et écartés
-   * par l'utilisateur faisaient baisser le solde du relevé seul, quand le même
-   * geste ne changeait rien dès qu'une date était saisie — un même fait, deux
-   * soldes selon un réglage sans rapport. Voir `MouvementBancaire['ignoree']`.
-   */
-  const mouvementsRetenus = soldeInitialAu === null
-    ? mouvements.filter((m) => !m.ignoree)
-    // Une ligne d'avant le solde de départ y est déjà : dix euros versés à
-    // l'ouverture du compte se comptaient une seconde fois.
-    : mouvements.filter((m) => m.sansContrepartie !== null && !m.ignoree && m.date > soldeInitialAu);
+  const date = (id: string, le: DateISO, montant: number, compteId: string | null = null): FaitDate => ({ id, le, montant, compteId });
+  const vus = lireLeReleve({
+    depuis: soldeInitialAu, lignes: mouvements, regroupements,
+    faits: soldeInitialAu === null ? [] : [
+      ...recettesEncaissees.map((r) => date(r.id, r.encaisseeLe, r.montant + (r.tva ?? 0))),
+      ...depenses.flatMap((d) => (d.payeeLe === null ? [] : [date(d.id, d.payeeLe, -d.montantTtc, d.compteId ?? null)])),
+      ...echeances.flatMap((e) => (e.payeeLe === null ? [] : [date(e.id, e.payeeLe, -(e.montantPaye ?? e.montant))])),
+      ...mouvementsDuCompte.map((m) => date(m.id, m.date, m.montant))
+    ]
+  }, absents);
+  const mouvementsRetenus = vus.lignes;
   const partBanque = soldeBancaire(soldeInitial, mouvementsRetenus);
 
   // Sans date, aucun fait n'est retenu : voir l'en-tête de la fonction. Avec
@@ -320,20 +286,20 @@ export function soldeDerive(
   // jour-là.
   const recettesRetenues = soldeInitialAu === null
     ? []
-    : recettesEncaissees.filter((r) => r.encaisseeLe > soldeInitialAu);
+    : recettesEncaissees.filter((r) => r.encaisseeLe > soldeInitialAu && vus.compte(r.id));
   const depensesRetenues = soldeInitialAu === null
     ? []
-    : depenses.filter((d) => d.payeeLe !== null && d.payeeLe > soldeInitialAu);
+    : depenses.filter((d) => d.payeeLe !== null && d.payeeLe > soldeInitialAu && vus.compte(d.id));
   const echeancesRetenues = soldeInitialAu === null
     ? []
-    : echeances.filter((e) => estPayee(e) && (e.payeeLe as DateISO) > soldeInitialAu);
+    : echeances.filter((e) => estPayee(e) && (e.payeeLe as DateISO) > soldeInitialAu && vus.compte(e.id));
 
   // Les saisies du compte suivent la règle des faits, pas celle du relevé :
   // STRICTEMENT après la date du solde de départ, et aucune sans date (voir
   // `MouvementDuCompte`). Un frais daté d'avant est déjà dans le montant saisi.
   const compteRetenus = soldeInitialAu === null
     ? []
-    : mouvementsDuCompte.filter((m) => m.date > soldeInitialAu);
+    : mouvementsDuCompte.filter((m) => m.date > soldeInitialAu && vus.compte(m.id));
   const partCompte = compteRetenus.reduce<number>((s, m) => s + m.montant, 0);
 
   // TTC : c'est ce que le client a versé sur le compte. Le hors-taxe seul
@@ -361,6 +327,8 @@ export function soldeDerive(
       // `soldeBancaire` qui fait l'addition, et la refaire ici en donnerait une
       // seconde version qui finirait par ne plus tomber d'accord avec elle.
       releve: euros(partBanque - soldeInitial),
+      entrees: euros(mouvementsRetenus.reduce<number>((t, m) => t + Math.max(0, m.montant), 0)),
+      sorties: euros(mouvementsRetenus.reduce<number>((t, m) => t - Math.min(0, m.montant), 0)),
       nombres: {
         recettes: recettesRetenues.length,
         depenses: depensesRetenues.length,
@@ -368,49 +336,7 @@ export function soldeDerive(
         mouvements: mouvementsRetenus.length,
         compte: compteRetenus.length
       }
-    }
+    },
+    releve: vus
   };
-}
-
-/**
- * Le solde tel qu'il était à la fin d'un mois donné — un FAIT, pas une
- * hypothèse, dès lors que le mois est déjà passé ou en cours.
- *
- * ─────────────────────────────────────────────────────────────────────────
- * POURQUOI UNE BORNE HAUTE, ET POURQUOI PAS UN SECOND CALCUL
- * ─────────────────────────────────────────────────────────────────────────
- *
- * `soldeDerive` ne connaît qu'une borne — `soldeInitialAu`, la borne BASSE —
- * et somme tout ce qui la suit sans jamais s'arrêter. C'est le bon calcul
- * pour AUJOURD'HUI : rien n'est jamais daté dans le futur, donc « tout ce qui
- * suit » s'arrête naturellement à maintenant. Un mois déjà clos a besoin
- * d'une borne HAUTE en plus, faute de quoi une recette encaissée le mois
- * suivant se retrouverait comptée dans le solde du mois précédent.
- *
- * La fonction ne réimplémente pas l'addition : elle filtre les quatre
- * collections à la borne haute puis délègue entièrement à `soldeDerive`, qui
- * reste l'unique endroit où la somme se fait. Deux additions du même solde
- * auraient fini par diverger le jour où l'une des deux change de règle sans
- * l'autre — exactement l'écart que l'invariant « une source unique par
- * notion » interdit.
- */
-export function soldeAuDernierJourDe(
-  finDeMois: DateISO,
-  soldeInitial: Euros,
-  soldeInitialAu: DateISO | null,
-  recettesEncaissees: readonly RecetteEncaissee[],
-  depenses: readonly Depense[],
-  echeances: readonly Echeance[],
-  mouvements: readonly MouvementBancaire[],
-  mouvementsDuCompte: readonly MouvementDuCompte[] = []
-): Euros {
-  return soldeDerive(
-    soldeInitial,
-    soldeInitialAu,
-    recettesEncaissees.filter((r) => r.encaisseeLe <= finDeMois),
-    depenses.filter((d) => d.payeeLe !== null && d.payeeLe <= finDeMois),
-    echeances.filter((e) => estPayee(e) && (e.payeeLe as DateISO) <= finDeMois),
-    mouvements.filter((m) => m.date <= finDeMois),
-    mouvementsDuCompte.filter((m) => m.date <= finDeMois)
-  ).montant;
 }
