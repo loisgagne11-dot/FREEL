@@ -6,7 +6,7 @@ import { JOURS_SEMAINE, type Rythme } from '../../domain/calculs/planning';
 import type { DateISO } from '../../domain/types';
 import { modifierMission } from '../../state/ecritures.activite';
 import type { Mission } from '../../state/schema';
-import type { LigneDuCarnet } from '../../state/selecteurs.carnet';
+import type { LigneDuCarnet, ResteDUneAnnee } from '../../state/selecteurs.carnet';
 import { useFaits } from '../../state/store';
 import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
@@ -86,6 +86,11 @@ export function FicheMission({ ligne: l, aujourdhui, telephone, onRetour, onOuvr
         )}
         <Fait nom="Dates"><Dates ligne={l} aujourdhui={aujourdhui} /></Fait>
         {m.referenceCommande != null && m.referenceCommande.trim() !== '' && <Fait nom="Commande">{m.referenceCommande}</Fait>}
+      </dl>
+      {!prospect && m.statut !== 'perdue' && (
+        <h3 className={styles.titreBloc}>Depuis le début{m.debut !== null && `, le ${avecAnnee(m.debut, aujourdhui)}`}</h3>
+      )}
+      <dl className={styles.faits}>
         {l.joursFaits !== null
           ? (
             <Fait nom="Jours faits">
@@ -118,6 +123,10 @@ export function FicheMission({ ligne: l, aujourdhui, telephone, onRetour, onOuvr
     </section>
   );
 }
+
+/** `jourEtMoisLong` tait l'année en cours ; en décembre, « depuis le 1er juin » laisse deviner laquelle. */
+const avecAnnee = (d: DateISO, aujourdhui: DateISO): string =>
+  `${jourEtMoisLong(d, aujourdhui)}${d.slice(0, 4) === aujourdhui.slice(0, 4) ? ` ${d.slice(0, 4)}` : ''}`;
 
 function Fait({ nom, children }: { readonly nom: ReactNode; readonly children: ReactNode }) {
   return <div><dt>{nom}</dt><dd>{children}</dd></div>;
@@ -171,10 +180,13 @@ function LienClient({ mission: m, nom }: { readonly mission: Mission; readonly n
 
 function Reste({ ligne: l, jours }: { readonly ligne: LigneDuCarnet; readonly jours: number }) {
   const commandes = l.joursCommandes;
+  const repos = useFaits((e) => e.faits.joursDeReposParAn);
+  const poses = l.parAnnee.reduce((s, a) => s + a.congesPoses, 0);
+  const conges = poses + l.parAnnee.reduce((s, a) => s + a.congesAPoser, 0);
   return (
     <div className={styles.reste}>
       <dl>
-        <div><dt>Reste à produire</dt>
+        <div><dt>Reste à produire <small className={styles.periode}>{commandes === null ? periodeDuReste(l.parAnnee) : 'sur la commande, moins les jours faits'}</small></dt>
           <dd>{l.mission.tjm <= 0 && l.valeurDuReste === 0 && jours > 0
             ? '—' : <><Montant>{eur(l.valeurDuReste ?? 0)}</Montant> <em>HT</em></>}</dd></div>
         <div><dt className={styles.horsEcran}>En jours</dt><dd>{formaterJours(jours)} <em>{jours >= 2 ? 'jours' : 'jour'}</em></dd></div>
@@ -185,8 +197,33 @@ function Reste({ ligne: l, jours }: { readonly ligne: LigneDuCarnet; readonly jo
             style={{ width: `${Math.min(100, (l.joursFaits / commandes) * 100)}%` }} />
         </span>
       )}
+      {l.parAnnee.length > 1 && commandes === null && (
+        <ul className={styles.annees} aria-label="Par année">
+          {l.parAnnee.map((a) => (
+            <li key={a.annee}><b>{a.annee}</b><span>{enJours(a.jours)}</span><span><Montant>{eur(a.valeur)}</Montant> HT</span></li>
+          ))}
+        </ul>
+      )}
+      {/* Le volume commandé reste dû en entier : aucun congé n'en est retiré. */}
+      {commandes === null && conges >= 0.05 && (
+        <p className={styles.conges}>
+          <span>Congés déjà retirés <Info libelle="Comment les congés sont retirés">
+            Tes {formaterJours(repos)} jours de repos par an, dans Réglages, sont ôtés des mois à venir, un douzième par mois.
+            Un congé que tu poses au planning en prend la place&nbsp;: il ne compte pas deux fois. Les jours fériés sont ôtés aussi.
+          </Info></span><b>{enJours(conges)}{poses > 0 && <small>dont {formaterJours(poses)} déjà posé{poses >= 2 ? 's' : ''}</small>}</b>
+        </p>
+      )}
     </div>
   );
+}
+
+/** « du 29 déc. 2026 au 31 déc. 2027 » : sans elle, rien ne disait sur quoi portaient les jours et le montant. */
+export function periodeDuReste(annees: readonly ResteDUneAnnee[]): string {
+  const du = annees.map((a) => a.du).sort()[0];
+  const au = annees.map((a) => a.au).sort().at(-1);
+  if (du === undefined || au === undefined) return '';
+  const dire = (d: DateISO, an: boolean) => `${jour(d)} ${MOIS_COURTS[rangDuMois(d)] ?? ''}${an ? ` ${d.slice(0, 4)}` : ''}`;
+  return `du ${dire(du, du.slice(0, 4) !== au.slice(0, 4))} au ${dire(au, true)}`;
 }
 
 function ParClient({ ligne: l, aujourdhui }: { readonly ligne: LigneDuCarnet; readonly aujourdhui: DateISO }) {

@@ -33,8 +33,8 @@ const ECRANS = [
   ['#/activite/analyse/versements', 'analyse-versements', 'h2:has-text("Ce qui entre et ce qui sort")'],
   ['#/activite/analyse/journees', 'analyse-journees', 'h2:has-text("en k€")'],
   ['#/activite/ecarts', 'ecarts', 'h1:has-text("Prévu et payé")'],
-  // Le téléphone ouvre sur la liste (lot 110) : le graphe est derrière « 12 mois ».
-  ['#/activite/missions', 'missions', '[role=img][aria-label^="Carnet de"]', '12 mois'],
+  // Le téléphone ouvre sur la liste (lot 110) : le graphe est derrière « Par mois ».
+  ['#/activite/missions', 'missions', '[role=img][aria-label^="Carnet de"]', 'Par mois'],
   // Le téléphone n'en montre qu'une vue à la fois (lot 101) : l'anneau, puis les barres.
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Sur ton compte")'],
   ['#/tresorerie', 'tresorerie-par-mois', 'h2:has-text("Mois par mois")', 'Par mois'],

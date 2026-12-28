@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type DateISO, dateISO, euros, mois } from '../domain/types';
 import { type Faits, type Mission, type Recette, faitsVides } from './schema';
 import { craDuMoisParMission } from './selecteurs.activite';
-import { douzeMois, etatDuCarnet } from './selecteurs.carnet';
+import { douzeMois, etatDuCarnet, totalDeLAnnee } from './selecteurs.carnet';
 
 /** Midi, heure locale : `dateDuJour` lit l'horloge du poste. */
 const LE_10_JUIN = new Date('2026-06-10T12:00:00');
@@ -250,5 +250,69 @@ describe('ce qu’ont facturé les missions closes', () => {
     const e = etatDuCarnet(faits([close('a'), close('b')], { recettes: [r] }), LE_10_JUIN);
     expect(e.lignes.map((l) => l.facture)).toEqual([2400, 2400]);
     expect(e.factureDesCloses).toBe(2400);
+  });
+});
+
+/**
+ * « 229 jours » : tout 2027 ou pas, congés retirés ou non ? La carte disait 254
+ * et la fiche 229, sans un mot entre les deux (28/12).
+ */
+describe('le calcul d’une année', () => {
+  const LE_28_DECEMBRE = new Date('2026-12-28T12:00:00');
+  const longue = (o: Partial<Mission> = {}) => mission({ id: 'a', fin: dateISO('2027-12-31'), ...o });
+  const planning2027 = (o: Partial<Mission> = {}) => longue({ entites: [{
+    id: 'e', nom: '', couleur: '', adresse: '', contact: '', email: '', telephone: '', ajustements: {},
+    rythmes: [{ du: dateISO('2026-06-01'), au: dateISO('2027-12-31'), parJour: SEMAINE_PLEINE, tjm: null }]
+  }], ...o });
+  const total = (f: Faits, annee: string, quand = LE_28_DECEMBRE) => {
+    const e = etatDuCarnet(f, quand);
+    return { e, t: totalDeLAnnee(e, douzeMois(f, mois(`${annee}-01`), e.aujourdhui)) };
+  };
+  const conges = (jours: readonly string[]) => jours.map((d) => ({ date: dateISO(d), quotite: 1 }));
+
+  it('va de 254 jours au planning à 229 à produire, congés de Réglages retirés', () => {
+    const { t, e } = total(faits([planning2027()]), '2027');
+    expect(t).toMatchObject({ annee: 2027, planning: 254, faits: 0 });
+    expect(t.congesAPoser).toBeCloseTo(25);
+    expect(t.aProduire).toBeCloseTo(229);
+    expect(t.valeur).toBeCloseTo(114_500);
+    expect(t.horsCompte).toBeCloseTo(0);
+    // La fiche : les mêmes jours, plus les trois qui restent en décembre.
+    expect(e.lignes[0]?.parAnnee.map((a) => [a.annee, Math.round(a.jours), a.du, a.au]))
+      .toEqual([[2026, 3, '2026-12-29', '2026-12-31'], [2027, 229, '2027-01-04', '2027-12-31']]);
+  });
+
+  it('sépare les jours faits de ceux qui restent dans l’année en cours', () => {
+    const { t } = total(faits([planning2027()]), '2026');
+    expect(t.aProduire).toBe(3);
+    expect(t.faits).toBe(t.planning - 3);
+  });
+
+  /* Dix jours posés en août : ils sont déjà hors du planning, il en reste quinze
+     à retirer. Le mois d'août, compté comme si rien n'y était posé, n'en
+     retirait que 14,4 — et l'année finissait à 229,6. */
+  it('ne retire pas deux fois un congé posé, et retire tous les autres', () => {
+    const poses = ['02', '03', '04', '05', '06', '09', '10', '11', '12', '13'].map((j) => `2027-08-${j}`);
+    const { t, e } = total(faits([planning2027()], { conges: conges(poses) }), '2027');
+    expect(t.planning).toBe(244);
+    expect(t.congesAPoser).toBeCloseTo(15);
+    expect(t.aProduire).toBeCloseTo(229);
+    expect(e.lignes[0]?.parAnnee[1]?.congesPoses).toBe(10);
+  });
+
+  /* Sans date de fin, le reste s'arrête à douze mois : décembre 2027 est au
+     planning et n'est pas compté. Sans cette part, il passait pour « déjà fait ». */
+  it('dit ce qui n’est pas compté d’une mission sans date de fin', () => {
+    const { t, e } = total(faits([planning2027({ fin: null })]), '2027');
+    expect(t.faits).toBe(0);
+    expect(t.horsCompte).toBeCloseTo(23);
+    expect(e.lignes[0]?.parAnnee.at(-1)?.au).toBe('2027-11-30');
+  });
+
+  it('a pour dernier nombre la somme des fiches', () => {
+    const f = faits([planning2027(), mission({ id: 'b', fin: dateISO('2027-03-31') }, { lun: 1 }), mission({ id: 'p', statut: 'prospect' })]);
+    const { e } = total(f, '2027');
+    const reste = e.lignes.reduce((s, l) => s + (l.reste?.statut === 'publie' ? l.reste.valeur : 0), 0);
+    expect(e.lignes.flatMap((l) => l.parAnnee).reduce((s, a) => s + a.jours, 0)).toBeCloseTo(reste);
   });
 });

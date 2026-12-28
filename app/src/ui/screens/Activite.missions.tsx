@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { decalerMois } from '../../domain/calculs/periode';
 import { type DateISO, type Mois, moisDe } from '../../domain/types';
 import { useFaits } from '../../state/store';
 import {
-  type EtatDuCarnet, type LigneDuCarnet, type MoisDuCarnet, douzeMois, etatDuCarnet
+  type EtatDuCarnet, type LigneDuCarnet, type MoisDuCarnet, douzeMois, etatDuCarnet, totalDeLAnnee
 } from '../../state/selecteurs.carnet';
+import { Info } from '../components/Info';
 import { Montant } from '../components/Montant';
+import { PasDAnnee } from '../components/PasDAnnee';
 import { Vide } from '../components/Vide';
-import { eur } from '../format';
+import { eur, formaterJours } from '../format';
 import { useTelephone } from '../useTelephone';
 import { enumeration, nomDuClient } from './Activite.clientsMission.lecture';
 import { type EtatEnMots, dansCombien, enJours, etatEnMots, planningVideApres } from './Activite.missions.etat';
-import { FicheMission } from './Activite.missions.fiche';
+import { FicheMission, periodeDuReste } from './Activite.missions.fiche';
 import {
-  Axe, Barre, BarreDuClient, Charge, Legende, periodeEnMots, resumeDesDouzeMois, teinteDuClient
+  Axe, Barre, BarreDuClient, Charge, Legende, resumeDesDouzeMois, teinteDuClient
 } from './Activite.missions.frise';
 import { jourEtMoisLong } from './Activite.missions.lecture';
 import styles from './Activite.missions.module.css';
@@ -35,6 +36,11 @@ import styles from './Activite.missions.module.css';
  * et faux du travail, dont le planning s'arrêtait en juin. « Planifié
  * jusqu'au » répond à la même question avec un jour.
  *
+ * Les mois se lisent une ANNÉE à la fois, de janvier à décembre (décision 81).
+ * Douze mois glissants montraient décembre à novembre pendant que la fiche
+ * comptait jusqu'au 31 décembre : personne ne pouvait dire de quand à quand
+ * couraient ses jours.
+ *
  * Tout vient d'`etatDuCarnet` et de `douzeMois` : la Synthèse, la fiche d'un
  * client et cette page lisent le même reste à produire.
  */
@@ -44,7 +50,7 @@ export function OngletMissions(
   { choisie, vue, onChoisir, onOuvrirMission }: {
     /** La mission dont la fiche est ouverte ; `''` : aucune au téléphone, la première au bureau. */
     readonly choisie: string;
-    /** Au téléphone seulement : la liste, ou les douze mois. */
+    /** Au téléphone seulement : la liste, ou les mois d'une année. */
     readonly vue: VueDesMissions;
     readonly onChoisir: (id: string) => void;
     readonly onOuvrirMission: (id: string | null, viser?: 'rythme') => void;
@@ -53,8 +59,9 @@ export function OngletMissions(
   const faits = useFaits((e) => e.faits);
   const etat = useMemo(() => etatDuCarnet(faits), [faits]);
   const telephone = useTelephone();
-  const courant = moisDe(etat.aujourdhui);
-  const [premier, setPremier] = useState<Mois>(courant);
+  const annees = anneesDesMissions(etat);
+  const [annee, setAnnee] = useState(() => anneeAOuvrir(etat));
+  const premier = `${annee}-01` as Mois;
   const mois = useMemo(() => douzeMois(faits, premier, etat.aujourdhui), [faits, premier, etat.aujourdhui]);
 
   const conteneur = useRef<HTMLDivElement>(null);
@@ -108,7 +115,7 @@ export function OngletMissions(
     <FicheMission key={montree.mission.id} ligne={montree} aujourdhui={etat.aujourdhui} telephone={telephone}
       onRetour={() => onChoisir('')} onOuvrirMission={onOuvrirMission} />
   );
-  const pas = <PasDesMois premier={premier} courant={courant} mois={mois} lignes={etat.lignes} onPremier={setPremier} />;
+  const pas = <PasDAnnee annee={annee} annees={annees} onAnnee={setAnnee} />;
 
   return (
     <div ref={conteneur} className={styles.onglet} role="region" aria-label="Tes missions">
@@ -165,6 +172,11 @@ function Bandeau({ etat, groupes, telephone }: {
             {compte && `${enJours(carnet.jours)} signé${carnet.jours >= 2 ? 's' : ''}, congés retirés`}
             {carnet.sansFinFixee.length > 0 && `${compte ? ', hors ' : ''}${enumeration(carnet.sansFinFixee)}${compte ? ' (aucun jour au planning)' : ' : aucun jour au planning'}`}
             {carnet.sansTarif.length > 0 && `, ${enumeration(carnet.sansTarif)} sans tarif`}
+            {/* Un volume commandé n'a pas de dates à lui : celles du planning n'en diraient qu'une partie.
+                Au téléphone, « Planifié jusqu'au » est juste à côté, et la fiche porte les dates. */}
+            {compte && !telephone && enCours.every((l) => l.joursCommandes === null) && (
+              <small className={styles.periode}>{periodeDuReste(enCours.flatMap((l) => l.parAnnee))}</small>
+            )}
           </>
         )}
       </Nombre>
@@ -194,21 +206,52 @@ function Nombre({ nom, valeur, children }: {
   return <div><dt>{nom}</dt><dd>{valeur}</dd><dd>{children}</dd></div>;
 }
 
-/** ‹ les douze mois passés, › ceux d'après, tant qu'il y a quelque chose à y voir. */
-function PasDesMois({ premier, courant, mois, lignes, onPremier }: {
-  readonly premier: Mois; readonly courant: Mois; readonly mois: readonly MoisDuCarnet[];
-  readonly lignes: readonly LigneDuCarnet[]; readonly onPremier: (m: Mois) => void;
-}) {
-  const debuts = lignes.flatMap((l) => (l.mission.debut === null ? [] : [l.mission.debut as string])).sort();
-  const fins = lignes.flatMap((l) => (l.mission.statut === 'active' && l.dernierJour !== null ? [l.dernierJour as string] : [])).sort();
-  const avant = debuts[0] !== undefined && debuts[0].slice(0, 7) < premier;
-  const apres = premier < courant || (fins.at(-1) ?? '').slice(0, 7) > decalerMois(premier, 11);
+/** Un contrat daté 2099 par erreur ne doit pas donner soixante-dix années à feuilleter. */
+const ANNEES_MAX = 10;
+
+/** Les années où une mission a quelque chose : de la première commencée à la dernière finie ou planifiée. */
+function anneesDesMissions(etat: EtatDuCarnet): readonly number[] {
+  const la = Number(etat.aujourdhui.slice(0, 4));
+  const toutes = etat.lignes.flatMap((l) => [l.mission.debut, l.mission.fin, l.dernierJour])
+    .flatMap((d) => (d === null ? [] : [Number(d.slice(0, 4))])).filter((a) => Math.abs(a - la) <= ANNEES_MAX);
+  const de = Math.min(la, ...toutes);
+  return Array.from({ length: Math.max(la, ...toutes) - de + 1 }, (_, i) => de + i);
+}
+
+/** En décembre, l'année en cours n'a plus que des jours faits : la suivante s'ouvre, si elle a des jours. */
+function anneeAOuvrir(etat: EtatDuCarnet): number {
+  const la = Number(etat.aujourdhui.slice(0, 4));
+  const suivante = etat.lignes.some((l) => l.parAnnee.some((a) => a.annee === la + 1));
+  return etat.aujourdhui.slice(5, 7) === '12' && suivante ? la + 1 : la;
+}
+
+/** Le calcul entre les jours du dessin et ceux de la fiche ; une étape à zéro ne s'écrit pas. */
+function Total({ etat, mois }: AvecGroupes) {
+  const t = totalDeLAnnee(etat, mois);
+  if (t.planning === 0) return null;
+  // Un mois déduit des factures l'est aussi dans la somme.
+  const environ = mois.some((m) => m.estime) ? '≈ ' : '';
+  const moins = (nom: ReactNode, n: number, signe = '') => (n < 0.05 ? null : <div><dt>{nom}</dt><dd>− {signe}{formaterJours(n)}</dd></div>);
   return (
-    <div className={styles.pas} role="group" aria-label="Période">
-      <button type="button" aria-label="Les douze mois d’avant" disabled={!avant} onClick={() => onPremier(decalerMois(premier, -12))}>‹</button>
-      <output>{periodeEnMots(mois)}</output>
-      <button type="button" aria-label="Les douze mois d’après" disabled={!apres} onClick={() => onPremier(decalerMois(premier, 12))}>›</button>
-    </div>
+    <dl className={styles.total} aria-label={`Le calcul de ${t.annee}`}>
+      <div><dt>Au planning</dt><dd>{environ}{formaterJours(t.planning)} <em>{t.planning >= 2 ? 'jours' : 'jour'}</em></dd></div>
+      {moins('Déjà faits', t.faits, environ)}
+      {moins('Congés à poser', t.congesAPoser)}
+      {moins((
+        <>
+          Pas comptés
+          <Info libelle="Les jours qui ne sont pas comptés">
+            Une mission sans date de fin se compte sur douze mois&nbsp;: les jours posés plus loin
+            attendent. Ceux posés après la fin d’une mission ne sont couverts par aucun contrat.
+          </Info>
+        </>
+      ), t.horsCompte)}
+      <div>
+        <dt>À produire en {t.annee}</dt>
+        <dd>{formaterJours(t.aProduire)} <em>{t.aProduire >= 2 ? 'jours' : 'jour'}</em></dd>
+        {t.valeur > 0 && <dd><Montant>{eur(t.valeur)}</Montant> <em>HT</em></dd>}
+      </div>
+    </dl>
   );
 }
 
@@ -336,7 +379,7 @@ function DouzeMois(p: AvecGroupes) {
   const courant = moisDe(etat.aujourdhui);
   return (
     <section className={styles.carte} aria-labelledby="missions-douze-mois">
-      <div className={styles.entete}><h2 id="missions-douze-mois">Douze mois</h2>{pas}</div>
+      <div className={styles.entete}><h2 id="missions-douze-mois">Mois par mois</h2>{pas}</div>
       <div className={styles.tete}>
         <Groupe nom="En cours" nombre={enCours.length} />
         <Axe mois={mois} courant={courant} telephone={false} />
@@ -351,9 +394,10 @@ function DouzeMois(p: AvecGroupes) {
         </>
       )}
       <div className={styles.pied}>
-        <p>Jours au planning<small>et part des jours ouvrés, congés retirés</small></p>
-        <Charge mois={mois} courant={courant} resume={resume(p)} telephone={false} />
+        <p>Jours au planning<small>et part des jours ouvrés en %, congés posés retirés</small></p>
+        <Charge mois={mois} courant={courant} resume={resume(p)} />
       </div>
+      <Total {...p} />
       <LegendeDe {...p} />
       <Closes {...commun} groupes={groupes} />
     </section>
@@ -381,11 +425,12 @@ function DouzeMoisAuTelephone(p: AvecGroupes) {
   const { groupes, mois, etat, premier, teintes, pas } = p;
   const courant = moisDe(etat.aujourdhui);
   return (
-    <section className={styles.carte} aria-label="Douze mois">
-      {pas}
-      <p className={styles.titreCharge}>Jours au planning<small>et part des jours ouvrés en %, congés retirés</small></p>
-      <Charge mois={mois} courant={courant} resume={resume(p)} telephone />
+    <section className={styles.carte} aria-label="Mois par mois">
+      <div className={styles.entete}><h2>Mois par mois</h2>{pas}</div>
+      <p className={styles.titreCharge}>Jours au planning<small>et part des jours ouvrés en %, congés posés retirés</small></p>
+      <Charge mois={mois} courant={courant} resume={resume(p)} />
       <Axe mois={mois} courant={courant} telephone />
+      <Total {...p} />
       <ul className={styles.liste}>
         {[...groupes.enCours, ...groupes.prospects].map((l) => (
           <li key={l.mission.id} className={styles.empilee}>

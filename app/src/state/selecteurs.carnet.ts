@@ -24,6 +24,7 @@ import {
 } from '../domain/calculs/carnetDeCommandes';
 import { calendrierDuMois } from '../domain/calculs/activite';
 import { decalerMois } from '../domain/calculs/periode';
+import { quotitePrevue } from '../domain/calculs/planning';
 import { previsionDuMois } from '../domain/calculs/prevision';
 import { type DateISO, type Euros, type Mois, type Resolution, euros, moisDe } from '../domain/types';
 import { type ClientOperationnel, type Faits, type Mission, zoneFeriesDe } from './schema';
@@ -56,8 +57,28 @@ export interface LigneDuCarnet {
   readonly dernierJour: DateISO | null;
   /** Les suites de mois où elle a des jours : du premier au dernier jour posé de chacune. */
   readonly suites: readonly SuiteDeJours[];
+  /** Ses jours à venir au planning, année par année ; vide hors d'une mission signée. */
+  readonly parAnnee: readonly ResteDUneAnnee[];
   /** Ce qui l'attend au planning chez chaque client final, dans l'ordre de `mission.entites`. */
   readonly parClient: readonly { readonly entite: ClientOperationnel; readonly jours: number; readonly valeur: Euros }[];
+}
+
+/**
+ * Les jours à venir d'une mission dans une année civile, congés retirés.
+ *
+ * « 229 jours » sans date ni année : le propriétaire ne savait pas si c'était
+ * tout 2027, ni si ses congés y étaient encore (28/12). Tout ce qui répond est ici.
+ */
+export interface ResteDUneAnnee {
+  readonly annee: number;
+  readonly jours: number;
+  readonly valeur: number;
+  /** Retirés des jours : la part des congés de Réglages qui n'est pas encore posée. */
+  readonly congesAPoser: number;
+  /** Déjà absents du planning : des congés posés sur des jours où elle se travaillait. */
+  readonly congesPoses: number;
+  readonly du: DateISO;
+  readonly au: DateISO;
 }
 
 export interface SuiteDeJours { readonly du: DateISO; readonly au: DateISO }
@@ -93,10 +114,11 @@ interface JoursDeMission {
   /** Le premier et le dernier jour posé de chaque mois qui en a. */
   readonly bornes: Map<Mois, SuiteDeJours>;
   readonly parClient: Map<string, { jours: number; valeur: number }>;
+  readonly parAnnee: Map<number, ResteDUneAnnee>;
 }
 
 const aucunJour = (): JoursDeMission => ({
-  faits: 0, valeurFaite: 0, aVenir: 0, valeurAVenir: 0, parMois: new Map(), bornes: new Map(), parClient: new Map()
+  faits: 0, valeurFaite: 0, aVenir: 0, valeurAVenir: 0, parMois: new Map(), bornes: new Map(), parClient: new Map(), parAnnee: new Map()
 });
 
 /**
@@ -144,11 +166,16 @@ function premierMoisDuPlanning(missions: readonly Mission[], plancher: Mois): Mo
 function partTravaillee(faits: Faits): (m: Mois) => number {
   const zone = zoneFeriesDe(faits);
   const poses = new Map<string, number>();
-  for (const c of congesPris(faits, zone)) poses.set(c.date.slice(0, 4), (poses.get(c.date.slice(0, 4)) ?? 0) + c.quotite);
+  const posesDuMois = new Map<string, number>();
+  for (const c of congesPris(faits, zone)) {
+    poses.set(c.date.slice(0, 4), (poses.get(c.date.slice(0, 4)) ?? 0) + c.quotite);
+    posesDuMois.set(c.date.slice(0, 7), (posesDuMois.get(c.date.slice(0, 7)) ?? 0) + c.quotite);
+  }
   return (m) => {
-    const ouvres = calendrierDuMois(m, [], zone).filter((j) => j.nature === 'ouvrable').length;
+    // Les congés posés n'en sont plus : dix jours posés en août, et les quinze autres n'en retiraient que 14,4.
+    const ouvres = calendrierDuMois(m, [], zone).filter((j) => j.nature === 'ouvrable').length - (posesDuMois.get(m) ?? 0);
     const aPoser = Math.max(0, faits.joursDeReposParAn - (poses.get(m.slice(0, 4)) ?? 0));
-    return ouvres === 0 ? 0 : Math.max(0, 1 - aPoser / 12 / ouvres);
+    return ouvres <= 0 ? 0 : Math.max(0, 1 - aPoser / 12 / ouvres);
   };
 }
 
@@ -190,6 +217,26 @@ function joursDesMissions(
       const valeur = previsionDuMois(m, aVenir, entite.rythmes, mission.tjm).montantRetenu * part;
       acc.aVenir += jours;
       acc.valeurAVenir += valeur;
+      const travailles = aVenir.filter((j) => j.retenu > 0);
+      const du = travailles[0]?.date;
+      const au = travailles.at(-1)?.date;
+      // `prevu` a déjà perdu le congé : c'est au rythme de la semaine qu'il se mesure.
+      const congesPoses = aVenir.reduce((n, j) => n + (j.conge === 0 || j.ferie || j.ajuste ? 0
+        : quotitePrevue(j.date, entite.rythmes) - j.prevu), 0);
+      const annee = Number(m.slice(0, 4));
+      const deja = acc.parAnnee.get(annee);
+      // Un mois entier de congés posés n'a plus de jour : il ne date rien, mais ses congés se disent.
+      if (du !== undefined && au !== undefined || deja !== undefined) {
+        acc.parAnnee.set(annee, {
+          annee,
+          jours: (deja?.jours ?? 0) + jours,
+          valeur: (deja?.valeur ?? 0) + valeur,
+          congesAPoser: (deja?.congesAPoser ?? 0) + aVenir.reduce((n, j) => n + j.retenu, 0) * (1 - part),
+          congesPoses: (deja?.congesPoses ?? 0) + congesPoses,
+          du: [deja?.du, du].filter((d) => d !== undefined).sort()[0] as DateISO,
+          au: [deja?.au, au].filter((d) => d !== undefined).sort().at(-1) as DateISO
+        });
+      }
       const chez = acc.parClient.get(entite.id);
       acc.parClient.set(entite.id, { jours: (chez?.jours ?? 0) + jours, valeur: (chez?.valeur ?? 0) + valeur });
       /* Après l'échéance, un rythme resté trop long n'est plus couvert par rien :
@@ -199,10 +246,10 @@ function joursDesMissions(
       const premier = poses[0];
       const dernier = poses.at(-1);
       if (premier !== undefined && dernier !== undefined) {
-        const deja = acc.bornes.get(m);
+        const bornes = acc.bornes.get(m);
         acc.bornes.set(m, {
-          du: deja !== undefined && deja.du < premier.date ? deja.du : premier.date,
-          au: deja !== undefined && deja.au > dernier.date ? deja.au : dernier.date
+          du: bornes !== undefined && bornes.du < premier.date ? bornes.du : premier.date,
+          au: bornes !== undefined && bornes.au > dernier.date ? bornes.au : dernier.date
         });
       }
       acc.parMois.set(m, (acc.parMois.get(m) ?? 0) + planning.reduce((s, j) => s + j.retenu, 0));
@@ -276,6 +323,7 @@ export function etatDuCarnet(faits: Faits, maintenant: Date = new Date()): EtatD
         { tjm: mission.tjm, auPlanning: { jours: j?.aVenir ?? 0, valeur: j?.valeurAVenir ?? 0 } }, reste.valeur)),
       dernierJour: suites.at(-1)?.au ?? null,
       suites,
+      parAnnee: signee ? [...(j?.parAnnee.values() ?? [])].sort((a, b) => a.annee - b.annee) : [],
       parClient: mission.entites.map((entite) => {
         const chez = j?.parClient.get(entite.id);
         return { entite, jours: chez?.jours ?? 0, valeur: euros(chez?.valeur ?? 0) };
@@ -324,12 +372,18 @@ export interface MoisDuCarnet {
   readonly occupation: number | null;
   /** Aucun planning ce mois-là : les jours sont déduits des factures, et se disent « environ ». */
   readonly estime: boolean;
+  /** Parmi ces jours, ceux d'aujourd'hui et d'avant. */
+  readonly faits: number;
 }
 
 /** Douze mois de suite à partir de `premier`, comme `moisEnChiffres` les compte pour le Planning. */
 export function douzeMois(faits: Faits, premier: Mois, aujourdhui: DateISO): readonly MoisDuCarnet[] {
   const jusqua = courtJusquA(faits.missions, aujourdhui);
   const courant = moisDe(aujourdhui);
+  /* Le mois en cours a des jours faits et des jours à faire. Déduits des
+     factures, faute de planning, ils sont tous faits : une facture les porte. */
+  const aFaireCeMois = (): number => planningsDuMois(faits, courant)
+    .reduce((s, p) => s + p.planning.reduce((n, j) => n + (j.date > aujourdhui ? j.retenu : 0), 0), 0);
   return Array.from({ length: 12 }, (_, i): MoisDuCarnet => {
     const mois = decalerMois(premier, i);
     const c = moisEnChiffres(faits, mois);
@@ -338,7 +392,41 @@ export function douzeMois(faits: Faits, premier: Mois, aujourdhui: DateISO): rea
       mois,
       jours: rien ? null : c.joursTravailles,
       occupation: rien ? null : c.occupation,
-      estime: c.source !== 'planning' && c.joursTravailles > 0
+      estime: c.source !== 'planning' && c.joursTravailles > 0,
+      faits: mois > courant ? 0
+        : mois < courant || c.source !== 'planning' ? c.joursTravailles : c.joursTravailles - aFaireCeMois()
     };
   });
+}
+
+/** Le calcul écrit sous les mois : du planning de l'année à ce qu'il en reste à produire. */
+export interface TotalDeLAnnee {
+  readonly annee: number;
+  readonly planning: number;
+  readonly faits: number;
+  readonly congesAPoser: number;
+  /** Posés, mais dans aucun reste : au-delà des douze mois d'une mission sans fin, ou après la fin d'une autre. */
+  readonly horsCompte: number;
+  readonly aProduire: number;
+  readonly valeur: number;
+}
+
+/**
+ * Planning − faits − congés à poser − hors compte = à produire.
+ *
+ * La carte montrait 254 jours et la fiche 229, sans un mot entre les deux. Le
+ * dernier nombre est la somme des fiches, pas un second calcul.
+ */
+export function totalDeLAnnee(etat: EtatDuCarnet, mois: readonly MoisDuCarnet[]): TotalDeLAnnee {
+  const annee = Number(mois[0]?.mois.slice(0, 4));
+  const parts = etat.lignes.flatMap((l) => l.parAnnee.filter((a) => a.annee === annee));
+  const somme = (f: (a: ResteDUneAnnee) => number): number => parts.reduce((s, a) => s + f(a), 0);
+  const planning = mois.reduce((s, m) => s + (m.jours ?? 0), 0);
+  const faits = mois.reduce((s, m) => s + m.faits, 0);
+  const congesAPoser = somme((a) => a.congesAPoser);
+  const aProduire = somme((a) => a.jours);
+  return {
+    annee, planning, faits, congesAPoser, aProduire, valeur: somme((a) => a.valeur),
+    horsCompte: Math.max(0, planning - faits - congesAPoser - aProduire)
+  };
 }

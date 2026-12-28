@@ -99,13 +99,13 @@ describe('le bandeau', () => {
   });
 });
 
-describe('les douze mois', () => {
+describe('les mois d’une année', () => {
   /* La rangée du bas n'existe nulle part ailleurs en texte : la phrase la
      porte, pour qui ne voit pas le dessin. */
   it('se disent en une phrase : missions, prospect non compté, jours et occupation', async () => {
     semer(demonstration());
     await ouvrirLOnglet();
-    const phrase = screen.getByRole('img', { name: /^Carnet de juin 2026 à mai 2027/ }).getAttribute('aria-label') ?? '';
+    const phrase = screen.getByRole('img', { name: /^Carnet de janvier 2026 à décembre 2026/ }).getAttribute('aria-label') ?? '';
     expect(phrase).toMatch(/trois missions signées, la dernière s’arrête le 31 juillet/);
     expect(phrase).toMatch(/un prospect de septembre à octobre, non compté/);
     // Lot 30 : le 11 juin est posé en congé ET corrigé en journée travaillée.
@@ -114,14 +114,49 @@ describe('les douze mois', () => {
     expect(phrase).toMatch(/juillet 7/);
   });
 
-  it('reculent d’un an, et ne vont pas au-delà de ce qui existe', async () => {
+  const deuxAnnees = (): Faits => ({ ...faitsVides(), missions: [mission({
+    id: 'a', debut: dateISO('2026-06-01'), fin: dateISO('2027-12-31'),
+    entites: [entite('a1', '', [plage('2026-06-01', '2027-12-31', { lun: 1, mar: 1, mer: 1, jeu: 1, ven: 1 })])]
+  })] });
+  const calcul = (annee: number) => screen.getByLabelText(`Le calcul de ${annee}`).textContent;
+
+  it('vont de janvier à décembre, une année à la fois, sans sortir de ce qui existe', async () => {
+    semer(deuxAnnees());
+    const u = await ouvrirLOnglet();
+    expect((screen.getByRole('button', { name: 'Année précédente' }) as HTMLButtonElement).disabled).toBe(true);
+    await u.click(screen.getByRole('button', { name: 'Année suivante' }));
+    expect(screen.getByRole('img', { name: /^Carnet de janvier 2027 à décembre 2027/ })).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Année suivante' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  /* La question du 28/12 : « les 229 jours, c'est tout 2027 ou pas ? des congés sont retirés ou non ? » */
+  it('écrivent le calcul qui mène des jours du planning à ceux de la fiche', async () => {
+    semer(deuxAnnees());
+    const u = await ouvrirLOnglet();
+    expect(calcul(2026)).toMatch(/Déjà faits/);
+    await u.click(screen.getByRole('button', { name: 'Année suivante' }));
+    expect(calcul(2027)).toMatch(/Au planning254 jours.*Congés à poser− 25À produire en 2027229 jours.*HT$/u);
+    expect(fiche('Mission a').textContent).toMatch(/2027229 jours/);
+  });
+
+  it('s’ouvrent en décembre sur l’année suivante, dès qu’elle a des jours', async () => {
+    vi.setSystemTime(new Date('2026-12-28T12:00:00'));
+    semer(deuxAnnees());
+    await ouvrirLOnglet();
+    expect(screen.getByRole('img', { name: /^Carnet de janvier 2027/ })).toBeTruthy();
+    expect(fiche('Mission a').textContent).toMatch(/du 29 déc\. 2026 au 31 déc\. 2027/);
+    expect(fiche('Mission a').textContent).toMatch(/Congés déjà retirés.*25 jours/);
+    expect(fiche('Mission a').textContent).toMatch(/Depuis le début, le 1ᵉʳ juin 2026/);
+  });
+
+  /* Un volume commandé reste dû en entier : lui retirer des congés, ou lui
+     donner les dates du seul planning, dirait autre chose que la commande. */
+  it('ne parlent ni de congés ni de dates pour un volume commandé', async () => {
     semer(demonstration());
     const u = await ouvrirLOnglet();
-    expect((screen.getByRole('button', { name: 'Les douze mois d’après' }) as HTMLButtonElement).disabled).toBe(true);
-    await u.click(screen.getByRole('button', { name: 'Les douze mois d’avant' }));
-    expect(screen.getByRole('img', { name: /^Carnet de juin 2025 à mai 2026/ })).toBeTruthy();
-    await u.click(screen.getByRole('button', { name: 'Les douze mois d’après' }));
-    expect(screen.getByRole('img', { name: /^Carnet de juin 2026 à mai 2027/ })).toBeTruthy();
+    await u.click(ligneDe('Refonte du site'));
+    expect(fiche('Refonte du site').textContent).toMatch(/sur la commande, moins les jours faits/);
+    expect(fiche('Refonte du site').textContent).not.toMatch(/Congés déjà retirés/);
   });
 });
 
@@ -227,7 +262,7 @@ describe('plusieurs clients finaux dans une mission', () => {
   });
 });
 
-/** Au téléphone : une liste courte, la fiche au toucher, les douze mois à part. */
+/** Au téléphone : une liste courte, la fiche au toucher, les mois à part. */
 describe('au téléphone', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', (q: string) => ({
@@ -249,12 +284,12 @@ describe('au téléphone', () => {
     expect(document.activeElement).toBe(ligneDe('Refonte du site'));
   });
 
-  it('bascule de la liste aux douze mois', async () => {
+  it('bascule de la liste aux mois', async () => {
     semer(demonstration());
     const u = await ouvrirLOnglet();
     expect(screen.queryByRole('img', { name: /^Carnet de/ })).toBeNull();
-    await u.click(screen.getByRole('button', { name: '12 mois' }));
-    expect(screen.getByRole('img', { name: /^Carnet de juin 2026/ })).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: 'Par mois' }));
+    expect(screen.getByRole('img', { name: /^Carnet de janvier 2026/ })).toBeTruthy();
   });
 });
 
