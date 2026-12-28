@@ -99,6 +99,9 @@ describe('le graphe et les catégories', () => {
   it('la moyenne part du premier achat noté, et ne compte aucun mois à venir', () => {
     expect(page(f).graphe('Logiciels').moyenne).toBe(42);
     expect(page(f).graphe('tous').moyenne).toBe(82);
+    // Le 15 novembre, décembre n'a pas commencé : 942 € sur onze mois, pas sur douze.
+    const le15nov = new Date(2026, 10, 15, 12);
+    expect(pageAchats(f, periodeCourante('annee', le15nov), undefined, le15nov).graphe('tous').moyenne).toBeCloseTo(942 / 11, 6);
     // « Tout » montre les douze derniers mois, janvier à décembre ici.
     expect(page(f, 'tout').graphe('tous').mois.map((m) => m.mois)).toHaveLength(12);
     expect(page(f, 'tout').graphe('tous').mois[0]?.mois).toBe('2026-01');
