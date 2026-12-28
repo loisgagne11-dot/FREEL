@@ -2645,3 +2645,10 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 ## 28/12 — Lot 129, voir le mot de passe
 
 Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montants. La planche `connexion.html` ne le montre pas : ajout demandé par le propriétaire après sa validation.
+
+## 28/12 — Lot 135, le thème dans la barre du haut
+
+| Écran | Ce qui change | Conforme à |
+|---|---|---|
+| Barre du haut | Un bouton de thème, à droite de « Masquer les montants » ; au téléphone, entre la synchronisation et « + Nouveau » | `theme-et-classement.html`, 1 |
+| Réglages › Trésorerie | Deux lignes au lieu d'une : « Dépenses qui reviennent », « Ce que FREEL classe tout seul » | `theme-et-classement.html`, 2 |

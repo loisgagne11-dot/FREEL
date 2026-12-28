@@ -620,7 +620,7 @@
 .boutonPlein:disabled { opacity: .6; cursor: default; }
 
 /* ---------- « Tes règles de classement » (lot 84) ---------- */
-.regles { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.regles { width: 100%; }
 .regles ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .regles li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
 .regles li span { min-width: 0; overflow-wrap: anywhere; }
@@ -628,6 +628,15 @@
 .regles small { font-size: 12.5px; color: var(--muted); }
 .regles button { min-height: 44px; padding: 0 6px; border: none; background: none; color: var(--green); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .regles button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* La ligne du relevé, ce que FREEL en fait, et le geste (planche `theme-et-classement.html`). */
+.regles .classees li { display: grid; grid-template-columns: minmax(0, 1.2fr) 20px minmax(0, 1fr) auto; gap: 14px; }
+.classees small { display: block; }
+.fleche { color: var(--muted); }
+.regles .classees button { white-space: nowrap; }
+@media (max-width: 760px) {
+  .regles .classees li { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 4px 6px; }
+  .regles .classees .ligneRelevee { grid-column: 1 / -1; }
+}
 
 /* ── La section en lignes (planche `reglages.html`) ──────────────────── */
 .grilleBareme { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; margin: 0; }

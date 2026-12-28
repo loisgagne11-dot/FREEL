@@ -2345,3 +2345,9 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 ## 28/12 — Lot 129, voir le mot de passe
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.
+
+## 28/12 — Lot 135, le thème dans la barre du haut
+
+Aucun montant nouveau. Le nombre de dépenses qui reviennent (celles en cours) se
+lit sur sa propre ligne de Réglages › Trésorerie ; le nombre de lignes classées
+seules remplace « n règles ».

@@ -169,7 +169,10 @@
  */
 @media (max-width: 760px) {
   .topbar {
-    position: static;
+    /* Elle défile avec la page, mais reste la référence du menu des thèmes :
+       en `static`, il se posait sous le bas de l'écran, ouvert et invisible. */
+    position: relative;
+    top: auto;
     flex-wrap: wrap;
     gap: 8px;
     padding: 12px 14px;

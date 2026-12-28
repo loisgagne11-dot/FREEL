@@ -44,7 +44,7 @@ Donc : **les couleurs ne changent pas, le dessin change.**
 | `direction/pilote-un-montant.html` | Pilote, bureau et 390 px, un seul montant à te verser : ta part sur la facture reçue (décision 41), l’impôt pris au simulateur comme dans l’Analyse, le détail au clic. **Validée par le propriétaire le 22/12** (« ok je valide en l'etat »), codée le même jour (décision 43). Remplace `pilote-telephone.html` et la page du lot 74. Au téléphone, la Synthèse passe dans « Ton année » | `pilote-un-montant-calme.png` |
 | `direction/pilote-releve-a-trancher.html` | Pilote › À faire, un groupe « Ton relevé » pour les lignes à trancher (demande du 22/12) ; on répond dans la Trésorerie. **Validée par le propriétaire le 22/12**, codée au lot 88 | `pilote-releve-a-trancher-calme.png` |
 | `direction/reglages.html` | Réglages, bureau et 390 px, **validée par le propriétaire le 22/12, codée au lot 97** : dix sections, chaque réglage se lit sur une ligne et s'ouvre au toucher, « À régler » en tête, la synchronisation en cinq états | `reglages-calme.png` |
-| `direction/theme-et-classement.html` | Barre du haut et Réglages › Trésorerie, bureau et 390 px, **soumise au propriétaire le 28/12** : le thème se change depuis la barre du haut ; « Règles de classement » devient « Ce que FREEL classe tout seul » | `theme-et-classement-calme.png` |
+| `direction/theme-et-classement.html` | Barre du haut et Réglages › Trésorerie, bureau et 390 px, **validée par le propriétaire le 28/12, codée au lot 135** : le thème se change depuis la barre du haut ; « Règles de classement » devient « Ce que FREEL classe tout seul » | `theme-et-classement-calme.png` |
 | `direction/pilote-v2.cjs` | Pilote, bureau et 390 px, deuxième dessin : ce qui reste à te verser en tête et la barre qui dit où est passé le reste, « À faire » en trois groupes, deux colonnes indépendantes. **Validé par le propriétaire le 22/12** (« ok pour tout, tu peux tout coder »), codé le même jour. Remplace `pilote-un-montant.html` et `pilote-releve-a-trancher.html`. Le script dessine sur la page réelle | `pilote-v2-bureau-facture-recue.png`, `pilote-v2-bureau-facture-attendue.png`, `pilote-v2-telephone.png` |
 | `direction/ecarts-de-paiement.html` | L'alerte « Erreurs probables » du Pilote et la page « Prévu et payé », URSSAF et impôt, au bureau et à 390 px, avec tous les cas. **Validée par le propriétaire le 23/12, codée au lot 123** (décision 74) | `ecarts-de-paiement-calme.png` |
 | `direction/connexion.html` | L'ouverture sur un navigateur neuf et Réglages › Compte sans session : courriel et mot de passe, sans adresse ni clé. **Validée le 23/12**, codée au lot 120 (décision 71) | `connexion-calme.png` |
@@ -248,6 +248,6 @@ Le défaut est écrit à trois endroits qui ne peuvent pas partager une constant
 de contenu) et le repli `:where(:root)` de `app/src/styles/tokens.css`.
 `app/src/ui/theme.test.ts` les relit tous les trois.
 
-Le thème se choisit dans **Réglages › Affichage** (décision 4), quatre cartes dans
+Le thème se choisit dans la **barre du haut** (décision 84) et dans **Réglages › Affichage** (décision 4), quatre cartes dans
 l'ordre Calme, Nuit, Sombre, Clair ; « Calme sombre » s'appelle désormais
 **« Nuit »** (décision 7) — l'identifiant mémorisé, `nuit`, ne change pas.

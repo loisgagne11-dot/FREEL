@@ -67,6 +67,12 @@ export function appliquerTheme(theme: Theme): void {
   }
 }
 
+/** Le thème à l'écran, ou `null` tant qu'aucun n'est posé. */
+export function themeAffiche(): Theme | null {
+  const pose = document.documentElement.getAttribute('data-theme');
+  return estTheme(pose) ? pose : null;
+}
+
 /**
  * Les quatre thèmes, dans l'ordre des Réglages › Affichage — celui de la
  * maquette `navigation.html` : le défaut d'abord, puis sa version sombre.
