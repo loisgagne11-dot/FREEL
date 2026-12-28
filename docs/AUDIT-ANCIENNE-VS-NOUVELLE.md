@@ -1635,3 +1635,12 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
 | Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |
+
+## 28/12 — Lot 140, Clients ouvre sur l'année
+
+| Fonction | État | Où |
+|---|---|---|
+| L'année, tous clients réunis : encaissé, moyenne, à encaisser, délai, mois, paiements | 🟢 nouveau | Factures, onglet Clients, à l'ouverture |
+| Ce que chaque client final d'une agence a payé | 🟢 nouveau | L'année, et la fiche de l'agence |
+| Liste, fiche, relance, coordonnées, missions, factures d'un client | 🟢 conservé | Un clic sur le client ; au bureau, la fiche du premier ne s'ouvre plus seule |
+| Facturé d'un client par date d'émission | 🔁 remplacé | Encaissé par date de paiement : un seul chiffre d'affaires dans l'application (décision 80) |

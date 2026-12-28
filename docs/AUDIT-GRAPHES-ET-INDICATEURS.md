@@ -2366,3 +2366,18 @@ Aucun nombre ni graphe ajouté, déplacé ou retiré.
 | Jours en avance, en retard | Factures, chaque facture payée | Date de paiement moins échéance affichée (`ecartDePaiement`) ; zéro se dit « le jour prévu » |
 | En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
 | Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |
+
+## 28/12 — Lot 140, Clients ouvre sur l'année
+
+Montants du jeu d'essai au 15/12, un second client final ajouté pour l'anneau.
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Encaissé en 2026, 72 480 € HT | Clients, total de la liste | `caEncaisseAnnee`, le chiffre d'affaires de tous les écrans. Remplace « Facturé en 2026 », 77 160 € par date d'émission |
+| Encaissé par client, et sa part | Clients, liste et fiche | HT, à la date du paiement, remboursements déduits ; leur somme et « Encaissé avant FREEL » font le total |
+| En moyenne par mois, 6 589 € HT | L'année | L'encaissé des mois entiers, depuis le début de l'activité |
+| À encaisser, 9 000 € HT, 10 800 € TTC ; payé en, 26 jours | L'année | Le bilan de l'onglet Factures (`bilanDe`), même calcul |
+| Mois par mois, douze barres | L'année | Encaissé net par mois ; en pointillés l'attendu au mois de l'échéance, ou ce mois-ci s'il est en retard ; une phrase dit les remboursements |
+| Qui te fait travailler, anneau | L'année | `encaisseParClientFinal`, ou l'encaissé par client facturé ; même total |
+| Ses clients finaux, anneau | Fiche d'une agence qui en a plusieurs | Le même partage, pour elle seule |
+| Attendus, et trois derniers reçus | L'année, Paiements | Jours avant l'échéance ; écart de paiement (`ecartDePaiement`) |

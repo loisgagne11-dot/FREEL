@@ -38,6 +38,7 @@ const ECRANS = [
   // Le téléphone n'en montre qu'une vue à la fois (lot 101) : l'anneau, puis les barres.
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Sur ton compte")'],
   ['#/tresorerie', 'tresorerie-par-mois', 'h2:has-text("Mois par mois")', 'Par mois'],
+  ['#/factures/clients', 'clients', '[role=img][aria-label^="Encaissé par mois"]'],
   ['#/obligations', 'obligations', null],
   ['#/synthese', 'synthese', 'text=Prochaine déclaration'],
   ['#/synthese/emprunter', 'synthese-emprunter', 'h2:has-text("Synthèse globale")'],
@@ -48,7 +49,7 @@ const GRAPHE = '[class*=graph],[class*=legende],[class*=frise],[class*=courbe],[
 /** Le calendrier du planning (légende, pinceau) n'est pas un graphique : lot 30. */
 const PLANNING = '[class*=legendeEntree],[data-hors-graphe],[class*=rond]';
 /** Les écrans dont un graphe en SVG doit être rendu : sinon la mesure est vide. */
-const MESURE_ATTENDUE = new Set(['analyse', 'missions', 'tresorerie', 'tresorerie-par-mois', 'analyse-versements', 'analyse-journees', 'ecarts']);
+const MESURE_ATTENDUE = new Set(['analyse', 'clients', 'missions', 'tresorerie', 'tresorerie-par-mois', 'analyse-versements', 'analyse-journees', 'ecarts']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const serveur = createServer(async (q, r) => {

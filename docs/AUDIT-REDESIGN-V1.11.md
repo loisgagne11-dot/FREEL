@@ -2668,3 +2668,12 @@ Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montan
 | Factures, « C'est réglé », téléphone | Statut dans la ligne d'état | Conforme. Une ligne trop longue se coupe avant « 33 jours en avance », jamais au milieu |
 | Factures, « Tu attends le paiement » | « dans 17 jours » en ambre | Conforme |
 | Tablette, 820 et 1024 px | Hors planche | La colonne « Payée » s'élargit pour tenir le statut sur une ligne |
+
+## 28/12 — Lot 140, Clients ouvre sur l'année
+
+| Écran | Planche `clients-annee.html` | Livré |
+|---|---|---|
+| Clients, bureau | Total sélectionné à gauche, année à droite | Conforme. Le choix « Client final / Client facturé » passe sous le titre : à 1440 px il ne tenait pas à côté du « i » |
+| Clients, téléphone | Une carte par sujet, paiements repliés | Conforme à 390 px ; à 360 px l'anneau passe au-dessus de sa liste |
+| Fiche d'une agence | Anneau « Ses clients finaux » | Conforme ; absent quand elle n'en a qu'un |
+| Tablette, 820 et 1024 px | Hors planche | L'année sous la liste |

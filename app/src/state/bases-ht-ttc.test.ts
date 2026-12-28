@@ -47,9 +47,9 @@ describe('une TVA à ta charge : partout le même chiffre d’affaires, hors tax
     expect(p.statut === 'refuse' ? null : p.valeur.projete).toBe(55_000);
   });
 
-  it('le facturé d’un client et d’une mission est celui de la page Factures', () => {
+  it('l’encaissé d’un client et le facturé d’une mission sont ceux de la page Factures', () => {
     const vue = vueClients(lus(), 2026, LE);
-    expect([...vue.actifs, ...vue.autres].reduce((t, v) => t + v.facture, 0)).toBe(55_000);
+    expect([...vue.actifs, ...vue.autres].reduce((t, v) => t + v.encaisse, 0)).toBe(55_000);
     expect(lignesDeMission(lus())[0]).toMatchObject({ facture: 55_000, encaisse: 55_000 });
   });
 

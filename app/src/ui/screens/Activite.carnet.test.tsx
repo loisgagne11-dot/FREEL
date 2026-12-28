@@ -50,7 +50,12 @@ async function ouvrir(onglet: 'Clients' | 'Missions') {
      deux fois. Le sélecteur s'ancre donc au début du libellé. */
   await utilisateur.click(screen.getByRole('tab', { name: new RegExp(`^${onglet}`) }));
   // Les deux onglets sont chargés à la demande : attendre leur arrivée.
-  if (onglet === 'Clients') await screen.findByText(/^Facturé en|Aucun client enregistré/, { selector: 'p' });
+  if (onglet === 'Clients') {
+    await screen.findByText(/^Encaissé en|Aucun client enregistré/, { selector: 'button, p' });
+    // La page ouvre sur l'année (lot 140) : la fiche du premier client se choisit.
+    const premier = document.querySelector('[data-cle]');
+    if (premier !== null) await utilisateur.click(premier);
+  }
   else await screen.findByRole('region', { name: 'Tes missions' });
   return utilisateur;
 }
