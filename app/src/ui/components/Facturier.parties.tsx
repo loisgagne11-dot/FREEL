@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   type Bilan, type ClientAuFiltre, type FiltreFactures, type Groupe, type Partie,
-  AUCUN_FILTRE, SANS_MISSION
+  AUCUN_FILTRE, SANS_MISSION, ponctualiteDe
 } from '../../domain/calculs/partiesDesFactures';
 import { type Periode, dansLaPeriode } from '../../domain/calculs/periode';
 import { dateDuJour } from '../../state/selecteurs';
@@ -89,7 +89,22 @@ function SousTitre(
   { groupe: g, bilan: b, periode }: { readonly groupe: Groupe; readonly bilan: Bilan; readonly periode: Periode }
 ) {
   const n = g.factures.length;
-  if (g.partie === 'regle') return <>{nombreDe(n, 'facture')} {n > 1 ? 'payées' : 'payée'}{pendant(periode)}</>;
+  if (g.partie === 'regle') {
+    const { enAvance, leJourPrevu, enRetard } = ponctualiteDe(g.factures);
+    const dits = ([
+      [enAvance, 'en avance', styles.regle], [leJourPrevu, 'le jour prévu', styles.regle], [enRetard, 'en retard', styles.souci]
+    ] as const).filter(([k]) => k > 0);
+    return (
+      <>
+        {nombreDe(n, 'facture')} {n > 1 ? 'payées' : 'payée'}{pendant(periode)}
+        {/* Du plus fréquent au plus rare : la règle de tous les détails. Une seule
+            facture : sa rangée, juste dessous, le dit déjà. */}
+        {n > 1 && [...dits].sort((a, b) => b[0] - a[0]).map(([k, mot, ton], i) => (
+          <Fragment key={mot}>{i === 0 ? ' : ' : ', '}<b className={`${styles.ponctualite} ${ton}`}>{k} {mot}</b></Fragment>
+        ))}
+      </>
+    );
+  }
   if (g.partie === 'brouillon') return <>{nombreDe(n, 'facture')}, hors des totaux</>;
   if (g.partie === 'annulee') {
     const k = g.factures.filter((x) => x.facture.statut === 'annulee').length;
@@ -151,7 +166,7 @@ function FacturesDeLaPartie(
     <>
       {/* Les mots des colonnes, une fois : chaque valeur porte déjà le sien,
           qu'un lecteur d'écran lit et que le téléphone affiche. */}
-      <div className={styles.colonnes} aria-hidden="true">
+      <div className={styles.colonnes} data-partie={g.partie} aria-hidden="true">
         <span /><span>Facture</span>
         {/* Réglées, elles sont rangées par paiement : sa date vient en premier. */}
         {(g.partie === 'regle' ? ['Payée', 'Émise', 'Attendue'] : ['Émise', 'Attendue', g.partie === 'annulee' ? 'Remboursée' : 'Payée'])

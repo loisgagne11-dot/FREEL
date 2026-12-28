@@ -3,7 +3,7 @@ import { dateISO, euros, mois } from '../types';
 import type { RecetteSuivie, StatutFacture } from './facturier';
 import { suivre } from './facturier';
 import {
-  type FactureRangee, SANS_MISSION, bilanDe, choixDuFiltre, dansLaListe, partieDe, retenue
+  type FactureRangee, SANS_MISSION, bilanDe, choixDuFiltre, dansLaListe, ecartDePaiement, partieDe, ponctualiteDe, retenue
 } from './partiesDesFactures';
 import type { Periode } from './periode';
 
@@ -147,6 +147,47 @@ describe('la période', () => {
     expect(b.groupes.brouillon.factures).toHaveLength(0);
     expect(b.sansEmission).toBe(1);
     expect(b.encaisse.total).toBe(1000);
+  });
+});
+
+describe('payée en avance ou en retard', () => {
+  const PREVUE = dateISO('2026-11-30');
+  const payee = (id: string, le: string, p: Partial<RecetteSuivie> = {}) => recette({
+    id, emiseLe: dateISO('2026-10-31'), echeanceLe: PREVUE, encaisseeLe: dateISO(le), ...p
+  });
+  const ecartDe = (r: RecetteSuivie): number | null => ecartDePaiement(ranger([r])[0]!.facture);
+
+  it('compte les jours entre l’échéance et le paiement : avant, le jour même, après', () => {
+    expect(ecartDe(payee('a', '2026-11-26'))).toBe(-4);
+    expect(ecartDe(payee('b', '2026-11-30'))).toBe(0);
+    expect(ecartDe(payee('c', '2026-12-12'))).toBe(12);
+  });
+
+  it('prend l’échéance affichée quand la facture n’en porte pas', () => {
+    // Le délai du client la donne : le 31 décembre dans ce jeu.
+    expect(ecartDe(payee('a', '2026-12-12', { echeanceLe: null }))).toBe(-19);
+  });
+
+  it('ne dit rien d’une facture qui attend encore, ni d’un brouillon', () => {
+    expect(ecartDe(recette({ id: 'a', echeanceLe: PREVUE }))).toBeNull();
+    expect(ecartDe(recette({ id: 'b', emiseLe: null }))).toBeNull();
+  });
+
+  /** Le jour d'un remboursement n'est pas un paiement du client. */
+  it('ne dit rien d’une facture annulée, ni de son avoir', () => {
+    const paire = ranger([
+      payee('f', '2026-11-26'),
+      payee('avoir', '2026-12-12', { montant: euros(-1000), annuleEcriture: 'f' })
+    ]);
+    expect(paire.map((x) => ecartDePaiement(x.facture))).toEqual([null, null]);
+  });
+
+  it('en fait le compte', () => {
+    const jeu = ranger([
+      payee('a', '2026-11-26'), payee('b', '2026-11-29'), payee('c', '2026-11-30'), payee('d', '2026-12-01'),
+      recette({ id: 'e', echeanceLe: PREVUE })
+    ]);
+    expect(ponctualiteDe(jeu)).toEqual({ enAvance: 2, leJourPrevu: 1, enRetard: 1 });
   });
 });
 

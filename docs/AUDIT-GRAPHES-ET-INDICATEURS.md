@@ -2350,6 +2350,14 @@ Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa 
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.
 
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Jours en avance, en retard | Factures, chaque facture payée | Date de paiement moins échéance affichée (`ecartDePaiement`) ; zéro se dit « le jour prévu » |
+| En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
+| Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |
+
 ## 28/12 — Lot 137, le mode démo et le premier envoi
 
 | Nombre | Où | Règle |

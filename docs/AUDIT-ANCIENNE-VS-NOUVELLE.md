@@ -1622,6 +1622,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
 
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Fonction | État | Où |
+|---|---|---|
+| Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
+| Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |
+
 ## 28/12 — Lot 137, le mode démo et le premier envoi
 
 | Fonction | État | Où |
