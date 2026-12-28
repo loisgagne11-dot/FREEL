@@ -76,7 +76,7 @@ describe('à l’ouverture de FREEL', () => {
   it('« Plus tard » tient jusqu’à la prochaine ouverture', async () => {
     serveur();
     const { unmount } = render(<PremierEnvoiAOuverture />);
-    await userEvent.setup().click(await screen.findByText('Plus tard', { selector: 'div button' }));
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Plus tard' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     unmount();
     render(<PremierEnvoiAOuverture />);

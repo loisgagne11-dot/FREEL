@@ -20,7 +20,7 @@ function contenu(f: Faits): string {
 }
 
 /**
- * « Sauvegarder tes données sur ton compte ? » (lot 135, planche
+ * « Sauvegarder tes données sur ton compte ? » (lot 137, planche
  * `direction/premier-envoi.html`).
  *
  * Qui commence sans compte puis en crée un arrivait sur un compte vide, avec
@@ -77,8 +77,7 @@ export function PremierEnvoi({ config, session, local, onFermer }: {
     : etat === 'occupe' ? 'Ton compte a déjà des données' : 'Sauvegarder tes données sur ton compte ?';
 
   return (
-    <Sheet ouvert titre={titre} variante={telephone ? 'volet' : 'fenetre'} onFermer={fermer}
-      fermer={etat === 'question' || etat === 'envoi' ? 'Plus tard' : 'Fermer'}>
+    <Sheet ouvert titre={titre} variante={telephone ? 'volet' : 'fenetre'} onFermer={fermer}>
       <div className={styles.corps} aria-live="polite">
         {/* Le volet du téléphone garde son titre pour les lecteurs d'écran : on l'écrit ici. */}
         {telephone && <p className={styles.titre} aria-hidden="true">{titre}</p>}

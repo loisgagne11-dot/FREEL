@@ -26,3 +26,8 @@
 }
 
 .quitter:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .bandeau { padding: 12px; }
+  .quitter { flex: 1 1 100%; }
+}

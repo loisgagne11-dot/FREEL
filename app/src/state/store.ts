@@ -291,7 +291,7 @@ function reprendreDuDisque(brut: string): void {
  *
  * La démonstration ne chasse pas un vrai dossier de cette place unique :
  * l'essayer par-dessus ses données puis la quitter effaçait la seule copie
- * qui les ramenait (lot 135).
+ * qui les ramenait (lot 137).
  */
 function garderInstantane(): string | null {
   const s = stockageActif;

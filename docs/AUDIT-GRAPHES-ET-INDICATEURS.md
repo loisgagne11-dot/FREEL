@@ -2349,3 +2349,11 @@ Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa 
 ## 28/12 — Lot 129, voir le mot de passe
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.
+
+## 28/12 — Lot 137, le mode démo et le premier envoi
+
+| Nombre | Où | Règle |
+|---|---|---|
+| Missions, factures, dépenses à envoyer | Fenêtre du premier envoi | Le compte de chaque liste du dossier ; un zéro ne s'écrit pas |
+
+Aucun autre nombre ni graphe ajouté, déplacé ou retiré.

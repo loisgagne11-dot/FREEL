@@ -20,7 +20,7 @@ function vraiDossierDeCote(): boolean {
 }
 
 /**
- * Retire la démonstration, et dit où aller ensuite (lot 135).
+ * Retire la démonstration, et dit où aller ensuite (lot 137).
  *
  * Le bandeau menait à Réglages › Données, où il fallait deviner que « Repartir
  * de zéro » était la sortie : quelqu'un venu essayer FREEL restait dans la

@@ -2651,3 +2651,14 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 ## 28/12 — Lot 129, voir le mot de passe
 
 Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montants. La planche `connexion.html` ne le montre pas : ajout demandé par le propriétaire après sa validation.
+
+## 28/12 — Lot 137, le mode démo et le premier envoi
+
+Planche `premier-envoi.html`. Écarts :
+
+| Écran | Écart | Pourquoi |
+|---|---|---|
+| Accueil, ordinateur | La connexion reste à gauche, la démo à droite | L'ordre du lot 120 ; au téléphone, l'ordre est celui de la planche |
+| Bandeau de la démo, ordinateur | Le bouton est sur la ligne du texte | La planche ne montre que le téléphone |
+| Fenêtre, ordinateur | Une croix en plus des boutons | Celle de toutes les fenêtres de FREEL |
+| Un autre appareil a écrit entre-temps | Un état que la planche ne montre pas | « Rien n'a été remplacé », et l'écran du compte fait choisir |
