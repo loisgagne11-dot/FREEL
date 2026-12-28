@@ -143,7 +143,7 @@ describe('délais de paiement', () => {
     render(<Factures />);
     const utilisateur = userEvent.setup();
     await utilisateur.click(screen.getByRole('tab', { name: /^Clients/ }));
-    await utilisateur.click(await screen.findByRole('button', { name: /en retard de/ }));
+    await utilisateur.click(await screen.findByRole('button', { name: /attendus|en retard|Pas de fiche/ }));
     await screen.findByRole('heading', { name: /Ses paiements/ });
 
     expect(screen.getByText(/pas encore mesurable$/)).toBeTruthy();
