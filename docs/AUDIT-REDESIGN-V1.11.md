@@ -2651,3 +2651,12 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 ## 28/12 — Lot 129, voir le mot de passe
 
 Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montants. La planche `connexion.html` ne le montre pas : ajout demandé par le propriétaire après sa validation.
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Écran | Planche `tresorerie-mois-en-cascade.cjs` | Livré |
+|---|---|---|
+| Trésorerie, volet du mois | Rentrées, sorties, balance, provisions, trésorerie nette ; détail au toucher | Conforme. « À confirmer » s'ajoute avant la trésorerie nette quand une rentrée attend une réponse ; le premier mois suivi commence par « Solde de départ » |
+| Barre du mois choisi | Élargie, un montant par provision, en k€ | Conforme. Une part trop basse ne porte pas son montant : il se lit sous le graphe, à l'euro |
+| Téléphone | Une ligne par mouvement, « TTC » seul | Conforme, à 390 et 360 px |
+| Étiquette sous le graphe | « nette » | « trésorerie nette » recouvrait janvier ; la légende garde le nom entier |

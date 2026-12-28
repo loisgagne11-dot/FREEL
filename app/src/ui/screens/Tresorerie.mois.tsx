@@ -3,9 +3,10 @@ import type { DateISO, Mois } from '../../domain/types';
 import type { Faits, Mission } from '../../state/schema';
 import {
   type BaseDeLaSuite, type MoisDuCompte, type PointLePlusBas, type Relais, type Scenario, SANS_SCENARIO,
-  apresUnPas, baseDeLaSuite, dernierMoisTravaille, faitsDuScenario, jourApresJour, moisConnus, moisPrevus, pointLePlusBas,
+  CLES_PARTS, NOM_PART, apresUnPas, baseDeLaSuite, dernierMoisTravaille, faitsDuScenario, jourApresJour, moisConnus, moisPrevus, pointLePlusBas,
   premiereAnnee, relais
 } from '../../state/selecteurs.moisParMois';
+import { arrondis } from '../../state/selecteurs.mouvementsDuMois';
 import { finDuMoisISO } from '../../state/selecteurs.pipeline';
 import { decalerMois } from '../../domain/calculs/periode';
 import { useFaits } from '../../state/store';
@@ -16,11 +17,11 @@ import { useLargeur } from '../useLargeur';
 import { useTelephone } from '../useTelephone';
 import { MOIS_COURTS, MOIS_LETTRES, rangDuMois } from './Activite.missions.titre';
 import { enK } from './Activite.analyse.pieces';
-import { Phrase, Titre, leJour } from './Pilote.pieces';
+import { Phrase, Titre, deMois, leJour } from './Pilote.pieces';
 import { moisEtAnnee, moisSeul } from './Tresorerie.lecture';
 import { Bloc, Motifs, estPrevu, hauteursDe, partsEmpilees, provisionsDe, useMotif } from './Tresorerie.barres';
 import { DetailDuMois, type Sujet } from './Tresorerie.mois.detail';
-import { ChoixAnnee, Euro } from './Tresorerie.pieces';
+import { ChoixAnnee, Euro, TEINTE } from './Tresorerie.pieces';
 import t from './Tresorerie.page.module.css';
 
 /** Vert, orange sous la sécurité, rouge sous zéro — un mois à venir seulement : le passé ne se rattrape pas. */
@@ -58,8 +59,8 @@ export function CarteMois({ faits, base: baseReelle, courants, minimum, securite
 
   const depart = an === anneeCourante ? Number(aujourdhui.slice(5, 7)) - 1 : an < anneeCourante ? 11 : 0;
   const [choix, setChoix] = useState<{ readonly an: number; readonly i: number } | null>(null);
-  /* Au téléphone tout est plié : le mois tient sous son graphe, et la partie touchée s'ouvre. */
-  const [ouvert, setOuvert] = useState<Sujet | null>(telephone ? null : 'toi');
+  /* Tout est plié : la cascade se lit d'un regard, et la barre touchée s'ouvre. */
+  const [ouvert, setOuvert] = useState<Sujet | null>(null);
   const i = choix !== null && choix.an === an ? choix.i : depart;
   const choisi = mois[i] ?? null;
   const choisir = (rang: number, s: Sujet | null): void => { setChoix({ an, i: rang }); if (s !== null) setOuvert(s); };
@@ -80,6 +81,7 @@ export function CarteMois({ faits, base: baseReelle, courants, minimum, securite
           <div>
             <Legende mois={mois} an={an} securite={securite} bas={!telephone && bas !== null} nonSigne={scenario.prospects.length > 0} />
             <Graphe mois={mois} an={an} i={i} ouvert={ouvert} securite={securite} bas={bas} suite={suite} onChoisir={choisir} />
+            {choisi !== null && <ProvisionsDuMois m={choisi} />}
           </div>
           {choisi === null
             ? <div className={t.detail}><p className={t.rien}>Rien n’est connu de ce mois&nbsp;: ton suivi commence plus tard.</p></div>
@@ -105,6 +107,7 @@ function InfoDesMois({ faits, prevu, taux, passageTva }: {
         {passageTva !== null && ` ◇ Si tout se réalise, la TVA commence en ${moisEtAnnee(passageTva)} : elle est comptée.`}
         {faits.echeances.some((e) => e.nature === 'cfe') && ' La CFE de l’an prochain n’est pas encore comptée : son avis arrive en novembre.'}
       </Phrase>
+      <Phrase><b>Les mouvements du mois</b>&nbsp;: tout ce qui est entré et sorti du compte, puis la balance. Ce que tu mets en provisions s’en retire, ce que tu prends dessus s’y ajoute&nbsp;: il reste ce que ta trésorerie nette a gagné ou perdu.</Phrase>
       <Phrase><b>Écarts de provisions</b>&nbsp;: ce que les provisions ont pris ou rendu sans nouvel encaissement. Une cotisation payée un peu plus ou un peu moins que prévu, un taux d’impôt qui bouge quand l’année se précise.</Phrase>
       <Phrase><b>Jour le plus bas</b> (le rond)&nbsp;: le jour où ta trésorerie nette est au plus bas dans ce qui reste de l’année choisie. Il tombe souvent juste avant le paiement d’un client, ce que la fin de mois ne montre pas.</Phrase>
       <Phrase><b>Pour retrouver une mission</b>&nbsp;: les mois entre la fin de tes missions et le moment où il faut avoir recommencé pour être payé à temps, au délai de paiement de ton dernier client. Il compte ta trésorerie de sécurité comme de l’argent à dépenser.</Phrase>
@@ -157,6 +160,8 @@ function Graphe({ mois, an, i: choisi, ouvert, securite, bas, suite, onChoisir }
   const large = Math.min(42, pas * (telephone ? 0.62 : 0.5));
   const zero = H - 46;
   const echelle = (zero - 42) / Math.max(1, securite, ...mois.map((m) => Math.max(0, m?.solde ?? 0, m?.aToi ?? 0)));
+  /* La barre choisie s'élargit dans sa colonne, sans pousser les autres : ses provisions y portent leur montant. */
+  const largeChoisie = Math.min(large * 1.6, pas - (telephone ? 3 : 8));
   const xDe = (i: number): number => gauche + pas * (i + 0.5);
   const court = (v: number): string => (telephone ? String(Math.round(v / 1000)).replace('-', '−').replace(/^−0$/u, '0') : enK(v));
   const haut = (m: MoisDuCompte): number => { const h = hauteursDe(m, echelle); return zero - h.toi - h.provisions - 2; };
@@ -204,15 +209,20 @@ function Graphe({ mois, an, i: choisi, ouvert, securite, bas, suite, onChoisir }
           const lettre = (telephone ? MOIS_LETTRES : MOIS_COURTS)[i];
           if (m === null) return <g key={i}><text x={x} y={H - 22} textAnchor="middle">{lettre}</text><text x={x} y={H - 3} textAnchor="middle">–</text></g>;
           const b = hauteursDe(m, echelle);
-          const commun = { id, prevu: estPrevu(m), x: x - large / 2, w: large, r: 5 };
+          const w = i === choisi ? largeChoisie : large;
+          const commun = { id, prevu: estPrevu(m), x: x - w / 2, w, r: 5 };
+          const parts = i === choisi && m.aToi >= 0 ? partsEmpilees(m, echelle) : null;
           const ton = tonDe(m, securite);
           return (
             <g key={m.mois} data-mois={m.mois} data-nature={m.nature} data-ton={ton}>
               <Bloc {...commun} y={zero - b.toi} h={b.toi} ton={ton} />
               <Bloc {...commun} y={zero - b.toi} h={b.nonSigne} ton="green-lite" />
-              {i === choisi && m.aToi >= 0
-                ? partsEmpilees(m, echelle).map((p) => <Bloc key={p.cle} {...commun} r={3} y={zero - b.toi - 2 - p.jusque} h={p.h} ton={`c-${p.cle}`} />)
+              {parts !== null
+                ? parts.map((p) => <Bloc key={p.cle} {...commun} r={3} y={zero - b.toi - 2 - p.jusque} h={p.h} ton={`c-${p.cle}`} />)
                 : <Bloc {...commun} y={zero - b.toi - b.provisions - 2} h={b.provisions} ton="bar-soft" />}
+              {parts?.filter((p) => p.h >= 15).map((p) => (
+                <text key={p.cle} className={estPrevu(m) ? t.fort : t.surLaPart} data-part={p.cle} x={x} y={zero - b.toi - 2 - p.jusque + p.h / 2 + 4.2} textAnchor="middle" data-montant="">{court(m.provisions[p.cle])}</text>
+              ))}
               <text className={i === choisi ? t.fort : undefined} x={x} y={H - 22} textAnchor="middle">{lettre}</text>
               <text className={t.fort} x={x} y={H - 3} textAnchor="middle" style={{ fill: `var(--${ton})` }} data-montant="">{court(m.aToi)}</text>
             </g>
@@ -236,10 +246,26 @@ function Graphe({ mois, an, i: choisi, ouvert, securite, bas, suite, onChoisir }
           <circle data-bas="" cx={xDe(moisDuBas)} cy={zero - Math.max(0, bas.aToi) * echelle} r={telephone ? 4 : 5.5} fill="var(--card-a)"
             stroke={`var(--${bas.aToi < 0 ? 'red' : bas.aToi < securite ? 'amber' : 'text'})`} strokeWidth="2" />
         )}
-        {!telephone && <text className={t.fort} x={0} y={H - 3} style={{ fill: 'var(--green)' }}>trésorerie nette</text>}
+        {!telephone && <text className={t.fort} x={0} y={H - 3} style={{ fill: 'var(--green)' }}>nette</text>}
         <line className={t.axe} x1={gauche} x2={L} y1={zero} y2={zero} />
       </svg>
       <Tableau mois={mois} an={an} />
+    </div>
+  );
+}
+
+/**
+ * Les provisions du mois choisi, nommées et à l'euro sous leurs couleurs. La barre
+ * porte ses chiffres en k€, sauf la part trop fine pour le sien : 214 € de CFE font
+ * deux pixels.
+ */
+function ProvisionsDuMois({ m }: { readonly m: MoisDuCompte }) {
+  const montants = arrondis(CLES_PARTS.map((c) => m.provisions[c]));
+  const parts = CLES_PARTS.map((c, i) => ({ c, montant: montants[i] ?? 0 })).filter((x) => x.montant !== 0).sort((a, b) => b.montant - a.montant);
+  return (
+    <div className={t.provisionsDuMois} role="group" aria-label="Provisions du mois">
+      <p>{estPrevu(m) ? `Provisions prévues fin ${moisSeul(m.mois)}` : `Provisions ${deMois(moisSeul(m.mois))}`} <b><Euro m={montants.reduce((s, x) => s + x, 0)} /></b></p>
+      <ul>{parts.map(({ c, montant }) => <li key={c}><i style={{ background: TEINTE[c] }} aria-hidden="true" />{NOM_PART[c]} <b><Euro m={montant} /></b></li>)}</ul>
     </div>
   );
 }

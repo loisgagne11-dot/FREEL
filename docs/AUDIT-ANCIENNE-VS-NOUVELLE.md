@@ -1621,3 +1621,14 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Fonction | État | Où |
 |---|---|---|
 | Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Fonction | État | Où |
+|---|---|---|
+| Lire ce qui est rentré, sorti et mis en provisions dans un mois | 🟢 nouveau | Trésorerie, Mois par mois |
+| Ouvrir un mouvement sur ses lignes datées | 🟢 nouveau | Le même volet |
+| Payer, déclarer, aller à la roadmap depuis un mois à venir | 🟢 conservés | « Impôts et cotisations » |
+| Répondre à une ligne du relevé depuis le mois | 🟢 conservé | « À vérifier au relevé », « Répondre » |
+| Bénéfice du mois, versé, écarts de provisions, courbe du jour le plus bas | 🟢 conservés | Détail de « Trésorerie nette » |
+| Provisions part par part, en retard compris | 🟢 conservées | Sous le graphe et détail des provisions |

@@ -88,6 +88,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 70 | Le foyer par année, le PER, les doublons, les intérêts | ✅ demandé le 23/12, planche `per-foyer-doublons.html` validée le même jour (« ok »). Écarts avec la planche : le PER vit dans Réglages, le Pilote y mène ; en janvier le calcul ne s'arrête pas, il reprend l'année d'avant et le dit | Lot 119 |
 | 74 | Une alerte quand un paiement URSSAF ou d'impôt ne colle pas, et les deux courbes qui montrent où | ✅ demandé le 23/12 : « j'aimerais avoir l'alerte dans pilote et que ça mene sur des courbe cumulé qui me montre le prevu qui aurait du etre payé par rapport à mes factures vs la courbe de ce que j'ai vraiment payé et avec les indications de où ça ne colle pas ». Première planche commentée, « alerte pas assez speficique et explicite » ; la deuxième, `ecarts-de-paiement.html`, validée le même jour, « ok ». Lu comme : le prévu suit les **encaissements** HT, posés à la date limite, parce que l'URSSAF se paie sur l'encaissé et que le décalage normal d'un mois se lirait comme un écart | Lot 123 |
 | 75 | Factures compte à l'encaissement, comme l'Analyse | ✅ le 23/12 : « dans facture, le "payé" est different du montant de analyse » ; sur le payé par année d'émission : « comptablement, cette vue n'a absoluement aucun sens ». Deux dessins refusés (« on peut ameliorer le contraste ? »), le troisième, `factures-encaisse.html`, validé le 24/12 à 0 h 11, « ok » | Lot 124 |
+| 85 | Trésorerie, les mouvements du mois en cascade | ✅ demandé le 28/12 : « un résumé qui me dit combien sont parti en provision sur le mois, combien sont sortie […] qui donne la balance du mois […] combien sont rentrés ». Première planche commentée le même jour : « Très bonne idée le waterfall. Il faut rajouter une ligne après la balance de la provision et encore après ça donne naturellement la trésorerie net et là on comprend tout. Et au cliqué sur une barre on voit son détail et on est bon », le montant de chaque provision « sur le graph direct », et les comparaisons au mois précédent : « surcharge visuellement la page on peut retirer ça pour le moment ». Lève, pour ce seul endroit, le refus d'une cascade (tableau « Abandonné ») : elle part de l'argent du compte, pas d'un « net » comptable | Lot 138 |
 | 76 | Le solde part de toutes les lignes du relevé, et se vérifie contre la banque | ✅ planche `solde-cale-sur-le-releve.html`, montrée le 26/12 et validée le même jour (« Ok »). Ajout par rapport à la planche : une rentrée sans réponse est dans le solde, mais pas dans la trésorerie nette, parce que la TVA et les cotisations y sont peut-être dues | Lot 126 |
 | 68 | FREEL aide à repérer une erreur d'impôt : cases à laisser vides, avis comparé, prélèvement anormal | ✅ demandé le 23/12 : « c'est aussi un atout que l'appli peut avoir, si j'ai fait l'erreur dautres peuvent aussi la faire », planche `avis-d-impot.html` validée le même jour : « je valide le model » | Lot 116. |
 | 64 | Le relevé rangé par rubrique, comparé au prévu du mois | ✅ planche `releve-par-rubrique.html` validée le 23/12. Sa demande, au test du lot 111 : « ça reste compliqué à mettre a jour. c'est possible d'essayer de repartir automatiquement entre categories genre "autre dépense réccurente" […], URSSAF, Impot, TVA, CFE, Rémunération (que dans ce cas de figure, on a le "dont impot") ensuite faut voir si on peut faire un rapprochement par rapport aux previsions de sorties et de rentrée par mois. […] et répondre juste sur les trucs ou ya un doute surtout pour les impots ». Sa réponse à la planche : « beaucoup plus lisible et plus simple pour faire les rapprochement. presque ça pourrait lors d'un import indiquer qu'une facture a été payée et proposer de changer le statut en 1 clic dans le pilote. code et je teste ». Lu comme : FREEL range tout, un seul « Enregistrer » écrit, parce qu'encaisser une facture entre au livre des recettes ; le Pilote propose la facture trouvée payée, et ce clic n'écrit qu'elle | Lot 112. |
@@ -397,6 +398,25 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Le PDF** : trois pages A4, à l'impersonnel, quel que soit l'onglet ouvert | ✅ testé, relu imprimé |
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
+
+### Lot 138 — Trésorerie, les mouvements du mois en cascade (décision 85)
+
+Le volet de « Mois par mois » disait tout en trois listes de même poids : on n'y lisait ni ce qui était rentré, ni ce qui était parti en provisions, ni ce qui restait.
+
+| Ligne | État |
+|---|---|
+| **Une cascade** : rentrées, sorties de la plus grosse à la plus petite, balance du mois, provisions, trésorerie nette. Chaque ligne s'ouvre sur son détail | ✅ testé |
+| **La somme des lignes est la balance**, par construction : la différence des deux soldes de fin de mois, pas une addition à part. À l'euro affiché, mois connus et prévus | ✅ testé, muté |
+| Une dépense notée en août et passée en banque en septembre, en une ou deux lignes, ne sort qu'une fois | ✅ testé, muté |
+| Ce qui est viré pour l'impôt est un impôt payé, pas un versement | ✅ testé, muté |
+| Une rentrée sans réponse est dans la balance, pas dans la trésorerie nette : « À confirmer » a sa ligne | ✅ testé, muté |
+| **La barre choisie porte le montant de chaque provision**, et la ligne sous le graphe les donne à l'euro | ✅ testé |
+| **Défaut corrigé** : la formation professionnelle était comptée deux fois quand deux cotisations URSSAF tombaient le même jour | ✅ testé, muté |
+| Payer, Déclarer, la roadmap, les écarts de provisions et la courbe du jour le plus bas sont gardés, dans le détail de leur ligne | ✅ capture relue |
+
+À faire à l'Analyse : sa balance laisse dehors les lignes du relevé sans réponse, celle de la Trésorerie les compte comme le solde (lot 126). Les deux sont égales dès que le relevé est à jour, et s'écartent de ces seules lignes sinon.
+
+Reste possible : comparer le mois au précédent. Dessiné, puis retiré à sa demande.
 
 ### Lot 128 — La commune de la CFE, en toutes lettres
 
@@ -2804,7 +2824,7 @@ déclaré à l'URSSAF.
 | Forfait et Par lots | Écartés au périmètre du 16/08 |
 | Quatre modules d'intelligence (relances automatiques, score de risque client, copilote fiscal, prévision probabiliste) | Hors périmètre |
 | Centre de notifications | Hors périmètre cible |
-| Score de santé sur 100, cascade, donut de destination, scénarios, sparklines | Refusés avec motif (`AUDIT-GRAPHES-ET-INDICATEURS.md` §5.5) ; le Pilote reçoit une phrase de synthèse (lot 5) |
+| Score de santé sur 100, cascade du CA au net (celle du compte, mois par mois, a été demandée : décision 85), donut de destination, scénarios, sparklines | Refusés avec motif (`AUDIT-GRAPHES-ET-INDICATEURS.md` §5.5) ; le Pilote reçoit une phrase de synthèse (lot 5) |
 | Type « Indispo » du créneau | Non repris : le schéma ne connaît que le congé |
 | Simulateur CFE à grille de bases minimales | Refusé au profit de la lecture de l'avis |
 

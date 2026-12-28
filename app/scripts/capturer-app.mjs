@@ -297,7 +297,7 @@ const VUES = [
   })),
   /* Un mois à venir, ses quatre groupes, puis l'année suivante et « Et si ? ». Au
      téléphone, la vue « Par mois » s'ouvre d'abord. */
-  ...[['par-mois', []], ['mois-a-venir', ['button:has-text("Jour le plus bas")', 'button:has-text("Ce qui sort")']],
+  ...[['par-mois', []], ['mois-a-venir', ['button:has-text("Jour le plus bas")', 'button:has-text("Impôts et cotisations")']],
     ['mois-a-toi', ['button:has-text("Jour le plus bas")']],
     ['annee-suivante', ['button[aria-label="Année suivante"]', 'button:has-text("Et si")']]
   ].filter(([nom]) => LARGEUR < 761 || nom !== 'par-mois').map(([nom, clics]) => ({
@@ -307,7 +307,7 @@ const VUES = [
   { hash: '#/tresorerie', nom: 'tresorerie-verifier', scene: 'pilote', recharger: true, cadre: true, clics: ['button:has-text("pas encore vérifié")'], apres: '[role="dialog"]' },
   { hash: '#/tresorerie', nom: 'tresorerie-ecart-banque', scene: 'soldeEcart', recharger: true, cadre: true, clics: ['button:has-text("que ta banque")'], apres: '[role="dialog"]' },
   { hash: '#/tresorerie', nom: 'tresorerie-ecarts-provisions', scene: 'pilote', recharger: true,
-    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")', 'button:has-text("Trésorerie nette")'] : []), 'summary:has-text("Écarts de provisions")'], apres: 'text=Écarts de provisions' },
+    clics: [...(LARGEUR < 761 ? ['button:has-text("Par mois")'] : []), '[data-etape="toi"] button', 'summary:has-text("Écarts de provisions")'], apres: 'text=Écarts de provisions' },
   { hash: '#/tresorerie/questions', nom: 'tresorerie-questions', scene: 'pilote', recharger: true, attendre: '[role="dialog"] >> text=À vérifier' },
   /* Le relevé n'avait pas de capture : un écran que rien ne photographie ne
      se compare à rien, et c'est sur lui que le lot 28 a posé « ignorée ». Il

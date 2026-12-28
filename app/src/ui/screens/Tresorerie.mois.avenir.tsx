@@ -54,36 +54,36 @@ export function CeQuiEntre({ flux, aujourdhui }: { readonly flux: FluxDuMois; re
   );
 }
 
-export function CeQuiSort({ flux, mois, courant, aujourdhui }: {
+/** Un sujet à la fois : la cascade a déjà séparé ce que tu dois, ce que tu dépenses et ce que tu te verses. */
+export function CeQuiSort({ sujet, flux, mois, courant, aujourdhui }: {
+  readonly sujet: 'charges' | 'depenses' | 'perso';
   readonly flux: FluxDuMois; readonly mois: Mois; readonly courant: Mois; readonly aujourdhui: DateISO;
 }) {
   const faits = useFaits((e) => e.faits);
   const autres = flux.depenses - flux.recurrentes.reduce((s, o) => s + o.montant, 0);
-  const lignes: LigneDeFlux[] = [
-    ...flux.sorties.map((s, i): LigneDeFlux => ({
+  const lignes: readonly LigneDeFlux[] = sujet === 'charges'
+    ? flux.sorties.map((s, i): LigneDeFlux => ({
       cle: `${s.nature}-${s.le}-${i}`, nom: NOM_SORTIE[s.nature], montant: -s.montant,
       note: s.le < aujourdhui ? <><EnRetard /> · limite {leJour(s.le, aujourdhui)}</>
         : s.jourInconnu === true ? `courant ${moisSeul(s.le)}` : `le ${leJour(s.le, aujourdhui)}`,
       geste: <GesteDeSortie s={s} faits={faits} />
-    })),
-    ...flux.recurrentes.map((o): LigneDeFlux => ({
-      cle: `${o.recurrente.id}-${o.le}`, nom: o.recurrente.libelle, montant: -o.montant,
-      note: `${o.recurrente.variable ? 'environ, ' : ''}dépense qui revient, le ${leJour(o.le, aujourdhui)}`
-    })),
-    ...(autres < 0.5 ? [] : [{
-      cle: 'depenses', nom: flux.recurrentes.length === 0 ? 'Dépenses prévues' : 'Autres dépenses prévues', montant: -autres, note: 'la moyenne de tes mois'
-    }]),
-    ...(flux.verse < 0.5 ? [] : [{
-      cle: 'verse', nom: 'Versé sur ton compte perso', montant: -flux.verse,
-      note: flux.verseAvant < 0.5
-        ? mois === courant ? 'ce qui manque à ton minimum souhaité' : 'ton minimum souhaité'
-        : <><Euro m={flux.verse - flux.verseAvant} /> en {moisSeul(mois)}, <Euro m={flux.verseAvant} /> encore en {moisSeul(courant)}</>
-    }])
-  ];
+    }))
+    : sujet === 'depenses' ? [
+      ...flux.recurrentes.map((o): LigneDeFlux => ({
+        cle: `${o.recurrente.id}-${o.le}`, nom: o.recurrente.libelle, montant: -o.montant,
+        note: `${o.recurrente.variable ? 'environ, ' : ''}dépense qui revient, le ${leJour(o.le, aujourdhui)}`
+      })),
+      ...(autres < 0.5 ? [] : [{
+        cle: 'depenses', nom: flux.recurrentes.length === 0 ? 'Dépenses prévues' : 'Autres dépenses prévues', montant: -autres, note: 'la moyenne de tes mois'
+      }])
+    ] : [
+      { cle: 'verse', nom: `En ${moisSeul(mois)}`, montant: flux.verseAvant - flux.verse, note: 'ton minimum souhaité' },
+      ...(flux.verseAvant < 0.5 ? [] : [{ cle: 'avant', nom: `Encore en ${moisSeul(courant)}`, montant: -flux.verseAvant, note: 'ce qui manque à ton minimum souhaité' }])
+    ];
   return (
     <>
       <Lignes lignes={lignes} />
-      <a className={t.lienVert} href="#/obligations/roadmap">Voir la roadmap&nbsp;›</a>
+      {sujet === 'charges' && <a className={t.lienVert} href="#/obligations/roadmap">Voir la roadmap&nbsp;›</a>}
     </>
   );
 }
