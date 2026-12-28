@@ -1629,6 +1629,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
 
+## 28/12 — Lot 135, le thème dans la barre du haut
+
+| Fonction | État | Où |
+|---|---|---|
+| Changer de thème depuis toute page | 🟢 retrouvée | Barre du haut ; le choix reste aussi dans Réglages › Affichage |
+| Relire et retirer une règle de classement | 🟢 gardée, renommée | Réglages › Trésorerie › « Ce que FREEL classe tout seul », « Me redemander » |
+
 ## 28/12 — Lot 130, payée en avance ou en retard
 
 | Fonction | État | Où |

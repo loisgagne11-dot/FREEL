@@ -328,6 +328,7 @@ const VUES = [
     clics: ['[role="dialog"] li button:text-is("Autre")'], apres: '[role="dialog"] button:has-text("Dépense qui revient")', hauteurAuTelephone: 2600 },
   { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
   { hash: '#/reglages/tresorerie/regles', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: '[data-ligne="regles"] li', hauteurAuTelephone: 2000 },
+  { hash: '#/pilote', nom: 'barre-theme', clic: 'button[title="Changer de thème"]', apres: '[role="group"][aria-label="Thème"]' },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', clics: ['[role="dialog"] button:has-text("Tes comptes")', 'button:has-text("Retirer « Compte perso démo »")'],
     apres: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
@@ -738,7 +739,8 @@ const SCENES = {
         ...faits,
         mouvementsBancaires: faits.mouvementsBancaires.map((m) => (seules.has(m.id) ? { ...m, classement: 'seule' }
           : m.id === 'mv-remuneration-2026-11' ? { ...m, sansContrepartie: null } : m)),
-        reglesClassement: [{ id: 'reg-1', cle: 'frais tenue compte demo', montant: -4.5, poseeLe: '2026-11-03', suite: { type: 'autre' } }]
+        reglesClassement: [{ id: 'reg-1', cle: 'frais tenue compte demo', montant: -4.5, poseeLe: '2026-11-03', suite: { type: 'autre' } },
+          { id: 'reg-2', cle: 'vir livret epargne demo', montant: -300, poseeLe: '2026-10-04', suite: { type: 'ignorer' } }]
       },
       maintenant: '2026-11-30T09:00:00Z'
     };

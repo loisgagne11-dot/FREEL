@@ -5,20 +5,22 @@ import userEvent from '@testing-library/user-event';
 import { dateISO, euros, ratio } from '../../domain/types';
 import { faitsVides } from '../../state/schema';
 import { useFaits } from '../../state/store';
-import { DepensesQuiReviennent, ReglesDuReleve } from './Config.regles';
+import { ClasseToutSeul, DepensesQuiReviennent } from './Config.regles';
 
 afterEach(cleanup);
 
-describe('tes règles de classement', () => {
-  it('se relisent — libellé, montant, suite — et s’effacent', async () => {
+describe('ce que FREEL classe tout seul', () => {
+  it('se relit — ligne, montant, suite —, du plus gros au plus petit, et se redemande', async () => {
     useFaits.setState({ faits: { ...faitsVides(), reglesClassement: [
+      { id: 'r0', cle: 'logiciel demo', montant: euros(-2), poseeLe: dateISO('2026-11-03'), suite: { type: 'ignorer' } },
       { id: 'r1', cle: 'frais tenue compte', montant: euros(-4.5), poseeLe: dateISO('2026-11-03'), suite: { type: 'autre' } }
     ] } });
-    render(<ReglesDuReleve />);
-    expect(screen.getByRole('listitem').textContent?.replace(/[\u00a0\u202f]/gu, ' ')).toMatch(/FRAIS TENUE COMPTE.*4,50 €.*frais ou remboursement.*posée le/);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Effacer la règle FRAIS TENUE COMPTE' }));
-    expect(useFaits.getState().faits.reglesClassement).toEqual([]);
-    expect(screen.getByText(/jamais d’un libellé deviné/)).toBeTruthy();
+    render(<ClasseToutSeul />);
+    expect(screen.getAllByRole('listitem').map((l) => l.textContent?.replace(/[\u00a0\u202f]/gu, ' '))).toEqual([
+      expect.stringMatching(/^FRAIS TENUE COMPTE.*4,50 €, depuis le 3 nov.*Frais ou remboursement/), expect.stringMatching(/^LOGICIEL DEMO.*Écarté/)
+    ]);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Me redemander pour FRAIS TENUE COMPTE' }));
+    expect(useFaits.getState().faits.reglesClassement.map((r) => r.id)).toEqual(['r0']);
   });
 });
 

@@ -5,11 +5,12 @@ import { lireBase } from '../../infra/synchro.appareil';
 import type { EtatSynchroAppareil } from '../../infra/synchro.etat';
 import { quandSynchro, useAccordeAuCompte, useEtatSynchro } from '../synchro.affichage';
 import { useFaits } from '../../state/store';
+import { BoutonTheme } from './BoutonTheme';
 import styles from './PastillesSysteme.module.css';
 
 /**
- * Les indicateurs système de la barre du haut : la synchronisation, et le
- * masquage des montants.
+ * Les commandes système de la barre du haut : la synchronisation, le masquage
+ * des montants et le thème.
  *
  * ─────────────────────────────────────────────────────────────────────────
  * POURQUOI DEUX PASTILLES, ET PAS QUATRE
@@ -23,9 +24,8 @@ import styles from './PastillesSysteme.module.css';
  * n'existe. Une pastille qui n'ouvre rien apprend que les pastilles ne servent à
  * rien, et on cesse aussi de regarder celles qui marchent.
  *
- * La palette est partie dans Réglages › Affichage (lot 51, décision 4) : on
- * choisit son thème une fois, et la barre du haut se garde pour ce qu'on
- * touche tous les jours.
+ * Le thème, parti dans Réglages › Affichage au lot 51, est revenu (décision 84) :
+ * voir `BoutonTheme`.
  */
 export function PastillesSysteme() {
   const [confidentiel, setConfidentiel] = useConfidentialite();
@@ -54,6 +54,7 @@ export function PastillesSysteme() {
           {confidentiel ? 'Montants masqués' : 'Masquer les montants'}
         </span>
       </button>
+      <BoutonTheme />
     </div>
   );
 }
