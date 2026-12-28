@@ -2642,12 +2642,6 @@ Planche `direction/avis-d-impot.html`, validée le 23/12. Obligations › Revenu
 | Écarts de provisions | Dépliés par charge | Conforme ; du plus gros au plus petit |
 | Pilote | Hors planche | La carte la plus courte ne s'étire plus que de 56 px, les noms des parts ne se chevauchent plus |
 
-## 28/12 — Lot 128, la commune de la CFE
-
-| Écran | Ce qui change à l'écran | Maquette |
-|---|---|---|
-| Simulateurs › CFE | Une ligne « Commune du siège » en tête, sous laquelle un lien mène à l'adresse ; base et taux ne répètent plus son nom | Demande du 28/12, soumise sur capture |
-
 ## 28/12 — Lot 135, l'Analyse après les retours
 
 Planche `direction/analyse-retours-28-decembre.html`, validée le 28/12.
@@ -2666,6 +2660,12 @@ Planche `direction/analyse-retours-28-decembre.html`, validée le 28/12.
 | Analyse, « Ce qui entre et ce qui sort » | « en k€ TTC », « Entré, TTC » et une ligne dessous | Libellés seuls, relus au bureau et à 390 px |
 | Simulateurs | La précision sous le chiffre d'affaires | Libellés seuls, relus au bureau et à 390 px |
 | Pilote, Synthèse | « projetés au 31 décembre » | Libellés seuls |
+
+## 28/12 — Lot 128, la commune de la CFE
+
+| Écran | Ce qui change à l'écran | Maquette |
+|---|---|---|
+| Simulateurs › CFE | Une ligne « Commune du siège » en tête, sous laquelle un lien mène à l'adresse ; base et taux ne répètent plus son nom | Demande du 28/12, soumise sur capture |
 
 ## 28/12 — Lot 129, voir le mot de passe
 

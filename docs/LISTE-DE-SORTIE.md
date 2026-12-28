@@ -401,20 +401,6 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
-### Lot 130 — Payée en avance ou en retard (décision 77)
-
-La page donnait la date de paiement et la date attendue, dans deux colonnes : l'écart restait à calculer de tête, facture par facture.
-
-| Ligne | État |
-|---|---|
-| **« 4 jours en avance », « le jour prévu », « 12 jours en retard »** sous la date de paiement, avec un point vert ou rouge ; au téléphone, dans la ligne d'état. L'échéance est celle que la page affiche | ✅ testé, muté |
-| **Le compte en tête de « C'est réglé »** : « 7 en avance, 2 en retard, 1 le jour prévu », du plus fréquent au plus rare ; rien pour une facture seule | ✅ testé, muté |
-| **Rien n'est dit** d'une facture impayée, sans échéance, sans date d'émission ou annulée : le jour d'un remboursement n'est pas un paiement du client | ✅ testé, muté |
-| **Une facture payée rangée en « Un souci »** (TVA à vérifier) garde son avance ou son retard | ✅ testé |
-| **« dans 17 jours »**, sous la date attendue, prend l'ambre de « Tu attends le paiement » | ✅ captures relues |
-| **La colonne du geste, vide dans « C'est réglé »**, est rendue aux dates | ✅ captures relues à 390, 820, 1024 et 1440, en calme et en nuit |
-| `npm run verifier` vert (327 fichiers, 5 163 tests) ; six mutations, toutes tuées ; écran différé le plus lourd 38,52 / 40 Ko | ✅ |
-
 ### Lot 135 — L'Analyse après les retours du 28/12 (décision 81)
 
 Une mission dont les jours sont posés un par un, sans rythme, valait zéro au prévu : 3 769 € au lieu de 91 107 € au jeu d'essai, et rien ne le disait.
@@ -443,6 +429,20 @@ L'Analyse écrivait en cumul le total entré sur le compte, TVA comprise, et le 
 | **L'an passé se juge au seuil de l'année dont le régime se joue** (BOI-BNC-DECLA-20-10, § 110) : 80 000 € en 2025 ne sont pas un dépassement pour 2027 | ✅ testé, muté sur quatre calculs |
 
 Limite : le seuil de 2029 n'est pas connu. D'ici là, 2027 et 2028 se jugent à 83 600 €. L'onglet Clients compte encore par date d'émission ; son lot le change.
+
+### Lot 130 — Payée en avance ou en retard (décision 77)
+
+La page donnait la date de paiement et la date attendue, dans deux colonnes : l'écart restait à calculer de tête, facture par facture.
+
+| Ligne | État |
+|---|---|
+| **« 4 jours en avance », « le jour prévu », « 12 jours en retard »** sous la date de paiement, avec un point vert ou rouge ; au téléphone, dans la ligne d'état. L'échéance est celle que la page affiche | ✅ testé, muté |
+| **Le compte en tête de « C'est réglé »** : « 7 en avance, 2 en retard, 1 le jour prévu », du plus fréquent au plus rare ; rien pour une facture seule | ✅ testé, muté |
+| **Rien n'est dit** d'une facture impayée, sans échéance, sans date d'émission ou annulée : le jour d'un remboursement n'est pas un paiement du client | ✅ testé, muté |
+| **Une facture payée rangée en « Un souci »** (TVA à vérifier) garde son avance ou son retard | ✅ testé |
+| **« dans 17 jours »**, sous la date attendue, prend l'ambre de « Tu attends le paiement » | ✅ captures relues |
+| **La colonne du geste, vide dans « C'est réglé »**, est rendue aux dates | ✅ captures relues à 390, 820, 1024 et 1440, en calme et en nuit |
+| `npm run verifier` vert (327 fichiers, 5 163 tests) ; six mutations, toutes tuées ; écran différé le plus lourd 38,52 / 40 Ko | ✅ |
 
 ### Lot 129 — Voir le mot de passe qu'on tape
 
