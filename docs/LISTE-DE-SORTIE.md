@@ -398,6 +398,14 @@ composant quand on y répond : un test la reprend par son libellé.
 | **Aucune fonction perdue** : chaque nombre de l'ancienne page et de la version banque comparé avant de coder (`AUDIT-ANCIENNE-VS-NOUVELLE.md`) | ✅ |
 | **Le projet et le foyer s'enregistrent** (`projetImmobilier`, schéma 44), demandé le 22/12 : « synthese : enregistrer ». Seul ce qui a été changé est écrit : un taux de départ jamais touché suit le barème | ✅ testé, rouverture et fichier fabriqué compris |
 
+### Lot 128 — La commune de la CFE, en toutes lettres
+
+| Ligne | État |
+|---|---|
+| **La commune du siège a sa ligne**, en tête de « Ce qui fait ta CFE », avec un lien vers l'adresse. Demande du 28/12 : « je ne vois pas l'info de la commune retenue pour moi donc la valeur est-elle fiable ? ». Elle n'était écrite qu'en gris, sous la base et sous le taux | ✅ testé |
+| Le taux dit son année et pourquoi : « total de 2025, le dernier publié » | ✅ testé |
+| Au bureau, les quatre boutons retrouvent leur marge, trop serrée depuis le lot 94 | ✅ vu |
+
 ### Lot 126 — Le solde calé sur le relevé (décision 76, schéma 53)
 
 Le solde additionnait ce qui était noté et les seules lignes classées : il bougeait à chaque réponse, alors que l'argent, lui, était déjà parti ou arrivé. Une dépense notée payée et jamais passée en banque le baissait pour toujours.
