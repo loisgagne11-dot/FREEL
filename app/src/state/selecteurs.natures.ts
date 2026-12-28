@@ -20,7 +20,10 @@ import type { MoisDeTresorerie, PartDuMois } from './selecteurs.tresorerie';
  */
 
 export interface Natures {
+  /** Tout ce qui est entré, TVA comprise : ce n'est pas le chiffre d'affaires. */
   readonly entrees: Euros;
+  /** La part de TVA des entrées ; le reste est le CA encaissé, hors taxes. */
+  readonly tvaRecue: Euros;
   /** Cotisations et CFP : un seul prélèvement de l'URSSAF. */
   readonly urssaf: Euros;
   readonly tva: Euros;
@@ -48,6 +51,7 @@ function natures(p: PartDuMois): Natures {
     .filter((c) => n.includes(c.nature)).reduce((t, c) => t + c.montant, 0);
   return {
     entrees: p.entrees,
+    tvaRecue: p.tvaRecue,
     urssaf: euros(de('urssaf', 'cfp')),
     tva: euros(de('tva')),
     impot: euros(de('impot') + p.impotMisDeCote),

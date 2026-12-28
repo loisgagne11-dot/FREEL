@@ -1609,3 +1609,10 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Écart entre les faits et les lignes du relevé (`ecartAvecLaBanque`) | 🟢 remplacé | Le solde compte les lignes : l'écart se mesure à la banque |
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
+
+## 28/12 — Lot 134, un seul chiffre d'affaires
+
+| Fonction | État | Où |
+|---|---|---|
+| Lire le CA encaissé et le CA projeté de l'année | 🟢 conservé | Une source, `caDeLAnnee` |
+| Savoir si deux années de suite dépassent le seuil micro | 🟢 corrigé | Au seuil de l'année dont le régime se joue |

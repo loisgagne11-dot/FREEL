@@ -82,7 +82,7 @@ export function SimulateurCfe({ faits, annee, recherche, saisies, onSaisies }: {
         </>}>Ce qui fait ta CFE</Titre>
         <div className={s.lignes}>
           {e.reference !== null
-            ? <Ligne nom={`Chiffre d’affaires ${e.reference.annee}`} precision={precisionReference(e.reference)}><Euro m={e.reference.ca} /></Ligne>
+            ? <Ligne nom={`Chiffre d’affaires HT encaissé en ${e.reference.annee}`} precision={precisionReference(e.reference)}><Euro m={e.reference.ca} /></Ligne>
             : e.regime.type !== 'exonere-creation' && <Ligne nom="Chiffre d’affaires de référence">pas saisi</Ligne>}
           {e.regime.type === 'exonere-creation' && <Ligne nom="Année de création">{annee}</Ligne>}
           {due && <>

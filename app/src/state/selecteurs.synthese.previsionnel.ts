@@ -159,7 +159,7 @@ export function previsionnelDe(faits: Faits, maintenant: Date = new Date()): Res
      1ᵉʳ janvier : un prévisionnel à l'abattement forfaitaire serait faux. */
   const projete = caEncaisseAnnee(faits, enCours) + reste.reduce((t, m) => t + (attendus.get(m) ?? 0), 0);
   const depasse = (a: number, ca: number): boolean => {
-    const p = plafondMicro(`${a}-01` as Mois, faits.entreprise.typeActivite, faits.entreprise.debutActivite);
+    const p = plafondMicro(`${a}-01` as Mois, faits.entreprise.typeActivite, faits.entreprise.debutActivite, annee);
     return p.statut !== 'refuse' && ca > p.valeur;
   };
   if (depasse(enCours, projete) && depasse(enCours - 1, caEncaisseAnnee(faits, enCours - 1))) {
