@@ -1610,7 +1610,7 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
 
-## 28/12 — Lot 135, l'Analyse après les retours
+## 28/12 — Lot 139, l'Analyse après les retours
 
 | Fonction | État | Où |
 |---|---|---|
@@ -1637,6 +1637,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Fonction | État | Où |
 |---|---|---|
 | Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
+
+## 28/12 — Lot 135, le thème dans la barre du haut
+
+| Fonction | État | Où |
+|---|---|---|
+| Changer de thème depuis toute page | 🟢 retrouvée | Barre du haut ; le choix reste aussi dans Réglages › Affichage |
+| Relire et retirer une règle de classement | 🟢 gardée, renommée | Réglages › Trésorerie › « Ce que FREEL classe tout seul », « Me redemander » |
 
 ## 28/12 — Lot 130, payée en avance ou en retard
 

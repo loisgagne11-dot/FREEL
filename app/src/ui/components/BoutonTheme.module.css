@@ -1,0 +1,71 @@
+/* Le menu des thèmes (planche `theme-et-classement.html`). Aucune couleur
+   écrite : chaque aperçu lit les jetons du thème qu'il montre. */
+
+.enveloppe { position: relative; }
+
+.moitie { fill: currentColor; }
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  width: 292px;
+  max-width: calc(100vw - 28px);
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  box-shadow: var(--sh-3);
+}
+
+.titre { display: block; padding: 0 8px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.choix {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choix:hover { background: var(--tint-2); }
+.choix[aria-pressed='true'] { background: var(--tint-3); }
+.choix:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+
+.nom { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.nom small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.coche { padding-right: 6px; font-weight: 700; color: var(--green); }
+
+.apercu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: none;
+  width: 62px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+}
+.apercu i { width: 12px; height: 12px; border-radius: 50%; background: var(--green); }
+.apercu i:first-child { background: var(--text); }
+.apercu i:last-child { background: var(--amber); }
+
+/* Au téléphone, le menu s'aligne sur le bord de la barre, pas sur son bouton :
+   292 px à gauche du bouton sortiraient de l'écran à 360 px. */
+@media (max-width: 760px) {
+  .enveloppe { position: static; }
+  .enveloppe .bouton { display: inline-flex; }
+  .menu { right: 14px; }
+}

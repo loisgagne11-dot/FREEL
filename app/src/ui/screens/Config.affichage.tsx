@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { raccourcisActifs, reglerRaccourcis } from '../raccourcis';
 import { AvecInfo } from '../components/Intitule';
-import { type Theme, appliquerTheme, lireTheme, themesDisponibles } from '../theme';
+import { themesDisponibles } from '../theme';
+import { useTheme } from '../useTheme';
 import { useTelephone } from '../useTelephone';
 import { useConfidentialite } from '../useConfidentialite';
 import { SousTitre, TitreSection } from './Config.ligne';
@@ -14,13 +15,13 @@ import affichage from './Config.affichage.module.css';
  * raccourcis clavier (lot 45 — planche `docs/design/direction/raccourcis.html`).
  *
  * ─────────────────────────────────────────────────────────────────────────
- * POURQUOI LE THÈME QUITTE LA BARRE DU HAUT
+ * LE THÈME EST AUSSI DANS LA BARRE DU HAUT
  * ─────────────────────────────────────────────────────────────────────────
  *
- * On le choisit une fois. Un menu « Palette » sur tous les écrans occupait la
- * place de ce qu'on touche tous les jours, et ne montrait que des noms — un
- * nom de thème ne dit pas à quoi il ressemble. Ici, chaque carte porte trois
- * pastilles : le fond, l'accent et l'alerte du thème.
+ * Là-haut pour en changer sans quitter sa page (décision 84), ici pour le
+ * trouver parmi ce qui règle l'affichage. Les deux suivent `useTheme`. Un nom
+ * de thème ne dit pas à quoi il ressemble : chaque carte porte trois
+ * pastilles, le fond, l'accent et l'alerte du thème.
  *
  * Les pastilles ne portent AUCUNE couleur écrite : chacune est posée sous un
  * `data-theme` à elle, et lit les jetons de ce thème dans `tokens.css`. Une
@@ -36,7 +37,7 @@ import affichage from './Config.affichage.module.css';
  * voit sur l'autre.
  */
 export function Affichage() {
-  const [theme, setTheme] = useState<Theme>(() => lireTheme());
+  const [theme, choisir] = useTheme();
   const [confidentiel, setConfidentiel] = useConfidentialite();
   const [raccourcis, setRaccourcis] = useState<boolean>(() => raccourcisActifs());
   const telephone = useTelephone();
@@ -45,11 +46,6 @@ export function Affichage() {
   function basculerRaccourcis(actifs: boolean): void {
     reglerRaccourcis(actifs);
     setRaccourcis(actifs);
-  }
-
-  function choisir(valeur: Theme): void {
-    appliquerTheme(valeur);
-    setTheme(valeur);
   }
 
   return (
