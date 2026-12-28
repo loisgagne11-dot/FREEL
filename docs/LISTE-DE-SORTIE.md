@@ -90,6 +90,7 @@ Légende : ✅ fait · ◐ partiel · ⬜ pas fait.
 | 75 | Factures compte à l'encaissement, comme l'Analyse | ✅ le 23/12 : « dans facture, le "payé" est different du montant de analyse » ; sur le payé par année d'émission : « comptablement, cette vue n'a absoluement aucun sens ». Deux dessins refusés (« on peut ameliorer le contraste ? »), le troisième, `factures-encaisse.html`, validé le 24/12 à 0 h 11, « ok » | Lot 124 |
 | 85 | Trésorerie, les mouvements du mois en cascade | ✅ demandé le 28/12 : « un résumé qui me dit combien sont parti en provision sur le mois, combien sont sortie […] qui donne la balance du mois […] combien sont rentrés ». Première planche commentée le même jour : « Très bonne idée le waterfall. Il faut rajouter une ligne après la balance de la provision et encore après ça donne naturellement la trésorerie net et là on comprend tout. Et au cliqué sur une barre on voit son détail et on est bon », le montant de chaque provision « sur le graph direct », et les comparaisons au mois précédent : « surcharge visuellement la page on peut retirer ça pour le moment ». Lève, pour ce seul endroit, le refus d'une cascade (tableau « Abandonné ») : elle part de l'argent du compte, pas d'un « net » comptable | Lot 138 |
 | 76 | Le solde part de toutes les lignes du relevé, et se vérifie contre la banque | ✅ planche `solde-cale-sur-le-releve.html`, montrée le 26/12 et validée le même jour (« Ok »). Ajout par rapport à la planche : une rentrée sans réponse est dans le solde, mais pas dans la trésorerie nette, parce que la TVA et les cotisations y sont peut-être dues | Lot 126 |
+| 77 | Chaque facture payée dit de combien de jours elle l'a été en avance ou en retard, en couleurs | ✅ demandé le 28/12 : « pour chaque facture c'est possible de rajouter "paye x jours en avance ou en retard, un statut sur le paiement avec des couleurs ». Planche `factures-ponctualite.html` validée le même jour : « Je valide tes planches ». Le retard est en rouge | Lot 130 |
 | 68 | FREEL aide à repérer une erreur d'impôt : cases à laisser vides, avis comparé, prélèvement anormal | ✅ demandé le 23/12 : « c'est aussi un atout que l'appli peut avoir, si j'ai fait l'erreur dautres peuvent aussi la faire », planche `avis-d-impot.html` validée le même jour : « je valide le model » | Lot 116. |
 | 64 | Le relevé rangé par rubrique, comparé au prévu du mois | ✅ planche `releve-par-rubrique.html` validée le 23/12. Sa demande, au test du lot 111 : « ça reste compliqué à mettre a jour. c'est possible d'essayer de repartir automatiquement entre categories genre "autre dépense réccurente" […], URSSAF, Impot, TVA, CFE, Rémunération (que dans ce cas de figure, on a le "dont impot") ensuite faut voir si on peut faire un rapprochement par rapport aux previsions de sorties et de rentrée par mois. […] et répondre juste sur les trucs ou ya un doute surtout pour les impots ». Sa réponse à la planche : « beaucoup plus lisible et plus simple pour faire les rapprochement. presque ça pourrait lors d'un import indiquer qu'une facture a été payée et proposer de changer le statut en 1 clic dans le pilote. code et je teste ». Lu comme : FREEL range tout, un seul « Enregistrer » écrit, parce qu'encaisser une facture entre au livre des recettes ; le Pilote propose la facture trouvée payée, et ce clic n'écrit qu'elle | Lot 112. |
 | 63 | Le rapprochement du relevé, à plusieurs, et les dépenses qui reviennent | ✅ planche `rapprochement.html` validée le 23/12. Sa demande : « t'as une liste de dépenses anticipée […] il faut que je puisse en définir. comme ma rc pro et qu'il comprenne que ces depenses sont une depenses reccurentes […] le rapprochement peut se faire partiellement si le montant colle. par exemple j'ai deux virement vers mon compte pro pour 3 prelevements ». Sa réponse, mot pour mot : « faut pouvoir ajouter la facture a posteriori comme justificatif et faut aussi pouvoir le rajouté independament du relevé et que le rapprochement se fasse lorsque j'ajouterai un relevé à jour. partons sur ta proposition et je teste et je te fais un retour ». Lu comme : la planche telle quelle ; un achat noté avant le relevé se range seul à l'import (montant et date), ce que la décision 41 laissait à confirmer ; une combinaison de lignes se propose et ne se classe jamais seule | Lot 111 |
@@ -418,13 +419,19 @@ Le volet de « Mois par mois » disait tout en trois listes de même poids : on 
 
 Reste possible : comparer le mois au précédent. Dessiné, puis retiré à sa demande.
 
-### Lot 128 — La commune de la CFE, en toutes lettres
+### Lot 130 — Payée en avance ou en retard (décision 77)
+
+La page donnait la date de paiement et la date attendue, dans deux colonnes : l'écart restait à calculer de tête, facture par facture.
 
 | Ligne | État |
 |---|---|
-| **La commune du siège a sa ligne**, en tête de « Ce qui fait ta CFE », avec un lien vers l'adresse. Demande du 28/12 : « je ne vois pas l'info de la commune retenue pour moi donc la valeur est-elle fiable ? ». Elle n'était écrite qu'en gris, sous la base et sous le taux | ✅ testé |
-| Le taux dit son année et pourquoi : « total de 2025, le dernier publié » | ✅ testé |
-| Au bureau, les quatre boutons retrouvent leur marge, trop serrée depuis le lot 94 | ✅ vu |
+| **« 4 jours en avance », « le jour prévu », « 12 jours en retard »** sous la date de paiement, avec un point vert ou rouge ; au téléphone, dans la ligne d'état. L'échéance est celle que la page affiche | ✅ testé, muté |
+| **Le compte en tête de « C'est réglé »** : « 7 en avance, 2 en retard, 1 le jour prévu », du plus fréquent au plus rare ; rien pour une facture seule | ✅ testé, muté |
+| **Rien n'est dit** d'une facture impayée, sans échéance, sans date d'émission ou annulée : le jour d'un remboursement n'est pas un paiement du client | ✅ testé, muté |
+| **Une facture payée rangée en « Un souci »** (TVA à vérifier) garde son avance ou son retard | ✅ testé |
+| **« dans 17 jours »**, sous la date attendue, prend l'ambre de « Tu attends le paiement » | ✅ captures relues |
+| **La colonne du geste, vide dans « C'est réglé »**, est rendue aux dates | ✅ captures relues à 390, 820, 1024 et 1440, en calme et en nuit |
+| `npm run verifier` vert (327 fichiers, 5 163 tests) ; six mutations, toutes tuées ; écran différé le plus lourd 38,52 / 40 Ko | ✅ |
 
 ### Lot 129 — Voir le mot de passe qu'on tape
 
@@ -433,6 +440,14 @@ Demandé par le propriétaire le 28/12 : « le petit bouton pour voir le mot de 
 | Ligne | État |
 |---|---|
 | **Un œil dans chaque champ de mot de passe** : connexion, création du compte, nouveau mot de passe et sa confirmation, suppression du compte. Il se re-masque dès qu'on valide | ✅ testé, muté, captures 1440 et 390 |
+
+### Lot 128 — La commune de la CFE, en toutes lettres
+
+| Ligne | État |
+|---|---|
+| **La commune du siège a sa ligne**, en tête de « Ce qui fait ta CFE », avec un lien vers l'adresse. Demande du 28/12 : « je ne vois pas l'info de la commune retenue pour moi donc la valeur est-elle fiable ? ». Elle n'était écrite qu'en gris, sous la base et sous le taux | ✅ testé |
+| Le taux dit son année et pourquoi : « total de 2025, le dernier publié » | ✅ testé |
+| Au bureau, les quatre boutons retrouvent leur marge, trop serrée depuis le lot 94 | ✅ vu |
 
 ### Lot 126 — Le solde calé sur le relevé (décision 76, schéma 53)
 

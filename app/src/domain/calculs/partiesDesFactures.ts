@@ -29,6 +29,7 @@
  */
 
 import { type Euros, type Mois, euros } from '../types';
+import { joursEntre } from '../dates';
 import { estAEncaisser, type FactureSuivie, type RecetteSuivie } from './facturier';
 import { type EcartAvecLePlanning, cleDuNom } from './lignesFacturation';
 import { type Periode, dansLaPeriode } from './periode';
@@ -84,6 +85,37 @@ export function partieDe(
  * pas la somme de sa partie.
  */
 export const horsTaxesDe = (r: RecetteSuivie): Euros => partsDe(r).ht;
+
+/**
+ * Payée combien de jours avant (négatif) ou après (positif) son échéance ;
+ * zéro, le jour même. L'échéance est celle que la page affiche, une seule
+ * source : deux échéances donneraient « 4 jours en avance » à côté d'une date
+ * qui dit le contraire.
+ *
+ * `null` quand la question ne se pose pas : pas encore payée, sans échéance, ou
+ * annulée — le jour d'un remboursement n'est pas un paiement du client.
+ */
+export function ecartDePaiement(f: FactureSuivie): number | null {
+  const { encaisseeLe } = f.recette;
+  if (encaisseeLe === null || f.echeanceLe === null || f.statut !== 'encaissee') return null;
+  return joursEntre(f.echeanceLe, encaisseeLe);
+}
+
+export interface Ponctualite {
+  readonly enAvance: number;
+  readonly leJourPrevu: number;
+  readonly enRetard: number;
+}
+
+/** Combien de paiements en avance, à l'heure, en retard : la somme des rangées, pas un second calcul. */
+export function ponctualiteDe(factures: readonly FactureRangee[]): Ponctualite {
+  const ecarts = factures.map((x) => ecartDePaiement(x.facture)).filter((e) => e !== null);
+  return {
+    enAvance: ecarts.filter((e) => e < 0).length,
+    leJourPrevu: ecarts.filter((e) => e === 0).length,
+    enRetard: ecarts.filter((e) => e > 0).length
+  };
+}
 
 const somme = (l: readonly FactureRangee[]): Euros =>
   euros(l.reduce((t, x) => t + horsTaxesDe(x.facture.recette), 0));

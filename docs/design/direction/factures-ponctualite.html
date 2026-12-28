@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle — Payée en avance ou en retard (lot 130)</title>
+<!-- Maquette, pas l'application : polices d'un CDN pour que le fichier s'ouvre seul.
+     VALIDÉE par le propriétaire le 28/12 (lot 130, décision 77). Elle complète
+     `factures-encaisse.html` : seule la liste « C'est réglé » et la colonne
+     « Attendue » changent. Le retard est en ROUGE : en ambre, un point de 8 px et
+     un mot de 13 px ne se distinguaient pas du vert au téléphone. Le mot dit
+     toujours la même chose que la couleur. Données fictives. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="./calme.css">
+<style>
+body{margin:0}
+.fp{width:max-content;display:flex;gap:40px;align-items:flex-start;padding:32px;font-size:14px;color:var(--text)}
+.fp-tel,.fp-bureau{box-sizing:border-box;border:1px solid var(--line);border-radius:24px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.fp-tel{width:390px;padding:16px 14px 24px} .fp-bureau{width:1080px;padding:24px}
+.fp-titre{display:flex;align-items:center;gap:16px;justify-content:space-between} .fp-bureau .fp-titre{justify-content:flex-start}
+.fp-titre>b{font-size:20px;white-space:nowrap} .fp-bureau .fp-titre>b{font-size:24px}
+.fp-seg{display:flex;border:1px solid var(--line);border-radius:999px;background:var(--card-a);padding:4px;font-size:12.5px} .fp-seg span{padding:9px;border-radius:999px;color:var(--muted)} .fp-seg .on{color:var(--text);font-weight:600;background:var(--bg)}
+.fp-ong{display:flex;gap:24px;border-bottom:1px solid var(--line);color:var(--muted)} .fp-ong>*{padding:10px 14px} .fp-ong b{color:var(--text);border-bottom:2px solid var(--green)}
+.fp-carte{background:var(--card-a);border:1px solid var(--line);border-radius:22px;padding:16px}
+.fp-h{display:flex;align-items:center;gap:12px;justify-content:space-between} .fp-h em{font-style:normal;font-weight:600;margin-right:auto} .fp-tel .fp-h em{margin:0 0 0 auto}
+.fp-aj{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:10px} .fp-aj b{font-size:21px} .fp small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;font-weight:400}
+.fp-btn{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.fp-barre{display:flex;gap:3px;margin:14px 0 12px} .fp-barre i{height:8px;border-radius:9px}
+.fp-ind{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:16px;color:var(--muted);font-size:13px} .fp-ind b{display:block;color:var(--text);font-size:18px;margin:3px 0;white-space:nowrap} .fp-bureau .fp-ind b{font-size:22px}
+.fp-tete{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:14px 0} .fp-tete span{flex:1} .fp-tete b{font-size:17px} .fp-tete strong{font-size:20px;white-space:nowrap} .fp i{font-style:normal;color:var(--muted)}
+.fp-tl{border-top:1px solid var(--line);padding:13px 0} .fp-tl p{display:flex;justify-content:space-between;margin:3px 0;font-size:16px} .fp-tl p.g{font-size:14px;color:var(--muted)} .fp-tl p.rg{font-size:13.5px;font-weight:600}
+.fp-l{display:grid;grid-template-columns:52px 1fr 80px 80px 80px 100px 180px 14px;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0} .fp-c{border:0;color:var(--muted);font-size:12.5px;padding:0 0 8px} .fp-l .d{text-align:right} .fp-l .fp-btn{justify-self:end}
+.fp .rg,.fp .rg b,.fp .rg strong,.fp small.rg{color:var(--red)} .fp .rg small{color:var(--muted)} .fp small.rg{font-weight:600} .fp .am b,.fp .am strong{color:var(--amber)} .fp .ve b,.fp .ve strong{color:var(--green)}
+.fp-col{display:flex;flex-direction:column;gap:32px} .fp-cap{font-size:13px;color:var(--muted);margin:0 0 10px;font-weight:600}
+.fp-r{grid-template-columns:52px 1fr 90px 110px 90px 100px 14px}
+.fp-et{display:grid;grid-template-columns:repeat(4,1fr);gap:8px} .fp-tel .fp-et{grid-template-columns:1fr 1fr}
+.fp-b{display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:1px solid var(--line-2);border-radius:16px;padding:11px 13px;color:var(--text)} .fp-b b{font-size:15px} .fp-b span{display:flex;align-items:center;justify-content:space-between} .fp-b strong{font-size:19px;white-space:nowrap} .fp-b strong small{display:inline;font-size:13px;color:inherit;font-weight:500}
+.fp-b u{text-decoration:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--on-accent);font-size:13px;font-weight:700} .fp-b.on{background:var(--text);color:var(--card-a);border-color:var(--text)} .fp-b.on u{box-shadow:0 0 0 1.5px var(--card-a)}
+.fp-li{margin-top:10px;border:1px solid var(--line-2);border-radius:18px;padding:4px 16px} .fp-li>p{margin:0;padding:12px 0;font-size:14.5px;color:var(--text)}
+.fp-li .fp-tl p.g,.fp-li .fp-l{color:var(--text);font-size:14.5px} .fp-li .fp-tl{border-color:var(--line-2)} .fp-li .fp-l{border-top:1px solid var(--line-2)} .fp-li .fp-l small{color:var(--text);font-size:13.5px} .fp-li .fp-c{border:0;font-weight:600;font-size:13.5px;padding:0 0 8px}
+.fp .fp-ind,.fp .fp-ind small{color:var(--text)} .fp .fp-ind small{font-size:13.5px} .fp-ind{font-size:13.5px} .fp-tel .fp-ind{gap:8px} 
+.fp-tel.fp-tel .fp-ind small{font-size:12.5px} .fp-tel.fp-tel .fp-ind{grid-template-columns:1.05fr 1.1fr .9fr;font-size:13px}
+
+.fp-p{grid-template-columns:58px 1fr 176px 110px 110px 98px 28px} .fp-a{grid-template-columns:58px 1fr 82px 98px 126px 98px 28px}
+.fp .fp-pt{font-weight:600;white-space:nowrap} .fp .fp-pt.ve{color:color-mix(in srgb,var(--green) 84%,var(--text))} .fp .fp-pt.rg{color:color-mix(in srgb,var(--red) 84%,var(--text))} .fp .fp-pt.am{color:color-mix(in srgb,var(--amber) 72%,var(--text))}
+.fp .fp-pt:not(.nu)::before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:currentColor;vertical-align:.08em} .fp-pt.ve:not(.nu)::before{background:var(--green)} .fp-pt.rg:not(.nu)::before{background:var(--red)}
+.fp-li .fp-tl p.st{font-size:14px;justify-content:flex-start}
+</style>
+</head>
+<body>
+<div class="ec m-calme fp">
+<div class="fp-tel"><p class="fp-cap">Téléphone, « C’est réglé »</p><div class="fp-li"><p>3 factures payées en 2026 : <b class="fp-pt ve nu">1 en avance</b>, <b class="fp-pt ve nu">1 le jour prévu</b>, <b class="fp-pt rg nu">1 en retard</b></p><div class="fp-tl"><p><b>Agence Démo Conseil</b><b>8 400 €</b></p><p class="g"><span>Nov. n° 2026-012</span><span>HT</span></p><p class="st"><span class="fp-pt ve">payée le 4 déc., 26 jours en avance</span></p></div><div class="fp-tl"><p><b>Boutique Démo</b><b>6 200 €</b></p><p class="g"><span>Sept. n° 2026-010</span><span>HT</span></p><p class="st"><span class="fp-pt rg">payée le 12 nov., 13 jours en retard</span></p></div><div class="fp-tl"><p><b>Agence Démo Conseil</b><b>5 760 €</b></p><p class="g"><span>Oct. n° 2026-011</span><span>HT</span></p><p class="st"><span class="fp-pt ve">payée le 30 oct., le jour prévu</span></p></div></div></div>
+<div class="fp-col"><div class="fp-bureau"><p class="fp-cap">Bureau, « C’est réglé » : le statut sous la date de paiement</p><div class="fp-li"><p>3 factures payées en 2026 : <b class="fp-pt ve nu">1 en avance</b>, <b class="fp-pt ve nu">1 le jour prévu</b>, <b class="fp-pt rg nu">1 en retard</b></p><div class="fp-l fp-p fp-c"><span></span><span>Facture</span><span>Payée</span><span>Émise</span><span>Attendue</span><span class="d">Montant</span><span></span></div><div class="fp-l fp-p"><b>Nov.</b><span>Agence Démo Conseil<small>n° 2026-012</small></span><span>4 déc.<small><span class="fp-pt ve">26 jours en avance</span></small></span><span>30 nov.</span><span>30 déc.</span><span class="d"><b>8 400 €</b><small>HT</small></span><span>⌄</span></div><div class="fp-l fp-p"><b>Sept.</b><span>Boutique Démo<small>n° 2026-010</small></span><span>12 nov.<small><span class="fp-pt rg">13 jours en retard</span></small></span><span>30 sept.</span><span>30 oct.</span><span class="d"><b>6 200 €</b><small>HT</small></span><span>⌄</span></div><div class="fp-l fp-p"><b>Oct.</b><span>Agence Démo Conseil<small>n° 2026-011</small></span><span>30 oct.<small><span class="fp-pt ve">le jour prévu</span></small></span><span>30 sept.</span><span>30 oct.</span><span class="d"><b>5 760 €</b><small>HT</small></span><span>⌄</span></div></div></div>
+<div class="fp-bureau"><p class="fp-cap">Bureau, « Tu attends le paiement » : ce qu’il reste, en ambre</p><div class="fp-li"><div class="fp-l fp-a fp-c" style="padding-top:12px"><span></span><span>Facture</span><span>Émise</span><span>Attendue</span><span>Payée</span><span class="d">Montant</span><span></span></div><div class="fp-l fp-a"><b>Déc.</b><span>Agence Démo Conseil<small>n° 2026-013</small></span><span>15 déc.</span><span>14 janv.<small><span class="fp-pt am nu">dans 17 jours</span></small></span><span>pas encore</span><span class="d"><b>7 440 €</b><small>HT</small></span><span>⌄</span></div></div></div>
+</div>
+</div>
+</body>
+</html>
