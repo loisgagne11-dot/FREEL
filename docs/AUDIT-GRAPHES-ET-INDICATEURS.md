@@ -2345,3 +2345,7 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 ## Lot 128 — La commune de la CFE (28/12)
 
 Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa ligne.
+
+## 28/12 — Lot 129, voir le mot de passe
+
+Aucun nombre ni graphe ajouté, déplacé ou retiré.

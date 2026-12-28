@@ -1615,3 +1615,9 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Fonction | État | Note |
 |---|---|---|
 | Savoir de quelle commune viennent la base et le taux | 🟢 gardé | Sur sa propre ligne, avec l'adresse à un lien |
+
+## 28/12 — Lot 129, voir le mot de passe
+
+| Fonction | État | Où |
+|---|---|---|
+| Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
