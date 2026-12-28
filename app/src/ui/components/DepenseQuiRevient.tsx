@@ -4,7 +4,7 @@ import { categorieDevinee } from '../../domain/calculs/banque.question';
 import { cleDeLibelle } from '../../domain/calculs/banque.regles';
 import { decaler } from '../../domain/calculs/calendrier';
 import type { ProvenanceFournisseur } from '../../domain/calculs/depenses';
-import { REPAS, categoriesProposees, estCategorieDepense } from '../../domain/calculs/depenses.categories';
+import { MUTUELLE, RC_PRO, REPAS, categoriesProposees, estCategorieDepense, nomDeCategorie } from '../../domain/calculs/depenses.categories';
 import { type DepenseRecurrente, type Rythme, occurrencesAttendues, prochaineApres, rythmeVu } from '../../domain/calculs/depenses.prevues';
 import { type DateISO, dateISO, euros, ratio } from '../../domain/types';
 import {
@@ -19,7 +19,6 @@ import { ConfirmationSurPlace } from './ConfirmationSurPlace';
 import styles from './feuillesDuReleve.module.css';
 
 const RYTHMES: readonly (readonly [Rythme, string])[] = [['mois', 'Mois'], ['trimestre', 'Trimestre'], ['an', 'Année']];
-const ASSURANCE = 'Assurance RC Pro';
 /** Les taux de TVA français (CGI, art. 278 à 281 nonies) ; en dehors de France, l'achat s'autoliquide au taux normal. */
 const TAUX = ['20', '10', '5.5', '2.1', '0'];
 
@@ -42,7 +41,7 @@ export function DepenseQuiRevient({ ligne, recurrente, onFini }: {
   const aujourdhui = dateDuJour();
   const attendue = recurrente === undefined ? null
     : occurrencesAttendues(recurrente, faits.depenses, decaler(aujourdhui, -45), decaler(aujourdhui, 400))[0] ?? null;
-  const assurance = ligne !== undefined && /\bassurances?\b/.test(cleDeLibelle(ligne.libelle) ?? '');
+  const assurance = ligne !== undefined && /\bassurances?\b/.test(cleDeLibelle(ligne.libelle) ?? '') && categorieDevinee(ligne.libelle) !== MUTUELLE;
   const vu = ligne === undefined ? null : rythmeVu(ligne, faits.mouvementsBancaires);
 
   const [libelle, setLibelle] = useState(recurrente?.libelle ?? (assurance ? 'RC Pro' : ligne === undefined ? '' : fournisseurDepuisLibelle(ligne.libelle)));
@@ -56,12 +55,12 @@ export function DepenseQuiRevient({ ligne, recurrente, onFini }: {
   const [dateSaisie, setDateSaisie] = useState<string | null>(null);
   const calculee = attendue ?? (ligne !== undefined && rythme !== null ? prochaineApres({ depuis: ligne.date, rythme }, ligne.date) : '');
   const prochaine = dateSaisie ?? calculee;
-  const [categorie, setCategorie] = useState<string>(recurrente?.categorie ?? (assurance ? ASSURANCE : ligne === undefined ? '' : categorieDevinee(ligne.libelle) ?? ''));
+  const [categorie, setCategorie] = useState<string>(recurrente?.categorie ?? (assurance ? RC_PRO : ligne === undefined ? '' : categorieDevinee(ligne.libelle) ?? ''));
   const [taux, setTaux] = useState(recurrente === undefined ? '' : String(Math.round(recurrente.tauxTva * 1000) / 10));
   const [provenance, setProvenance] = useState<ProvenanceFournisseur>(recurrente?.provenance ?? 'france');
   const [variable, setVariable] = useState(recurrente?.variable ?? false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const sansTva = categorie === ASSURANCE;
+  const sansTva = categorie === RC_PRO || categorie === MUTUELLE;
   const nee = recurrente !== undefined && faits.depenses.some((d) => d.recurrenteId === recurrente.id);
 
   const enregistrer = (): void => {
@@ -131,7 +130,7 @@ export function DepenseQuiRevient({ ligne, recurrente, onFini }: {
             <label htmlFor={`${id}-categorie`}>Catégorie{sansTva && ', sans TVA'}</label>
             <select id={`${id}-categorie`} value={categorie} onChange={(e) => setCategorie(e.target.value)}>
               <option value="">Non classée</option>
-              {categoriesProposees(categorie === '' ? null : categorie).filter((c) => c !== REPAS).map((c) => <option key={c} value={c}>{c}</option>)}
+              {categoriesProposees(categorie === '' ? null : categorie).filter((c) => c !== REPAS).map((c) => <option key={c} value={c}>{nomDeCategorie(c)}</option>)}
             </select>
           </p>
           {!sansTva && (

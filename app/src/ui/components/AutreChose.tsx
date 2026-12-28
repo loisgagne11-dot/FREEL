@@ -2,7 +2,7 @@ import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
 import type { EcritureRapprochable, MouvementBancaire } from '../../domain/calculs/banque';
 import { estATraiter } from '../../domain/calculs/banque.etat';
 import { categorieDevinee } from '../../domain/calculs/banque.question';
-import { type CategorieDepense, categoriesProposees } from '../../domain/calculs/depenses.categories';
+import { type CategorieDepense, categoriesProposees, nomDeCategorie } from '../../domain/calculs/depenses.categories';
 import { libelleLisible } from '../../domain/calculs/banque.libelle';
 import { cleDeLibelle } from '../../domain/calculs/banque.regles';
 import type { NatureDette } from '../../domain/calculs/provisions';
@@ -154,7 +154,7 @@ export function AutreChose({ mouvement: m, echeance, depart = 'choix', dette = n
             <>
               {/* Onze lignes se faisaient défiler, et « Autre dépense » ne disait pas quoi : un repas se touche maintenant du premier coup. */}
               <Pastilles titre="Une dépense" rubrique="ponctuelle" choix={[
-                ...parUsage(categorieDevinee(m.libelle)).map((c) => ({ nom: c as string, faire: () => noter(c) })),
+                ...parUsage(categorieDevinee(m.libelle)).map((c) => ({ nom: nomDeCategorie(c), faire: () => noter(c) })),
                 { nom: 'Sans catégorie', faire: () => noter(null) }
               ]} />
               <ul className={styles.choix}>
