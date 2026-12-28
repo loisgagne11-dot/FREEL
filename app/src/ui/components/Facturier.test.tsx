@@ -1291,6 +1291,62 @@ it('en retard, la rangée dit si la facture est partie, même envoyée le jour d
   expect(partieLeJour.textContent).toMatch(/Envoyée le 1 juin/);
 });
 
+/** « Payé x jours en avance ou en retard, un statut sur le paiement avec des couleurs. » */
+describe('payée en avance ou en retard', () => {
+  const PREVUE = dateISO('2026-06-30');
+  const payee = (id: string, le: string, p: Partial<Recette> = {}) => recette({
+    id, numero: id, libelle: `Prestation ${id}`, emiseLe: dateISO('2026-05-31'), echeanceLe: PREVUE,
+    encaisseeLe: dateISO(le), modeReglement: 'virement', ...p
+  });
+  const rangeeDe = (id: string): HTMLElement => screen.getByText(`Prestation ${id}`).closest('li') as HTMLElement;
+  /** Le mot de la colonne « Payée le », et sa couleur : elle porte le sens, elle se vérifie avec lui. */
+  const statutDe = (id: string) => {
+    const el = [...rangeeDe(id).querySelectorAll<HTMLElement>('[class*=ponctualite]')].at(-1);
+    return { mot: el?.textContent ?? null, rouge: /souci/.test(el?.className ?? ''), vert: /regle/.test(el?.className ?? '') };
+  };
+
+  it('le dit sur la rangée : en vert avant ou le jour prévu, en rouge après', () => {
+    semer([payee('a', '2026-06-26'), payee('b', '2026-06-30'), payee('c', '2026-07-12'), payee('d', '2026-07-01')]);
+    rendre();
+    ouvrirLEtat('C’est réglé');
+    expect(statutDe('a')).toEqual({ mot: '4 jours en avance', rouge: false, vert: true });
+    expect(statutDe('b')).toEqual({ mot: 'le jour prévu', rouge: false, vert: true });
+    expect(statutDe('c')).toEqual({ mot: '12 jours en retard', rouge: true, vert: false });
+    expect(statutDe('d').mot).toBe('1 jour en retard');
+    // Au téléphone, la colonne ne se lit pas d'un coup d'œil : la ligne d'état le dit.
+    expect(rangeeDe('a').textContent).toMatch(/payée le 26 juin, 4 jours en avance/);
+  });
+
+  it('en fait le compte en tête de liste, du plus fréquent au plus rare', () => {
+    semer([payee('a', '2026-07-12'), payee('b', '2026-06-26'), payee('c', '2026-06-27'), payee('d', '2026-06-28'), payee('e', '2026-07-02')]);
+    rendre();
+    expect(partie('C’est réglé')).toMatch(/5 factures payées[^:]* : 3 en avance, 2 en retard/);
+    expect(partie('C’est réglé')).not.toMatch(/le jour prévu/);
+  });
+
+  it('ne compte pas une facture seule : sa rangée le dit juste dessous', () => {
+    semer([payee('a', '2026-06-26')]);
+    rendre();
+    expect(partie('C’est réglé')).not.toMatch(/1 en avance/);
+  });
+
+  it('ne promet rien d’une facture qui n’est pas payée', () => {
+    semer([recette({ id: 'r1', libelle: 'Prestation r1', envoyeeLe: dateISO('2026-08-01') })]);
+    rendre();
+    expect(rangeeDe('r1').textContent).not.toMatch(/en avance|le jour prévu/);
+    expect(rangeeDe('r1').textContent).toMatch(/dans 18 jours/);
+  });
+
+  /* Rangée en souci pour une TVA à fixer, elle reste une facture payée : la date ne se perd pas. */
+  it('le garde sur une facture payée qui demande autre chose', () => {
+    semer([payee('a', '2026-07-12', { montant: euros(1200), tvaCollectee: euros(0) })],
+      { entreprise: { ...faitsVides().entreprise, tvaDepuis: mois('2026-05') } });
+    rendre();
+    ouvrirLEtat('Un souci');
+    expect(rangeeDe('a').textContent).toMatch(/12 jours en retard/);
+  });
+});
+
 /** « 72 480 € encaissés, 9 000 € à encaisser, en 26 jours ». */
 describe('les indicateurs', () => {
   it('donne l’encaissé, l’à encaisser et le délai habituel', () => {
