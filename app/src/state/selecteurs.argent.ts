@@ -29,7 +29,7 @@ import { encoursDe } from '../domain/calculs/facturier';
 import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
 import { partsDe } from '../domain/calculs/tvaEnDedans';
-import { clientEnFrance, dateDuJour, debutTvaEffectif, encaissementsRecus, moisCourant, regimeTvaAu } from './selecteurs';
+import { caEncaisseAnnee, caEncaisseEntre, clientEnFrance, dateDuJour, debutTvaEffectif, encaissementsRecus, moisCourant, regimeTvaAu } from './selecteurs';
 import { etatPilote } from './selecteurs.pilote';
 import { remunerationDuMois } from './selecteurs.flux';
 import { tauxDeChargesAu } from './selecteurs.activite';
@@ -130,10 +130,7 @@ export function chiffreParMois(faits: Faits, annee: number): readonly MoisChiffr
     const realise = faits.recettes
       .filter((r) => r.emiseLe !== null && r.emiseLe.startsWith(cle))
       .reduce<number>((s, r) => s + partsDe(r).ht, 0);
-    const encaisse = faits.recettes
-      .filter((r) => r.encaisseeLe !== null && r.encaisseeLe.startsWith(cle))
-      .reduce<number>((s, r) => s + partsDe(r).ht, 0);
-    mois.push({ mois: cle, realise: euros(realise), encaisse: euros(encaisse) });
+    mois.push({ mois: cle, realise: euros(realise), encaisse: caEncaisseEntre(faits, cle, cle) });
   }
   return mois;
 }
@@ -261,7 +258,7 @@ export function etatArgent(
 ): EtatArgent {
   const parMois = chiffreParMois(faits, annee);
   const caRealise = euros(parMois.reduce<number>((s, m) => s + m.realise, 0));
-  const caEncaisse = euros(parMois.reduce<number>((s, m) => s + m.encaisse, 0));
+  const caEncaisse = caEncaisseAnnee(faits, annee);
   // `maintenant`, jamais `annee` : c'est le compte en banque à l'instant où on
   // regarde, quelle que soit l'année parcourue à l'écran. Voir la note
   // ci-dessus et le test « changer l'année ne change pas le solde ».

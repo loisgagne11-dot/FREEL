@@ -44,7 +44,7 @@ import { decalerMois } from '../domain/calculs/periode';
 import type { Faits } from './schema';
 import { moisDUnMoisOrdinaire, premierMoisConnu } from './selecteurs.debut';
 import { type Periode, bornesDeLaPeriode } from './selecteurs.periode';
-import { dateDuJour, moisCourant, periodesUrssafEffectives, recettesEncaissees, regimeTvaLe, soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
+import { caEncaisseAnnee, caEncaisseEntre, dateDuJour, moisCourant, periodesUrssafEffectives, recettesEncaissees, regimeTvaLe, soldeEstSuivi, sousAcreLe, tauxImpotAu, vlAu } from './selecteurs';
 import { provisionIrDe } from './selecteurs.pilote';
 import { moisEnChiffres, planningDuMois, tauxCotisationsAu } from './selecteurs.activite';
 import { depensesPrevues } from './selecteurs.depensesPrevues';
@@ -253,8 +253,7 @@ function cfeRepartie(faits: Faits, recettes: readonly RecetteEncaissee[], du: Mo
   for (const annee of new Set(moisEntre(du, au).map((m) => Number(m.slice(0, 4))))) {
     const cfe = cfeEntre(faits, `${annee}-01` as Mois, `${annee}-12` as Mois);
     if (cfe === 0) continue;
-    const deLAnnee = recettesEncaissees(faits).filter((r) => r.encaisseeLe.startsWith(String(annee)))
-      .reduce((t, r) => t + r.montant, 0);
+    const deLAnnee = caEncaisseAnnee(faits, annee);
     const deLaPeriode = recettes.filter((r) => r.encaisseeLe.startsWith(String(annee)))
       .reduce((t, r) => t + r.montant, 0);
     if (deLAnnee > 0) total += cfe * deLaPeriode / deLAnnee;
@@ -578,12 +577,11 @@ export function realiseEtEncaisse(
   const tous = bornes === null ? moisEntre(`${annee}-01` as Mois, `${annee}-12` as Mois) : moisEntre(bornes.du, bornes.au);
   const reste = tous.filter((m) => m >= m0);
   const { factures, planning } = encaissementsAttendusDetailles(faits, reste, maintenant);
-  const encaissees = recettesEncaissees(faits);
   const mois = tous.map((m) => ({
     mois: m,
     realise: moisEnChiffres(faits, m).realise,
     realisePrevu: m > m0,
-    encaisse: euros(m > m0 ? 0 : encaissees.filter((r) => r.encaisseeLe.startsWith(m)).reduce((t, r) => t + r.montant, 0)),
+    encaisse: m > m0 ? euros(0) : caEncaisseEntre(faits, m, m),
     attendu: euros((factures.get(m) ?? 0) + (planning.get(m) ?? 0))
   }));
   const somme = (f: (x: MoisRealiseEncaisse) => number, garder: (x: MoisRealiseEncaisse) => boolean) =>
@@ -720,14 +718,11 @@ export function comparaisonAnPasse(
   const tranche = (a: number, fin: string): PeriodeComparee => {
     const du = `${a}-${debutMj}` as DateISO;
     const jusqua = `${a}-${fin}` as DateISO;
-    const encaisse = recettesEncaissees(faits)
-      .filter((r) => r.encaisseeLe >= du && r.encaisseeLe <= jusqua)
-      .reduce((t, r) => t + r.montant, 0);
     const jours = moisEntre(du.slice(0, 7) as Mois, jusqua.slice(0, 7) as Mois)
       .flatMap((m) => planningDuMois(faits, m).jours)
       .filter((j) => j.date <= jusqua)
       .reduce((t, j) => t + j.retenu, 0);
-    return { du, au: jusqua, encaisse: euros(encaisse), jours, debutActivite: debut !== null && debut > du && debut <= jusqua ? debut : null };
+    return { du, au: jusqua, encaisse: caEncaisseEntre(faits, du, jusqua), jours, debutActivite: debut !== null && debut > du && debut <= jusqua ? debut : null };
   };
   return {
     statut: 'publie',
