@@ -73,7 +73,7 @@
 .puce { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 3px; background: var(--achat-revient); }
 .puce[data-part='ponctuel'] { background: var(--achat-ponctuel); }
 
-/* ── Les trois vues (lot 135) ─────────────────────────────────────────── */
+/* ── Les trois vues (lot 136) ─────────────────────────────────────────── */
 
 .vues { display: flex; padding: 3px; margin: 4px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card-a); }
 .vues button {

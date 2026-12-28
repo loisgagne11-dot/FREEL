@@ -6,7 +6,7 @@ import { type Depense, type Faits, faitsVides } from './schema';
 import { pageAchats } from './selecteurs.achats.page';
 import { achatsQuiReviennent, lecteurDeCategories } from './selecteurs.categories';
 
-/* Lot 135 : la catégorie d'un achat, dite ou devinée, et ce qui revient. */
+/* Lot 136 : la catégorie d'un achat, dite ou devinée, et ce qui revient. */
 
 const LE_15 = new Date(2026, 11, 15, 12);
 const achat = (id: string, fournisseur: string, libelle: string, le: string, ttc = 30, plus: Partial<Depense> = {}): Depense => ({

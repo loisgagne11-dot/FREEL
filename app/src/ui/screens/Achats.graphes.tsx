@@ -7,7 +7,7 @@ import { enK, graduationsDe } from '../graduations';
 import styles from './Achats.graphes.module.css';
 
 /**
- * Les deux graphes d'Achats (lot 135, planche `achats-categories.html`) : mois
+ * Les deux graphes d'Achats (lot 136, planche `achats-categories.html`) : mois
  * par mois, et par catégorie. Les mêmes deux couleurs partout : ce qui revient,
  * ce qui est ponctuel.
  */

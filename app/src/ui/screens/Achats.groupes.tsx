@@ -19,7 +19,7 @@ import styles from './Achats.carte.module.css';
 /**
  * Les groupes de la carte des achats (lot 102) : ce qui manque, ce qui attend,
  * ce qui est en ordre. Un à la fois, le montant de chacun toujours à l'écran.
- * Et la même liste par catégorie (lot 135), qui dit pourquoi chaque achat y est.
+ * Et la même liste par catégorie (lot 136), qui dit pourquoi chaque achat y est.
  */
 
 /** Ce que l'écran sait faire d'un achat, une fois pour tous les groupes. */

@@ -8,7 +8,7 @@ import type { DateISO } from '../domain/types';
 import type { Faits } from './schema';
 import type { LecteurDeCategories } from './selecteurs.categories';
 
-/** « Ce qui revient », fournisseur par fournisseur (lot 135) : ce que l'utilisateur suit, et ce que ses achats montrent. */
+/** « Ce qui revient », fournisseur par fournisseur (lot 136) : ce que l'utilisateur suit, et ce que ses achats montrent. */
 export interface CeQuiRevient {
   readonly cle: string;
   readonly nom: string;

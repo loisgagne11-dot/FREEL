@@ -2342,11 +2342,15 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
 | Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |
 
+## Lot 128 — La commune de la CFE (28/12)
+
+Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa ligne.
+
 ## 28/12 — Lot 129, voir le mot de passe
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.
 
-## 28/12 — Lot 135, Achats par catégorie
+## 28/12 — Lot 136, Achats par catégorie
 
 | Nombre | Où | Ce qu'il compte |
 |---|---|---|

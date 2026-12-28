@@ -11,7 +11,7 @@ import styles from './Achats.carte.module.css';
 
 /**
  * La tête de la carte des achats (lot 102) : la période, les filtres, les
- * chiffres (lot 135 : ce qui revient, ce qui est ponctuel). Planche
+ * chiffres (lot 136 : ce qui revient, ce qui est ponctuel). Planche
  * `docs/design/direction/achats-categories.html`.
  */
 

@@ -236,7 +236,7 @@ export type { PieceAFournir };
  * antérieure l'effacerait, et calculerait un autre solde des mêmes faits. Elle
  * doit refuser le dossier. Aucune migration : facultatif.
  *
- * 54 (lot 135) : deux catégories d'achat, « Mutuelle » et « Frais bancaires ».
+ * 54 (lot 136) : deux catégories d'achat, « Mutuelle » et « Frais bancaires ».
  * Une version antérieure ne les connaît pas et dirait le dossier illisible, au
  * lieu de demander sa mise à jour. Aucune migration : rien n'est reclassé.
  */

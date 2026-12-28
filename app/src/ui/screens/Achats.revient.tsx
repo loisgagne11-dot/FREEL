@@ -14,7 +14,7 @@ const DepenseQuiRevient = composantALaDemande(() => import('../components/Depens
 const prixDit = (r: CeQuiRevient): string | null => (r.changement === null ? null
   : `${r.changement.ecart > 0 ? '+' : '−'}${eurExact(Math.abs(r.changement.ecart))} depuis ${moisLong(r.changement.depuis.slice(0, 7))}`);
 
-/** « Ce qui revient » : chaque abonnement, son rythme, sa prochaine date et son prix (lot 135). */
+/** « Ce qui revient » : chaque abonnement, son rythme, sa prochaine date et son prix (lot 136). */
 export function Reviennent({ liste, telephone }: { readonly liste: readonly CeQuiRevient[]; readonly telephone: boolean }) {
   const [ouverte, setOuverte] = useState<DepenseRecurrente | 'neuve' | null>(null);
   const [dit, setDit] = useState<string | null>(null);

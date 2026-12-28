@@ -8,7 +8,7 @@ import type { DateISO } from '../domain/types';
 import type { Faits } from './schema';
 
 /**
- * La catégorie d'un achat, et pourquoi (lot 135).
+ * La catégorie d'un achat, et pourquoi (lot 136).
  *
  * ─────────────────────────────────────────────────────────────────────────
  * DEVINÉE, ELLE SE LIT ; ELLE NE S'ÉCRIT PAS
