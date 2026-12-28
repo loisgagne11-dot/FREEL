@@ -14,6 +14,7 @@ celui des sommes reçues, une dépense celle qui est payée.
 |---|---|---|
 | **Chiffre d'affaires encaissé (CA HT)** | Les sommes reçues des clients sur la période, hors TVA. | La TVA collectée (elle se reverse) ; ce qui est facturé mais pas encore payé. |
 | **CA projeté au 31/12** | L'encaissé, plus les factures envoyées à leur échéance et le planning signé au délai de paiement du client. | Les prospects ; toute tendance prolongée. |
+| **Entré, TTC** | Tout ce que les clients ont versé sur le compte, TVA comprise. Il s'écrit toujours avec « TTC », et nomme le CA encaissé HT qu'il contient. | Ce n'est pas un chiffre d'affaires. |
 | **CA prévu (Analyse)** | Le rythme de chaque mission à son tarif, moins les congés de l'année (Réglages › Activité) répartis sur douze mois en part des jours ouvrés, au mois où le client doit payer. | Ce qui a été réellement travaillé, posé ou facturé : c'est la projection. |
 | **Cotisations sociales** | Ce que l'URSSAF prend sur l'encaissé, au taux de chaque mois (ACRE comprise). | — |
 | **CFP** | La contribution à la formation professionnelle : un pourcentage de l'encaissé, payé à l'URSSAF avec les cotisations. | Une dépense de formation : celle-là est une dépense. |

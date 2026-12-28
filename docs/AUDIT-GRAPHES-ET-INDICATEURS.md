@@ -2342,6 +2342,15 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
 | Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |
 
+## 28/12 — Lot 134, un seul chiffre d'affaires
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Entré, TTC | Analyse, « Ce qui entre et ce qui sort » | Tout ce qui est arrivé, TVA comprise ; dessous, le CA HT encaissé et la TVA qu'il contient |
+| Chiffre d'affaires HT | Simulateurs | `caDeLAnnee` : projeté au 31 décembre, avec l'encaissé et l'attendu écrits dessous ; encaissé pour une année close |
+| CA de l'année, encaissé et projeté | Pilote, Analyse, Synthèse, seuils | `caEncaisseEntre` et `caDeLAnnee`, seules additions |
+| Seuil de l'an passé | Analyse, volet du seuil ; Synthèse ; Frais réels | Celui de l'année dont le régime se joue : 83 600 € pour 2025, et non 77 700 € |
+
 ## Lot 128 — La commune de la CFE (28/12)
 
 Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa ligne.

@@ -83,6 +83,8 @@ describe('micro-BNC ou déclaration contrôlée', () => {
     expect(comparerMicroEtReel({ ...BASE, recettesN1: euros(90_000), recettesN2: euros(90_000) }).statut).toBe('refuse');
     // Une seule année au-dessus : le micro reste ouvert.
     expect(comparerMicroEtReel({ ...BASE, recettesN1: euros(90_000), recettesN2: euros(50_000) }).statut).not.toBe('refuse');
+    // 80 000 € passent le seuil de 2024 et de 2025, pas celui de 2026, qui seul décide de 2026.
+    expect(comparerMicroEtReel({ ...BASE, recettesN1: euros(80_000), recettesN2: euros(80_000) }).statut).not.toBe('refuse');
   });
 
   it('avertit, sans refuser, quand les recettes de l’année passent le plafond', () => {

@@ -42,7 +42,7 @@ export function CarteAnnee({ onOuvrir, nue = false }: { readonly onOuvrir: Ouvri
         </Case>
         <Case nom="Chiffre d’affaires encaissé, HT" onOuvrir={() => onOuvrir('ca')} valeur={<Eur m={a.encaisse} />}>
           {c.statut === 'refuse' || ecart === null
-            ? <>≈ <Montant>{eur(a.projete)}</Montant> au 31 décembre</>
+            ? <>≈ <Montant>{eur(a.projete)}</Montant> projetés au 31 décembre</>
             : <><Eur m={ecart} signe /> par rapport au {dateLongue(c.valeur.anPasse.au)}</>}
         </Case>
         {seuil.statut === 'refuse'

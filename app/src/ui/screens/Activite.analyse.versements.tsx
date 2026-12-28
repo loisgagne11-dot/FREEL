@@ -121,15 +121,16 @@ function CarteDeBalance(
           id="an-flux" libelleInfo="Comprendre la balance"
           info={<>
             <Phrase><b>Balance</b>&nbsp;: tout ce qui entre moins tout ce qui sort dans le mois, versements et TVA compris. Sous zéro, le compte a baissé.</Phrase>
+            <Phrase><b>TTC</b>&nbsp;: ce qui passe sur ton compte, TVA comprise. Ton chiffre d’affaires, lui, se compte hors taxes&nbsp;: c’est lui que regardent l’URSSAF, l’impôt et le seuil du régime micro.</Phrase>
             <Phrase><b>Cumulé</b>&nbsp;: la somme des mois de la période. Ton solde y ajoute ce que tu avais déjà avant.</Phrase>
             <Phrase><b>À classer</b>&nbsp;: des lignes de ton relevé pas encore nommées. La balance les laisse dehors, elles peuvent doubler une échéance déjà comptée.</Phrase>
           </>}
-        >Ce qui entre et ce qui sort, en k€</Titre>
+        >Ce qui entre et ce qui sort, en k€ TTC</Titre>
         {flux.length > 1 && <ChoixDuCumul cumule={cumule} onCumule={setCumule} libelle="Balance" />}
       </div>
       {f === undefined ? <p className={st.indication}>Rien n’est encore arrivé sur cette période.</p> : (<>
         <Legende series={[
-          { nom: 'entré', fond: 'var(--green-lite)' }, { nom: 'versé sur ton compte perso', fond: 'var(--bar-soft)' }, { nom: 'charges', fond: 'var(--c-urssaf)' },
+          { nom: 'entré, TTC', fond: 'var(--green-lite)' }, { nom: 'versé sur ton compte perso', fond: 'var(--bar-soft)' }, { nom: 'charges', fond: 'var(--c-urssaf)' },
           { nom: 'balance', fond: 'var(--text)', trait: true }, ...(prevu ? [{ nom: 'attendu', fond: 'var(--green-deep)' }] : [])
         ]} />
         <GrapheDesFlux flux={flux} cumule={cumule} parAn={parAn} moisCourant={m0} telephone={telephone} choisi={cumule ? null : f.mois}
@@ -140,7 +141,7 @@ function CarteDeBalance(
               balance={finis.reduce((t, x) => t + (x.balance ?? 0), 0)} />
             : (<>
               {f.arrive !== null && <Lignes titre={majuscule(nom(f.mois)) + (f.attendu !== null ? ', à ce jour' : '')} n={[f.arrive]} balance={f.balance} />}
-              {f.attendu !== null && <Lignes titre={f.arrive === null ? `${majuscule(nom(f.mois))}, attendu` : 'Encore attendu'} n={[f.attendu]} balance={null} />}
+              {f.attendu !== null && <Lignes titre={f.arrive === null ? `${majuscule(nom(f.mois))}, attendu` : 'Encore attendu'} n={[f.attendu]} balance={null} prevu />}
               {!parAn && f.mois <= m0 && (
                 <button type="button" className={st.plus} aria-haspopup="dialog" onClick={() => onOuvrir('versements', f.mois)}>
                   Tes versements {deMois(moisSeul(f.mois))}
@@ -156,8 +157,12 @@ function CarteDeBalance(
 const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** L'entrée d'abord, puis les sorties de la plus grande à la plus petite (règle du propriétaire, 22/12). */
-function Lignes({ titre, n, balance }: { readonly titre: string; readonly n: readonly Natures[]; readonly balance: number | null }) {
+function Lignes({ titre, n, balance, prevu = false }: {
+  readonly titre: string; readonly n: readonly Natures[]; readonly balance: number | null; readonly prevu?: boolean;
+}) {
   const de = (cle: keyof Natures): number => n.reduce((t, x) => t + x[cle], 0);
+  // À l'euro lu, pour que les deux parts refassent le total écrit au-dessus.
+  const [entre, tva] = [Math.round(de('entrees')), Math.round(de('tvaRecue'))];
   const sorties = NATURES.map((s) => ({ ...s, montant: de(s.cle) })).filter((s) => s.montant > 0).sort((a, b) => b.montant - a.montant);
   return (
     <dl>
@@ -167,7 +172,12 @@ function Lignes({ titre, n, balance }: { readonly titre: string; readonly n: rea
           {balance !== null && <><span className={st.horsEcran}>balance </span><Montant>{signe(balance)}</Montant></>}
         </dd>
       </div>
-      <div><dt><i className={st.point} style={{ background: 'var(--green-lite)' }} aria-hidden="true" />Entré</dt><dd><Montant>{signe(de('entrees'))}</Montant></dd></div>
+      <div><dt><i className={st.point} style={{ background: 'var(--green-lite)' }} aria-hidden="true" />{prevu ? 'À recevoir, TTC' : 'Entré, TTC'}
+        {/* Le total entré n'est pas le CA : 76 224 € lus ici passaient pour lui, à côté de 79 680 € au simulateur (28/12). */}
+        {de('entrees') > 0 && <small className={o.partHt}>
+          {tva > 0 ? <>dont <Montant>{eur(entre - tva)}</Montant> de CA HT {prevu ? 'attendu' : 'encaissé'} et <Montant>{eur(tva)}</Montant> de TVA</>
+            : <>ton CA {prevu ? 'attendu' : 'encaissé'}, sans TVA</>}
+        </small>}</dt><dd><Montant>{signe(de('entrees'))}</Montant></dd></div>
       {sorties.map((s) => (
         <div key={s.cle}><dt><i className={st.point} style={{ background: s.fond }} aria-hidden="true" />{s.nom}</dt><dd><Montant>{signe(-s.montant)}</Montant></dd></div>
       ))}

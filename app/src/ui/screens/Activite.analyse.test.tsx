@@ -274,7 +274,7 @@ describe('les cartes de l’Analyse, derrière leur ligne', () => {
     const c = await volet(/^Avant le seuil de CA/u, 'Seuil de CA du régime micro, HT');
     expect(texte(c)).toMatch(/● Sous le plafond/u);
     expect(texte(c)).toMatch(/Tu peux encore travailler82 jours/u);
-    expect(texte(c)).toMatch(/2025 : 5 720 € HT, sous son plafond réduit de 19 585 €/u);
+    expect(texte(c)).toMatch(/2025 : 5 720 € HT, sous son plafond réduit de 21 072 €/u);
   });
 
   it('dit ce qui reste d’une journée, et dès la fin de l’ACRE', async () => {
