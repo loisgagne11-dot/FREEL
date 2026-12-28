@@ -1610,6 +1610,12 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
 
+## 28/12 — Lot 128 : la commune de la CFE
+
+| Fonction | État | Note |
+|---|---|---|
+| Savoir de quelle commune viennent la base et le taux | 🟢 gardé | Sur sa propre ligne, avec l'adresse à un lien |
+
 ## 28/12 — Lot 129, voir le mot de passe
 
 | Fonction | État | Où |

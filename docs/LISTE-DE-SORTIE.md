@@ -421,6 +421,14 @@ Demandé par le propriétaire le 28/12 : « le petit bouton pour voir le mot de 
 |---|---|
 | **Un œil dans chaque champ de mot de passe** : connexion, création du compte, nouveau mot de passe et sa confirmation, suppression du compte. Il se re-masque dès qu'on valide | ✅ testé, muté, captures 1440 et 390 |
 
+### Lot 128 — La commune de la CFE, en toutes lettres
+
+| Ligne | État |
+|---|---|
+| **La commune du siège a sa ligne**, en tête de « Ce qui fait ta CFE », avec un lien vers l'adresse. Demande du 28/12 : « je ne vois pas l'info de la commune retenue pour moi donc la valeur est-elle fiable ? ». Elle n'était écrite qu'en gris, sous la base et sous le taux | ✅ testé |
+| Le taux dit son année et pourquoi : « total de 2025, le dernier publié » | ✅ testé |
+| Au bureau, les quatre boutons retrouvent leur marge, trop serrée depuis le lot 94 | ✅ vu |
+
 ### Lot 126 — Le solde calé sur le relevé (décision 76, schéma 53)
 
 Le solde additionnait ce qui était noté et les seules lignes classées : il bougeait à chaque réponse, alors que l'argent, lui, était déjà parti ou arrivé. Une dépense notée payée et jamais passée en banque le baissait pour toujours.
