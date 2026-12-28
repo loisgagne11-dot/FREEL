@@ -16,6 +16,7 @@
  * appelle le domaine. Elles ne sont jamais persistées.
  */
 
+import { estLeJeuDeDemonstration } from '../domain/calculs/demonstration';
 import { create } from 'zustand';
 import { type DateISO, type Euros, euros } from '../domain/types';
 import {
@@ -287,6 +288,10 @@ function reprendreDuDisque(brut: string): void {
  * neuf effacerait la copie utile d'avant. Et si la copie ne peut pas s'écrire
  * (stockage plein), le remplacement est REFUSÉ : c'est le seul moment où l'on
  * peut encore choisir de télécharger une sauvegarde d'abord.
+ *
+ * La démonstration ne chasse pas un vrai dossier de cette place unique :
+ * l'essayer par-dessus ses données puis la quitter effaçait la seule copie
+ * qui les ramenait (lot 135).
  */
 function garderInstantane(): string | null {
   const s = stockageActif;
@@ -296,6 +301,7 @@ function garderInstantane(): string | null {
     || f.recettes.length + f.depenses.length + f.clients.length + f.missions.length === 0) {
     return null;
   }
+  if (estLeJeuDeDemonstration(f.entreprise) && instantaneAvantRemplacement() !== null) return null;
   try {
     s.setItem(CLE_AVANT_REMPLACEMENT, JSON.stringify({ le: new Date().toISOString(), brut }));
     return null;
