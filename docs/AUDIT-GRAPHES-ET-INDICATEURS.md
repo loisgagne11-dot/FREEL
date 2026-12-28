@@ -127,7 +127,7 @@ pour laquelle ce document a été ouvert.
 | V7 | Courbe de solde / trésorerie | ✅ | ✅ | ✅ **Lot 49 : deux graphes alignés sur douze mois glissants** — le disponible (trois mois constatés, prévu versement tenable déduit, réserve, point bas) puis ce qui entre et ce qui sort, le dû à sa date ; la vue Année relit l'année civile. *Avant :* **graphe combiné, sur le SOLDE réel** (lot B, refait lot L1) — entrées, sorties et niveau sur un même repère, net écrit sous chaque mois. Couvre janvier à décembre de l'année CHOISIE (plus de « douze mois glissants »)&nbsp;: les mois clos tracent le solde réel en trait plein (un fait, dérivé des faits jusqu'à leur fin de mois), les mois à venir le disponible projeté en pointillés, annoncés « prévu » — jamais un solde deviné, pour la raison que l'infobulle détaille |
 | V8 | Jours par mission, mois par mois | ✅ | ⚠️ | ✅ **tableau rapport / charge ajouté depuis**, trié par euro-jour |
 | V9 | Capacité de versement par mois | ✅ | ✅ | ✅ **affichée** (lot 49 : dans la vue Année de la Trésorerie, restylée planche) — versé à l'intérieur de la barre de capacité, futur hachuré sans plein. Était ✅ à tort&nbsp;: voir la note sous le tableau. **Lot R** : un mois à venir où rien n'est attendu s'ABSTIENT désormais au lieu d'afficher un négatif — voir §8 |
-| V10 | Cascade CA → charges → net | ✅ (deux fois) | ❌ | 🚫 §5.5 |
+| V10 | Cascade CA → charges → net | ✅ (deux fois) | ❌ | 🚫 §5.5. Celle du compte, mois par mois, est une autre lecture, demandée le 28/12 (lot 138) |
 | V11 | Donut de destination du CA | ✅ | ❌ | 🚫 §5.5 |
 | V12 | Sparklines dans les tuiles | ✅ | ❌ | 🚫 §5.5 |
 | V13 | Dépendance client | ✅ | ✅ | ⚠️ barre segmentée + légende chiffrée. **Lot 50** : « D'où vient ce que tu encaisses », barre de la planche (`BarreRepartition`) en trois teintes de vert, une ligne par client avec sa part ; sur l'année EN COURS (la commande d'année ne gouverne que le bénéfice). « Encaissé ce mois », qui l'accompagnait, part : le graphe V1 dit l'encaissé de chaque mois |
@@ -2402,3 +2402,15 @@ seules remplace « n règles ».
 | Missions, factures, dépenses à envoyer | Fenêtre du premier envoi | Le compte de chaque liste du dossier ; un zéro ne s'écrit pas |
 
 Aucun autre nombre ni graphe ajouté, déplacé ou retiré.
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Rentrées, versé, impôts et cotisations, dépenses, à vérifier | Trésorerie, Mois par mois | Ce que le solde retient à la fin du mois et ne retenait pas à la fin du mois d'avant, TTC |
+| Balance | Trésorerie, Mois par mois | Leur somme : solde de fin de mois moins celui d'avant |
+| Mis en provisions / Pris sur tes provisions | Trésorerie, Mois par mois | Ce que le mois a mis de côté, moins ce qu'il a payé ; les deux se lisent dessous |
+| Trésorerie nette | Trésorerie, Mois par mois | Balance, provisions et « à confirmer » ôtées : l'écart entre les deux trésoreries nettes du graphe |
+| Provisions du mois, part par part | Sur la barre (k€) et sous le graphe (€) | Les parts de l'anneau, à la fin du mois choisi |
+
+La cascade refusée au §5.5 allait du chiffre d'affaires à un « net » que le micro-BNC ne définit pas. Celle-ci ne montre que de l'argent passé sur le compte, et retombe sur le solde de la banque.

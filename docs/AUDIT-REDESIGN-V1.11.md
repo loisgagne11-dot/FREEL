@@ -2709,3 +2709,12 @@ Planche `premier-envoi.html`. Écarts :
 | Bandeau de la démo, ordinateur | Le bouton est sur la ligne du texte | La planche ne montre que le téléphone |
 | Fenêtre, ordinateur | Une croix en plus des boutons | Celle de toutes les fenêtres de FREEL |
 | Un autre appareil a écrit entre-temps | Un état que la planche ne montre pas | « Rien n'a été remplacé », et l'écran du compte fait choisir |
+
+## 28/12 — Lot 138, le mois en cascade
+
+| Écran | Planche `tresorerie-mois-en-cascade.cjs` | Livré |
+|---|---|---|
+| Trésorerie, volet du mois | Rentrées, sorties, balance, provisions, trésorerie nette ; détail au toucher | Conforme. « À confirmer » s'ajoute avant la trésorerie nette quand une rentrée attend une réponse ; le premier mois suivi commence par « Solde de départ » |
+| Barre du mois choisi | Élargie, un montant par provision, en k€ | Conforme. Une part trop basse ne porte pas son montant : il se lit sous le graphe, à l'euro |
+| Téléphone | Une ligne par mouvement, « TTC » seul | Conforme, à 390 et 360 px |
+| Étiquette sous le graphe | « nette » | « trésorerie nette » recouvrait janvier ; la légende garde le nom entier |
