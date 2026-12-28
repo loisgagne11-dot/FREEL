@@ -2350,3 +2350,7 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Chiffre d'affaires HT | Simulateurs | `caDeLAnnee` : projeté au 31 décembre, avec l'encaissé et l'attendu écrits dessous ; encaissé pour une année close |
 | CA de l'année, encaissé et projeté | Pilote, Analyse, Synthèse, seuils | `caEncaisseEntre` et `caDeLAnnee`, seules additions |
 | Seuil de l'an passé | Analyse, volet du seuil ; Synthèse ; Frais réels | Celui de l'année dont le régime se joue : 83 600 € pour 2025, et non 77 700 € |
+
+## 28/12 — Lot 129, voir le mot de passe
+
+Aucun nombre ni graphe ajouté, déplacé ou retiré.

@@ -412,6 +412,14 @@ L'Analyse écrivait en cumul le total entré sur le compte, TVA comprise, et le 
 
 Limite : le seuil de 2029 n'est pas connu. D'ici là, 2027 et 2028 se jugent à 83 600 €. L'onglet Clients compte encore par date d'émission ; son lot le change.
 
+### Lot 129 — Voir le mot de passe qu'on tape
+
+Demandé par le propriétaire le 28/12 : « le petit bouton pour voir le mot de passe qu'on a écrit ».
+
+| Ligne | État |
+|---|---|
+| **Un œil dans chaque champ de mot de passe** : connexion, création du compte, nouveau mot de passe et sa confirmation, suppression du compte. Il se re-masque dès qu'on valide | ✅ testé, muté, captures 1440 et 390 |
+
 ### Lot 126 — Le solde calé sur le relevé (décision 76, schéma 53)
 
 Le solde additionnait ce qui était noté et les seules lignes classées : il bougeait à chaque réponse, alors que l'argent, lui, était déjà parti ou arrivé. Une dépense notée payée et jamais passée en banque le baissait pour toujours.

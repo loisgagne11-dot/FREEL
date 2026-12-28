@@ -64,6 +64,41 @@
 
 .champ input:focus-visible { border-color: var(--green); outline: none; }
 
+/* L'œil vit DANS le champ, à droite ; le texte s'arrête avant lui. */
+.motDePasse { position: relative; display: block; }
+.motDePasse input { padding-right: 46px; }
+
+/* Edge dessine son propre œil dès qu'on tape : il y en aurait deux. */
+.motDePasse input::-ms-reveal { display: none; }
+
+.oeil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.oeil:hover { color: var(--text); }
+
+.oeil svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 /* Une opération = son bouton ET sa conséquence.
