@@ -2342,6 +2342,18 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
 | Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |
 
+## Lot 128 — La commune de la CFE (28/12)
+
+Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa ligne.
+
 ## 28/12 — Lot 129, voir le mot de passe
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Jours en avance, en retard | Factures, chaque facture payée | Date de paiement moins échéance affichée (`ecartDePaiement`) ; zéro se dit « le jour prévu » |
+| En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
+| Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |

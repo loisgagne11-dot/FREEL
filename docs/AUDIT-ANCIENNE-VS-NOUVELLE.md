@@ -1610,8 +1610,21 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
 
+## 28/12 — Lot 128 : la commune de la CFE
+
+| Fonction | État | Note |
+|---|---|---|
+| Savoir de quelle commune viennent la base et le taux | 🟢 gardé | Sur sa propre ligne, avec l'adresse à un lien |
+
 ## 28/12 — Lot 129, voir le mot de passe
 
 | Fonction | État | Où |
 |---|---|---|
 | Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Fonction | État | Où |
+|---|---|---|
+| Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
+| Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |
