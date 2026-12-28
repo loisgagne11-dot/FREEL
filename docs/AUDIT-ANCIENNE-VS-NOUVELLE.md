@@ -1610,6 +1610,22 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
 
+## 28/12 — Lot 139, l'Analyse après les retours
+
+| Fonction | État | Où |
+|---|---|---|
+| Ranger ce qu'on te doit par ancienneté du retard | 🟢 conservé | Volet « À encaisser, HT », dès qu'une facture est en retard |
+| Relancer depuis l'Analyse | 🟢 ajouté | Le lien ouvre la relance de la facture, pas la liste |
+| Le poids du premier client | 🟢 remplacé | Tous les clients, finaux ou facturés ; le tableau reste derrière « Détail » |
+| Prévoir une mission aux jours posés un par un | 🟢 corrigé | « Tes journées » |
+
+## 28/12 — Lot 134, un seul chiffre d'affaires
+
+| Fonction | État | Où |
+|---|---|---|
+| Lire le CA encaissé et le CA projeté de l'année | 🟢 conservé | Une source, `caDeLAnnee` |
+| Savoir si deux années de suite dépassent le seuil micro | 🟢 corrigé | Au seuil de l'année dont le régime se joue |
+
 ## 28/12 — Lot 128 : la commune de la CFE
 
 | Fonction | État | Note |
@@ -1621,6 +1637,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Fonction | État | Où |
 |---|---|---|
 | Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
+
+## 28/12 — Lot 135, le thème dans la barre du haut
+
+| Fonction | État | Où |
+|---|---|---|
+| Changer de thème depuis toute page | 🟢 retrouvée | Barre du haut ; le choix reste aussi dans Réglages › Affichage |
+| Relire et retirer une règle de classement | 🟢 gardée, renommée | Réglages › Trésorerie › « Ce que FREEL classe tout seul », « Me redemander » |
 
 ## 28/12 — Lot 130, payée en avance ou en retard
 

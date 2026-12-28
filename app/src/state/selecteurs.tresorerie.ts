@@ -28,13 +28,13 @@ import { plafondMicro } from '../domain/bareme/plafonds';
 import type { Faits } from './schema';
 import { estATraiter } from '../domain/calculs/banque.etat';
 import { partsDuVirement } from '../domain/calculs/banque.virement';
-import { type FaitsRelus, caEncaisseAnnee, clientEnFrance, dateDuJour, detailDuSolde, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
+import { type FaitsRelus, caEncaisseAnnee, caEncaisseEntre, clientEnFrance, dateDuJour, detailDuSolde, echeancesDuComptePro, moisCourant, recettesEncaissees, solde, tvaDesDepensesPayees, vlAu } from './selecteurs';
 import { etatPilote } from './selecteurs.pilote';
 import { impotAMettreDeCote, remunerationDuMois } from './selecteurs.flux';
 import { moisDeclares } from '../domain/calculs/declarations.declarees';
 import { type EtatProjection, type EtatSeuils, etatArgent, etatProjection } from './selecteurs.argent';
 import { depensesPayeesDuMois } from './selecteurs.depensesPrevues';
-import { attendusParMois, encaissementsAttendusDates, finDuMoisISO } from './selecteurs.pipeline';
+import { attendusParMois, caDeLAnnee, encaissementsAttendusDates, finDuMoisISO } from './selecteurs.pipeline';
 import { tarifDesContrats } from './selecteurs.activite';
 import { facturesSuivies } from './selecteurs.suivi';
 
@@ -136,6 +136,8 @@ function finDeMoisConstatee(faits: Faits, m: Mois): { readonly disponible: Euros
 export interface PartDuMois {
   /** Ce qui entre sur le compte, TVA comprise chez un redevable. */
   readonly entrees: Euros;
+  /** La part de TVA de ces entrées. */
+  readonly tvaRecue: Euros;
   /** Dont les factures échues et impayées, ramenées au mois courant : en retard, pas attendues. */
   readonly enRetard: Euros;
   /** Le dû qui quitte le compte, ligne par ligne. */
@@ -224,7 +226,8 @@ export function chargesPayeesDuMois(faits: Faits, m: Mois): readonly SortieDeCha
 function arriveDuMois(faits: Faits, m: Mois): PartDuMois {
   const dans = (d: DateISO | null | undefined): boolean => d != null && d.startsWith(m);
   // La TVA encaissée avec : le solde la compte (`soldeDerive`), l'entrée aussi.
-  const entrees = somme(recettesEncaissees(faits).filter((r) => dans(r.encaisseeLe)).map((r) => r.montant + (r.tva ?? 0)));
+  const tvaRecue = somme(recettesEncaissees(faits).filter((r) => dans(r.encaisseeLe)).map((r) => r.tva ?? 0));
+  const entrees = euros(caEncaisseEntre(faits, m, m) + tvaRecue);
   const charges = chargesPayeesDuMois(faits, m);
   const depenses = depensesPayeesDuMois(faits, m);
   const enAttente = faits.mouvementsBancaires.filter((mv) => estATraiter(mv) && dans(mv.date) && mv.montant < 0);
@@ -233,6 +236,7 @@ function arriveDuMois(faits: Faits, m: Mois): PartDuMois {
   const autresSorties = somme(duMois.filter((mv) => mv.sansContrepartie === 'autre').map((mv) => -mv.montant));
   return {
     entrees,
+    tvaRecue,
     enRetard: euros(0),
     charges,
     depenses,
@@ -306,6 +310,7 @@ function moisPrevus(faits: Faits, p: EtatProjection, maintenant: Date): readonly
     const courant = m.mois === m0;
     const attendu: PartDuMois = {
       entrees: euros(m.encaissements + m.tva),
+      tvaRecue: m.tva,
       enRetard: courant ? enRetard : euros(0),
       charges,
       depenses: m.depenses,
@@ -602,7 +607,7 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
     .map((m) => m.tjm);
   const tarifPondere = tarifDesContrats(faits, annee);
   const total = (l: readonly { readonly montant: Euros }[]): number => l.reduce((t, a) => t + a.montant, 0);
-  const projete = euros(etat.seuils.caEncaisse + total(pourLePlafond.attendus));
+  const ca = caDeLAnnee(faits, annee, maintenant);
   const ligne = (nom: SeuilDeLAnnee['nom'], seuil: Euros): SeuilDeLAnnee => {
     const encaisse = nom === 'plafond' ? etat.seuils.caEncaisse : etat.seuils.recuEncaisse;
     const { attendus, planning: signe } = nom === 'plafond' ? pourLePlafond : pourLaTva;
@@ -619,9 +624,9 @@ export function seuilsDeLAnnee(faits: Faits, maintenant: Date = new Date()): Seu
   return {
     annee,
     seuils: etat.seuils,
-    attenduFactures: somme(factures),
-    attenduPlanning: somme(planning),
-    projete,
+    attenduFactures: ca.attenduFactures,
+    attenduPlanning: ca.attenduPlanning,
+    projete: ca.projete,
     tjms,
     tarifPondere,
     lignes: [
@@ -658,7 +663,7 @@ export interface PlafondDeLAnnee {
   readonly joursAPoser: Resolution<number>;
   /** Le tarif par lequel les jours se comptent : la moyenne des missions signées de l'année. */
   readonly tarifMoyen: Euros | null;
-  /** L'an passé, s'il y avait déjà une activité : son encaissé et SON plafond, prorata compris. */
+  /** L'an passé, s'il y avait déjà une activité : son encaissé et le plafond qui le juge, prorata compris. */
   readonly anneePrecedente: {
     readonly annee: number;
     readonly encaisse: Euros;
@@ -682,9 +687,9 @@ export interface PlafondDeLAnnee {
  * l'alerte que le propriétaire a demandée (décision 27) : « une alerte si j'ai
  * dépassé l'année N-1, et donc changement de statut ».
  *
- * L'an passé se compare à SON plafond, prorata compris l'année de création :
- * 5 720 € en 2025 pour un début en octobre se lisent contre 19 585 €, pas
- * contre 77 700 € — un début d'activité en novembre à 30 000 € a dépassé.
+ * L'an passé se compare au plafond de l'année qui suit, celle dont le régime se
+ * joue (`plafonds.ts`), au prorata de l'année de création : 5 720 € en 2025
+ * pour un début en octobre se lisent contre 21 072 €, pas contre 83 600 € — un début d'activité en novembre à 30 000 € a dépassé.
  */
 export function plafondDeLAnnee(
   faits: Faits, maintenant: Date = new Date(), annee: number = maintenant.getFullYear()
@@ -701,7 +706,7 @@ export function plafondDeLAnnee(
   const premierEncaisse = recettesEncaissees(faits).map((r) => r.encaisseeLe).sort()[0];
   const debutConnu = debut ?? premierEncaisse ?? null;
   const anneePrecedente = debutConnu === null || Number(debutConnu.slice(0, 4)) > precedente ? null : (() => {
-    return exerciceCompare(faits, precedente);
+    return exerciceCompare(faits, precedente, s.annee + 1);
   })();
   const auDessus = s.projete > plafond.valeur;
   const alerte: AlerteDuPlafond = anneePrecedente?.depasse === true
@@ -726,10 +731,13 @@ export function plafondDeLAnnee(
   };
 }
 
-/** Un exercice, son encaissé et SON plafond (prorata de l'année de création compris). */
-function exerciceCompare(faits: Faits, annee: number): NonNullable<PlafondDeLAnnee['anneePrecedente']> {
+/**
+ * Un exercice, son encaissé et le plafond qui le juge : celui de `regimeEn`,
+ * l'année dont le régime se joue, au prorata de l'année de création.
+ */
+function exerciceCompare(faits: Faits, annee: number, regimeEn: number): NonNullable<PlafondDeLAnnee['anneePrecedente']> {
   const encaisse = caEncaisseAnnee(faits, annee);
-  const p = plafondMicro(`${annee}-01` as Mois, faits.entreprise.typeActivite, faits.entreprise.debutActivite);
+  const p = plafondMicro(`${annee}-01` as Mois, faits.entreprise.typeActivite, faits.entreprise.debutActivite, regimeEn);
   return { annee, encaisse, plafond: p, depasse: p.statut !== 'refuse' && encaisse > p.valeur };
 }
 
@@ -742,10 +750,10 @@ function exerciceCompare(faits: Faits, annee: number): NonNullable<PlafondDeLAnn
  * encaissé, et il n'y a plus de jour à facturer ni à poser.
  */
 function plafondDUnExerciceClos(faits: Faits, annee: number): Resolution<PlafondDeLAnnee> {
-  const ici = exerciceCompare(faits, annee);
+  const ici = exerciceCompare(faits, annee, annee + 1);
   if (ici.plafond.statut === 'refuse') return ici.plafond;
   const debut = faits.entreprise.debutActivite;
-  const anneePrecedente = debut === null || Number(debut.slice(0, 4)) > annee - 1 ? null : exerciceCompare(faits, annee - 1);
+  const anneePrecedente = debut === null || Number(debut.slice(0, 4)) > annee - 1 ? null : exerciceCompare(faits, annee - 1, annee + 1);
   const clos = { statut: 'refuse' as const, motif: 'Exercice clos : plus rien à facturer sur cette année.' };
   const alerte: AlerteDuPlafond = anneePrecedente?.depasse === true
     ? (ici.depasse ? 'deux_annees' : 'annee_precedente')

@@ -274,7 +274,7 @@ describe('les cartes de l’Analyse, derrière leur ligne', () => {
     const c = await volet(/^Avant le seuil de CA/u, 'Seuil de CA du régime micro, HT');
     expect(texte(c)).toMatch(/● Sous le plafond/u);
     expect(texte(c)).toMatch(/Tu peux encore travailler82 jours/u);
-    expect(texte(c)).toMatch(/2025 : 5 720 € HT, sous son plafond réduit de 19 585 €/u);
+    expect(texte(c)).toMatch(/2025 : 5 720 € HT, sous son plafond réduit de 21 072 €/u);
   });
 
   it('dit ce qui reste d’une journée, et dès la fin de l’ACRE', async () => {
@@ -371,10 +371,13 @@ describe('les cartes de l’Analyse, derrière leur ligne', () => {
   it('range ce qu’on te doit par retard, et le dit sur la ligne', async () => {
     ouvrir();
     await onglet(/^Ce que tu te verses/u);
-    expect(texte(await ligne(/^À encaisser/u))).toMatch(/▲ une facture en retard/u);
-    const c = await volet(/^À encaisser/u, 'À encaisser');
-    expect(texte(c)).toMatch(/▲ Une relance à faire/u);
-    expect(texte(c)).toMatch(/Pas encore dues4 810 €2 factures/u);
+    expect(texte(await ligne(/^À encaisser/u))).toMatch(/▲ Une facture en retard/u);
+    const c = await volet(/^À encaisser/u, 'À encaisser, HT');
+    expect(texte(c)).toMatch(/▲ Une facture en retard, 1 200 €/u);
+    expect(texte(c)).toMatch(/Pas encore dû4 810 €/u);
+    // Facture par facture (propriétaire, 28/12), et la relance au bout du lien.
+    expect(within(c).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(c).getByRole('link', { name: /^Relancer/u }).getAttribute('href')).toMatch(/^#\/factures\/relance-/u);
   });
 });
 
@@ -387,7 +390,7 @@ describe('ce qui part', () => {
   it('ne montre ni net de poche, ni tarif effectif, ni résultat projeté, ni CA facturé', async () => {
     ouvrir();
     await onglet(/^Tes journées/u);
-    await volet(/^Ton premier client/u, 'Clients et missions');
+    await volet(/^Détail des clients/u, 'Clients et missions');
     const page = texte(document.body);
     expect(page).not.toMatch(/net de poche/iu);
     expect(page).not.toMatch(/tarif effectif/iu);

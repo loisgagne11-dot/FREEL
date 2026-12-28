@@ -64,6 +64,20 @@ describe('l’écran Factures', () => {
     expect(screen.getByRole('button', { name: 'Tout' }).getAttribute('aria-pressed')).toBe('true');
   });
 
+  /* « Relancer », depuis « À encaisser » de l'Analyse (28/12). Payée entre-temps, elle ne se relance pas. */
+  it.each([[null, true], ['2026-05-20', false]] as const)('ouvre la relance que l’adresse désigne, si elle est encore due (%s)', async (payee, ouverte) => {
+    useFaits.setState({ faits: {
+      ...faitsVides(),
+      recettes: [{ id: 'due', clientNom: 'Client démo', libelle: 'Prestation', montant: euros(1200), tvaCollectee: euros(0),
+        emiseLe: dateISO('2026-03-27'), echeanceLe: dateISO('2026-04-26'), encaisseeLe: payee === null ? null : dateISO(payee), modeReglement: null, numero: 'F-9' }]
+    } });
+    window.location.hash = '#/factures/relance-due';
+    render(<Factures />);
+    await screen.findByRole('heading', { name: 'Factures' });
+    if (ouverte) expect(await screen.findByRole('dialog', { name: 'Relancer' })).toBeTruthy();
+    else expect(screen.queryByRole('dialog', { name: 'Relancer' })).toBeNull();
+  });
+
   /* L'adresse vient de l'extérieur : « %E0%A4%A » fait lever `decodeURIComponent`. */
   it('ouvre toutes les factures quand l’adresse est mal formée', async () => {
     window.location.hash = '#/factures/client-%E0%A4%A';

@@ -15,7 +15,7 @@ import { type RegimeCfe, cfeDue, paiementCfe, regimeCfe } from '../domain/bareme
 import { tauxCfp } from '../domain/bareme/impot';
 import { depensesRecurrentes, normaliserFournisseur } from '../domain/calculs/depenses.recurrence';
 import type { Faits } from './schema';
-import { moisCourant, recettesEncaissees, tauxImpotAu, vlAu } from './selecteurs';
+import { caEncaisseEntre, moisCourant, recettesEncaissees, tauxImpotAu, vlAu } from './selecteurs';
 import { tauxCotisationsAu } from './selecteurs.activite';
 import { caDeReferenceCfe } from './selecteurs.cfe';
 import { coutReelDeDepense, moisEntre, tauxImpotBareme } from './selecteurs.analyse';
@@ -62,7 +62,6 @@ export function cotisationsMoisParMois(
      résultat n'en compte aucun. */
   const courante = bornes === null && annee === maintenant.getFullYear();
   const tous = bornes === null ? moisEntre(`${annee}-01` as Mois, `${annee}-12` as Mois) : moisEntre(bornes.du, bornes.au);
-  const encaissees = recettesEncaissees(faits);
   const taux = (m: Mois): number | null => {
     const t = tauxCotisationsAu(faits, m);
     return t.statut === 'refuse' ? null : t.valeur;
@@ -71,7 +70,7 @@ export function cotisationsMoisParMois(
   const constates: LigneDeCotisations[] = tous
     .filter((m) => !courante || m <= m0)
     .map((m) => {
-      const encaisse = encaissees.filter((r) => r.encaisseeLe.startsWith(m)).reduce((s, r) => s + r.montant, 0);
+      const encaisse = caEncaisseEntre(faits, m, m);
       const t = taux(m);
       return { mois: m, encaisse: euros(encaisse), taux: t, cotisations: euros(encaisse * (t ?? 0)), nature: 'constate' as const };
     })
