@@ -23,7 +23,7 @@ import { estDansLUe } from '../domain/calculs/des';
 import { type FactureSuivie, encoursDe, estAEncaisser, montantsDeLaFacture } from '../domain/calculs/facturier';
 import { partsDe } from '../domain/calculs/tvaEnDedans';
 import type { Client, Faits, Mission, Recette } from './schema';
-import { dateDuJour, tvaDueNonPortee } from './selecteurs';
+import { caEncaisseAnnee, dateDuJour, tvaDueNonPortee } from './selecteurs';
 import { suivreAu } from './selecteurs.suivi';
 
 /** Une facture réglée : en combien de jours, contre combien de prévus. */
@@ -49,10 +49,17 @@ export interface VueClient {
   readonly nom: string;
   /** `null` : il est sur des factures ou une mission, pas au carnet. */
   readonly fiche: Client | null;
-  /** Émis dans l'année, HT. Ni brouillon, ni avoir, ni facture annulée — l'assiette du recouvrement. */
-  readonly facture: Euros;
+  /**
+   * Reçu de lui dans l'année, HT, à la date du paiement : sa part du chiffre
+   * d'affaires (`caEncaisseAnnee`). La page comptait l'émis, et une facture de
+   * décembre payée en janvier donnait ici un autre total que l'Analyse pour ce
+   * qui se lisait comme le même nombre (propriétaire, 28/12). Un remboursement
+   * en est déduit l'année où il part.
+   */
+  readonly encaisse: Euros;
+  /** Ses factures payées dans l'année ; ni l'avoir, ni la facture qu'il annule. */
   readonly nombre: number;
-  /** Sa part du facturé de l'année ; `null` quand rien n'est facturé. */
+  /** Sa part de l'encaissé de l'année ; `null` quand rien n'est encaissé. */
   readonly part: Ratio | null;
   readonly dues: readonly FactureDue[];
   readonly du: Euros;
@@ -75,10 +82,13 @@ export interface VueClient {
 
 export interface VueClients {
   readonly aujourdhui: DateISO;
-  readonly facture: Euros;
+  /** Le chiffre d'affaires de l'année, HT : celui de tous les écrans, reprise comprise. */
+  readonly encaisse: Euros;
+  /** Ce qui en a été repris d'avant FREEL, sans client connu : dit à part, sinon la liste ne ferait pas son total. */
+  readonly avantFreel: Euros;
   /** Ceux de l'année, ceux qui doivent, ceux qui demandent quelque chose, et les nouveaux. */
   readonly actifs: readonly VueClient[];
-  /** Rien facturé dans l'année et rien en suspens. */
+  /** Rien reçu dans l'année et rien en suspens. */
   readonly autres: readonly VueClient[];
 }
 
@@ -118,17 +128,20 @@ export function vueClients(faits: Faits, annee: number, maintenant: Date = new D
 
   const vues = [...fiches].map(([cle, { nom, fiche }]) =>
     unClient(nom, fiche, parClient.get(cle) ?? [], faits.missions, annee, aujourdhui, tvaDue));
-  const total = vues.reduce((t, v) => t + v.facture, 0);
+  const total = caEncaisseAnnee(faits, annee);
+  const avantFreel = euros(faits.recettes
+    .filter((r) => r.reprise === true && r.encaisseeLe?.startsWith(`${annee}-`) === true)
+    .reduce((t, r) => t + partsDe(r).ht, 0));
   const rangees = vues
-    .map((v) => ({ ...v, part: total > 0 ? ratio(v.facture / total) : null }))
+    .map((v) => ({ ...v, part: total > 0 ? ratio(v.encaisse / total) : null }))
     // Du plus grand au plus petit (propriétaire, 22/12) ; à égalité, qui doit le plus.
-    .sort((a, b) => b.facture - a.facture || b.du - a.du || a.nom.localeCompare(b.nom, 'fr'));
+    .sort((a, b) => b.encaisse - a.encaisse || b.du - a.du || a.nom.localeCompare(b.nom, 'fr'));
 
-  const actif = (v: VueClient): boolean => v.nombre > 0 || v.dues.length > 0 || v.sansTva.length > 0
+  const actif = (v: VueClient): boolean => v.nombre > 0 || v.encaisse !== 0 || v.dues.length > 0 || v.sansTva.length > 0
     || v.tvaIntracomManquante || v.premiereFacture === null || v.missions.some((m) => m.statut === 'active');
   const actifs = rangees.filter(actif);
   return {
-    aujourdhui, facture: euros(total),
+    aujourdhui, encaisse: total, avantFreel,
     // Une année sans rien ne se présente pas vide, tous ses clients repliés.
     ...(actifs.length === 0
       ? { actifs: rangees, autres: [] }
@@ -141,7 +154,7 @@ function unClient(
   annee: number, aujourdhui: DateISO, tvaDue: (r: Recette) => boolean
 ): VueClient {
   const reelles = suivies.filter((f) => f.statut === 'encaissee' || estAEncaisser(f));
-  const delAnnee = reelles.filter((f) => f.recette.emiseLe?.startsWith(`${annee}-`) === true);
+  const recues = suivies.filter((f) => f.recette.encaisseeLe?.startsWith(`${annee}-`) === true);
   const dues = reelles.filter(estAEncaisser)
     .sort((a, b) => (a.echeanceLe ?? '').localeCompare(b.echeanceLe ?? ''));
   // Le même nom pour toutes : une casse différente ferait deux clients.
@@ -154,8 +167,8 @@ function unClient(
 
   return {
     cle: fiche?.id ?? cleSansFiche(nom), nom, fiche,
-    facture: euros(delAnnee.reduce((t, f) => t + partsDe(f.recette).ht, 0)),
-    nombre: delAnnee.length,
+    encaisse: euros(recues.reduce((t, f) => t + partsDe(f.recette).ht, 0)),
+    nombre: recues.filter((f) => f.statut !== 'annulee' && f.statut !== 'annulation').length,
     part: null,
     dues: dues.map((facture) => duePar(facture, habitude, aujourdhui)),
     du: encours.resteARentrer,

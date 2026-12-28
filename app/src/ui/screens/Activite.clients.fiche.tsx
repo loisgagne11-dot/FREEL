@@ -60,7 +60,8 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
     </a>
   );
 
-  const part = vue.part !== null && vue.nombre > 0 ? `HT, ${enPart(vue.part)} du total` : 'HT';
+  const part = vue.part !== null && vue.part > 0 ? `HT, ${enPart(vue.part)} du total` : 'HT';
+  const payees = `${combien(vue.nombre, 'facture')} ${vue.nombre > 1 ? 'payées' : 'payée'}`;
   const doit = vue.du === 0 ? 'tout est réglé'
     : vue.duTtc === null ? 'HT' : <>HT, soit <Montant>{eur(vue.duTtc)}</Montant> TTC</>;
   const median = vue.delai?.delaiMedian ?? null;
@@ -99,10 +100,10 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
         <>
           <a className={styles.rangee} href={lienFactures(vue.nom)}>
             <span>
-              <strong>Facturé en {annee}</strong>
-              <small>{part}, {combien(vue.nombre, 'facture')}</small>
+              <strong>Encaissé en {annee}</strong>
+              <small>{part}, {payees}</small>
             </span>
-            <b><Montant>{eur(vue.facture)}</Montant></b>
+            <b><Montant>{eur(vue.encaisse)}</Montant></b>
             <span aria-hidden="true">›</span>
           </a>
           <Partie titre="Il te doit" sous={doit} ouverte
@@ -121,10 +122,10 @@ export function FicheClient({ vue, annee, aujourdhui, telephone, onRetour, onOuv
         <>
           <dl className={styles.chiffres}>
             <div>
-              <dt>Facturé en {annee}</dt>
-              <dd><Montant>{eur(vue.facture)}</Montant></dd>
+              <dt>Encaissé en {annee}</dt>
+              <dd><Montant>{eur(vue.encaisse)}</Montant></dd>
               <dd>{part}</dd>
-              {vue.nombre > 0 && <dd><a href={lienFactures(vue.nom)}>{combien(vue.nombre, 'facture')} ›</a></dd>}
+              {vue.nombre > 0 && <dd><a href={lienFactures(vue.nom)}>{payees} ›</a></dd>}
             </div>
             <div>
               <dt>Il te doit</dt>

@@ -13,6 +13,7 @@ import type { FactureDeLEcran } from '../../state/selecteurs.factures';
 import { sousRouteDuPlanning } from '../adressePlanning';
 import { eur, eurExact, formaterJours, moisLong } from '../format';
 import { nombreDe } from '../pluriel';
+import { motDuPaiement } from '../ponctualite';
 import { ConfirmationSurPlace } from './ConfirmationSurPlace';
 import { ConsequenceAvoir } from './ConsequenceAvoir';
 import { Montant } from './Montant';
@@ -112,8 +113,6 @@ function etatDe(x: FactureDeLEcran, annee: string, liee: string | null): EtatDit
 /** L'ambre se confondait avec le vert sur une ligne de texte : payée en retard se dit en rouge. */
 const tonDuPaiement = (ecart: number): Ton => (ecart > 0 ? 'souci' : 'regle');
 
-const motDuPaiement = (ecart: number): string => (ecart === 0 ? 'le jour prévu'
-  : `${nombreDe(Math.abs(ecart), 'jour')} en ${ecart < 0 ? 'avance' : 'retard'}`);
 
 function dansCombien(echeance: DateISO | null): string {
   if (echeance === null) return 'sans échéance';
