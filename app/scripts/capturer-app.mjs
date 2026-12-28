@@ -370,9 +370,12 @@ const VUES = [
   /* La bande « Poids de tes frais » est chargée à la demande : sans attente,
      la photo partait avant elle (contrôle du lot 30). */
   { hash: '#/achats', nom: 'achats', handoff: 'achats', attendre: '[aria-label="Poids de tes frais"]' },
+  { hash: '#/achats', nom: 'achats-categories', clics: ['button:text-matches("^(Par catégorie|Catégories)$")'], apres: 'text=Coworking' },
+  { hash: '#/achats', nom: 'achats-revient', clics: ['button:text-is("Ce qui revient")'], apres: 'text=par an' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
-     côte à côte (lot 39). */
-  { hash: '#/achats', nom: 'achats-detail', clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'], apres: 'text=Photographier la pièce', cadre: true,
+     côte à côte (lot 39). `recharger` : la vue d'avant laissait la page sur
+     « Ce qui revient », où l'achat à ouvrir n'est pas. */
+  { hash: '#/achats', nom: 'achats-detail', recharger: true, clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'], apres: 'text=Photographier la pièce', cadre: true,
     hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/achats/photo', nom: 'achats-ajout-photo', attendre: 'text=Photo de la pièce', cadre: true },
   /* Lot 30, rapatrié de 40 quinquies (4) : la démonstration n'a aucune pièce

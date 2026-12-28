@@ -1638,6 +1638,17 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Afficher ou masquer le mot de passe tapé | 🟢 nouveau | Accueil ; Réglages › Compte (connexion, création, nouveau mot de passe, suppression) |
 
+## 28/12 — Lot 136, Achats par catégorie
+
+| Fonction | État | Où |
+|---|---|---|
+| Classer un achat | 🟢 plus court | Sur la ligne, au lieu du formulaire ; posé automatiquement, avec la raison |
+| Voir les dépenses qui reviennent, les ajouter, les modifier, les arrêter | 🟢 nouveau dans Achats | « Ce qui revient » ; toujours aussi dans Trésorerie › Relevé et Réglages |
+| Filtrer par poste | 🟢 déplacé | Toucher une barre, au lieu d'un menu. Le montant, le nombre, la moyenne et la TVA de la catégorie se lisent au-dessus de sa liste |
+| Filtrer par compte, par période | 🟢 conservé | Inchangé |
+| État de la pièce sur chaque ligne | 🟢 déplacé | « À ranger » : dit par le groupe et le bouton « Joindre la pièce ». « Par catégorie » : colonne « Pièce » |
+| Compte, TVA, ligne du relevé, gestes d'un achat | 🟢 conservé | « À ranger », et sous la ligne dans « Par catégorie » |
+
 ## 28/12 — Lot 135, le thème dans la barre du haut
 
 | Fonction | État | Où |

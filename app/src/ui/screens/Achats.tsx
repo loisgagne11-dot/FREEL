@@ -7,23 +7,29 @@ import {
 } from '../../state/ecritures.achats';
 import { creerRecurrenteDepuis } from '../../state/ecritures.recurrentes';
 import { type FiltreCompte, TOUS_LES_COMPTES, aDesLignesSansCompte, filtreEffectif } from '../../state/selecteurs.achats.compte';
-import { type FiltrePoste, TOUS_LES_POSTES, pageAchats } from '../../state/selecteurs.achats.page';
+import { type FiltrePoste, TOUS_LES_POSTES, duPoste, pageAchats } from '../../state/selecteurs.achats.page';
 import { moisCourant, regimeTvaAu } from '../../state/selecteurs';
 import type { MouvementBancaire } from '../../domain/calculs/banque';
-import { type Granularite, ancreDuMois, decalerMois, periodeCourante } from '../../domain/calculs/periode';
-import type { Mois } from '../../domain/types';
+import { type Granularite, ancreDuMois, decalerMois, finDuMois, periodeCourante } from '../../domain/calculs/periode';
+import { type Mois, dateISO, mois as enMois } from '../../domain/types';
 import { type StockageJustificatifs, deposerJustificatif, stockageIndexedDB } from '../../infra/justificatifs';
 import { Info } from '../components/Info';
 import { Sheet } from '../components/Sheet';
 import { Vide } from '../components/Vide';
+import { composantALaDemande } from '../composantALaDemande';
 import { useRoute } from '../useRoute';
 import { useEtroit, useTelephone } from '../useTelephone';
-import { Chiffres, Mailles, PiedDeCarte, Repartition, TeteDeCarte } from './Achats.carte';
-import { FormulaireDepense, prefillDepuis } from './Achats.formulaire';
-import { AutresLignes, Groupes } from './Achats.groupes';
+import { Montant } from '../components/Montant';
+import { eur, eurExact } from '../format';
+import { Chiffres, Mailles, PiedDeCarte, TeteDeCarte, nomDuPoste, pluriel } from './Achats.carte';
+import { Achats as ListeDAchats, AutresLignes, type Contexte, Groupes } from './Achats.groupes';
 import styles from './Achats.module.css';
 import carte from './Achats.carte.module.css';
 
+/* Téléchargés au repos : prêts au premier clic, hors de ce que l'écran attend pour s'afficher. */
+const FormulaireDepense = composantALaDemande(() => import('./Achats.formulaire').then((m) => m.FormulaireDepense), true);
+const MoisParMois = composantALaDemande(() => import('./Achats.graphes').then((m) => m.MoisParMois), true);
+const ParCategorie = composantALaDemande(() => import('./Achats.graphes').then((m) => m.ParCategorie), true);
 const DetailDepense = lazy(() => import('./Achats.detail'));
 const PoidsDesFrais = lazy(() => import('./Achats.poidsFrais').then((m) => ({ default: m.PoidsDesFrais })));
 
@@ -90,7 +96,11 @@ type Panneau =
 
 const stockageParDefaut = stockageIndexedDB();
 const Doublons = lazy(() => import('./Achats.doublons'));
+const Reviennent = lazy(() => import('./Achats.revient').then((m) => ({ default: m.Reviennent })));
 const RappelArchive = lazy(() => import('./Achats.archive'));
+
+/** Les trois lectures d'une même liste, une à la fois (planche validée le 28/12). */
+type Vue = 'ranger' | 'categories' | 'revient';
 
 export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois }: ProprietesAchats = {}) {
   const faits = useFaits((e) => e.faits);
@@ -156,12 +166,13 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   const ancre = useMemo(() => ancreDuMois(mois), [mois]);
   const periode = useMemo(() => periodeCourante(granularite, ancre), [granularite, ancre]);
 
-  /* Les filtres restreignent les lignes, puis tout se calcule dessus : les
-     chiffres et les groupes ne peuvent pas se contredire. */
+  /* Le compte restreint les lignes, puis tout se calcule dessus. La catégorie, elle,
+     ne filtre que le graphe et sa liste : les chiffres du haut restent ceux du tout. */
   const [filtreChoisi, setFiltreCompte] = useState<FiltreCompte>(TOUS_LES_COMPTES);
   const compte = filtreEffectif(filtreChoisi, faits.comptes);
   const [poste, setPoste] = useState<FiltrePoste>(TOUS_LES_POSTES);
-  const page = useMemo(() => pageAchats(faits, periode, compte, poste), [faits, periode, compte, poste]);
+  const [vue, setVue] = useState<Vue>('ranger');
+  const page = useMemo(() => pageAchats(faits, periode, compte), [faits, periode, compte]);
   const telephone = useTelephone();
   const etroit = useEtroit('achats');
   // Par `trouver` et non dans les groupes : l'achat qu'on vient de créer sans
@@ -169,6 +180,8 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
   // pourtant s'ouvrir pour y déposer la pièce.
   const selection = panneau.type === 'detail' ? page.trouver(panneau.id) : null;
   const enEdition = panneau.type === 'edition' ? page.trouver(panneau.id)?.depense ?? null : null;
+  // Devinée, elle se préremplit : enregistrer la confirme, la changer la corrige.
+  const aCorriger = enEdition === null ? null : { ...enEdition, categorie: page.lire(enEdition).categorie };
   /* En franchise, l'écran ne parle plus de TVA (F8 de l'audit produit, tranché
      par le propriétaire le 6/12 : « comme l'audit ») : un micro en franchise
      n'en récupère aucune. Mais une période qui porte encore de la TVA
@@ -202,6 +215,58 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
     }
   }
 
+  const dedans = (m: string): boolean => {
+    const mm = enMois(m);
+    return periode.du === null || periode.au === null || (dateISO(`${mm}-01`) >= periode.du && finDuMois(mm) <= periode.au);
+  };
+  const choisis = page.lignes.filter((l) => duPoste(poste, l.lue.categorie));
+  const depense = choisis.reduce((s, l) => s + l.depense.montantTtc, 0);
+  const recuperee = choisis.reduce((s, l) => s + l.tva.recuperable, 0);
+  const graphe = page.graphe(poste);
+  const duGraphe = graphe.moyenne !== null && (
+    <MoisParMois titre={poste === TOUS_LES_POSTES ? 'Mois par mois' : telephone ? `${nomDuPoste(poste)}, ${eur(depense)}` : `${nomDuPoste(poste)}, mois par mois`}
+      graphe={graphe} telephone={etroit} dansLaPeriode={dedans} />
+  );
+  const parCategorie = (
+    <ParCategorie postes={page.postes} choisi={poste} telephone={telephone}
+      onChoisir={(p) => { setPoste(p); setVue('categories'); }} />
+  );
+  const contexte: Contexte = {
+    telephone: etroit, comptes: faits.comptes, avecTva, sansAnnee: granularite !== 'tout',
+    mouvementDe: (id) => mouvements.get(id), onPiece: joindre,
+    onOuvrir: (id) => setPanneau({ type: 'detail', id }), onCorriger: (id) => setPanneau({ type: 'edition', id })
+  };
+  const vues: readonly (readonly [Vue, string])[] = [
+    ['ranger', 'À ranger'], ['categories', telephone ? 'Catégories' : 'Par catégorie'], ['revient', 'Ce qui revient']
+  ];
+  const choixDeVue = (
+    <div className={carte.vues} role="group" aria-label="Tes achats, vus">
+      {vues.map(([v, nom]) => (
+        <button key={v} type="button" aria-pressed={vue === v} onClick={() => { setVue(v); if (v !== 'categories') setPoste(TOUS_LES_POSTES); }}>{nom}</button>
+      ))}
+    </div>
+  );
+  const liste = vue === 'ranger' ? (
+    <Groupes
+      // Une période ou un filtre de plus : la liste repart de ce qui presse là.
+      key={`${periode.libelle}|${compte}`} page={page} {...contexte} />
+  ) : vue === 'revient' ? (
+    <>
+      <Suspense fallback={null}>{telephone && duGraphe}<Reviennent liste={page.reviennent} telephone={etroit} /></Suspense>
+    </>
+  ) : telephone && poste === TOUS_LES_POSTES ? <Suspense fallback={null}>{parCategorie}</Suspense> : (
+    <>
+      {telephone && <button type="button" className={carte.lien} onClick={() => setPoste(TOUS_LES_POSTES)}><span aria-hidden="true">‹ </span>Toutes les catégories</button>}
+      {telephone && <Suspense fallback={null}>{duGraphe}</Suspense>}
+      <div className={carte.teteDeListe}>
+        {!telephone && <h3>{nomDuPoste(poste)}, <Montant>{eur(depense)}</Montant></h3>}
+        <small>{pluriel(choisis.length, 'achat')}{choisis.length > 0 && <>, <Montant>{eurExact(depense / choisis.length)}</Montant> en moyenne</>}
+          {recuperee > 0 && <>, <Montant>{eurExact(recuperee)}</Montant> de TVA récupérée</>}</small>
+      </div>
+      {choisis.length > 0 && <ListeDAchats key={`${periode.libelle}|${compte}|${poste}`} lignes={choisis} {...contexte} parCategorie />}
+    </>
+  );
+
   const rienAMontrer = page.nombre === 0 && page.sansDate.length === 0;
   return (
     <>
@@ -224,40 +289,31 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
           onDecaler={(pas) => changerMois(decalerMois(mois, pas * MOIS_PAR_PAS[granularite]))}
           onAjouter={ajouter}
           filtres={{
-            compte, poste, comptes: faits.comptes, sansCompte: aDesLignesSansCompte(faits),
-            onCompte: setFiltreCompte, onPoste: setPoste
+            compte, comptes: faits.comptes, sansCompte: aDesLignesSansCompte(faits),
+            onCompte: setFiltreCompte
           }}
         />
-        <Chiffres page={page} avecTva={avecTva} />
-        <Repartition postes={page.postes} choisi={poste} />
-        <AutresLignes nombre={page.autresLignes} />
+        <Chiffres page={page} avecTva={avecTva} telephone={telephone} />
+        {!telephone && (duGraphe !== false || page.postes.length > 0) && <div className={carte.graphes}><Suspense fallback={null}>{duGraphe}{parCategorie}</Suspense></div>}
+        {!telephone && <AutresLignes nombre={page.autresLignes} />}
         {rienAMontrer && (faits.depenses.length === 0
           ? <Vide message="Aucun achat noté. Commence par le dernier : une photo du ticket suffit." />
-          : <p className={carte.note}>{compte === TOUS_LES_COMPTES && poste === TOUS_LES_POSTES
+          : <p className={carte.note}>{compte === TOUS_LES_COMPTES
             ? 'Aucun achat noté sur cette période.' : 'Aucun achat noté sur cette période avec ce filtre.'}</p>)}
+        {telephone && faits.depenses.length + page.aNoter.length + page.reviennent.length > 0 && <>{choixDeVue}{vue === 'ranger' && <AutresLignes nombre={page.autresLignes} />}{liste}</>}
         <PiedDeCarte page={page}>
           <Suspense fallback={null}><RappelArchive stockage={stockage} /></Suspense>
         </PiedDeCarte>
       </section>
 
-      <Groupes
-        // Une période ou un filtre de plus : la liste repart de ce qui presse là.
-        key={`${periode.libelle}|${compte}|${poste}`}
-        page={page}
-        telephone={etroit}
-        comptes={faits.comptes}
-        avecTva={avecTva}
-        sansAnnee={granularite !== 'tout'}
-        mouvementDe={(id) => mouvements.get(id)}
-        onPiece={joindre}
-        onOuvrir={(id) => setPanneau({ type: 'detail', id })}
-        onCorriger={(id) => setPanneau({ type: 'edition', id })}
-      />
+      {!telephone && faits.depenses.length + page.aNoter.length + page.reviennent.length > 0 && (
+        <section className={carte.carte} aria-label="Tes achats, un par un">{choixDeVue}{liste}</section>
+      )}
 
       {/* Le poids des frais, sur l'exercice et non sur la période choisie : un
           ordinateur acheté en juin ferait 80 % du mois. Chargé à part : il
           porte le calcul du comparateur (barèmes, foyer). */}
-      <Suspense fallback={null}><PoidsDesFrais /></Suspense>
+      {(!telephone || vue === 'ranger') && <Suspense fallback={null}><PoidsDesFrais /></Suspense>}
 
       <Sheet
         ouvert={selection !== null}
@@ -271,6 +327,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
           <Suspense fallback={null}><DetailDepense
             key={selection.depense.id}
             ligne={selection}
+            categorie={page.lire(selection.depense).categorie}
             stockage={stockage}
             photoInitiale={photoInitiale?.id === selection.depense.id ? photoInitiale.fichier : null}
             banqueReliee={page.banqueReliee}
@@ -286,11 +343,12 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
 
       <Sheet ouvert={panneau.type === 'ajout'} titre="Ajouter un achat" onFermer={fermer}>
         {panneau.type === 'ajout' && (
-          <FormulaireDepense
+          <Suspense fallback={null}><FormulaireDepense
             // Une clé par opération : passer d'une opération à l'autre doit
             // repartir d'un formulaire neuf, pas garder la saisie précédente.
             key={panneau.depuis?.id ?? 'vierge'}
-            {...(panneau.depuis === undefined ? {} : { prefill: prefillDepuis(panneau.depuis, panneau.repas === true, faits.mouvementsBancaires) })}
+            depuis={panneau.depuis}
+            repasDabord={panneau.repas === true}
             photoDabord={panneau.photoDabord === true || panneau.repas === true}
             onValider={(champs, photo, rythme) => {
               const depuis = panneau.depuis;
@@ -332,7 +390,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
               // une dépense créée sans pièce est précisément le problème.
               setPanneau({ type: 'detail', id });
             }}
-          />
+          /></Suspense>
         )}
       </Sheet>
 
@@ -341,9 +399,9 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
         titre="Corriger la dépense"
         onFermer={fermer}
       >
-        {enEdition !== null && (
-          <FormulaireDepense
-            initiale={enEdition}
+        {enEdition !== null && aCorriger !== null && (
+          <Suspense fallback={null}><FormulaireDepense
+            initiale={aCorriger}
             onValider={(champs) => {
               // SEULEMENT les champs du formulaire. La pièce déposée et l'état
               // de rapprochement ne sont pas des saisies : les renvoyer aux
@@ -352,7 +410,7 @@ export function Achats({ stockage = stockageParDefaut, mois: moisChoisi, onMois 
               modifierDepense(enEdition.id, champs);
               setPanneau({ type: 'detail', id: enEdition.id });
             }}
-          />
+          /></Suspense>
         )}
       </Sheet>
     </>

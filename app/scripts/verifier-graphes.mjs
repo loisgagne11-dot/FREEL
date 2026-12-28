@@ -39,6 +39,8 @@ const ECRANS = [
   ['#/tresorerie', 'tresorerie', 'h2:has-text("Sur ton compte")'],
   ['#/tresorerie', 'tresorerie-par-mois', 'h2:has-text("Mois par mois")', 'Par mois'],
   ['#/factures/clients', 'clients', '[role=img][aria-label^="Encaissé par mois"]'],
+  // Achats (lot 136) : au téléphone, le graphe est derrière « Ce qui revient ».
+  ['#/achats', 'achats', '[aria-label="Mois par mois"]', 'Ce qui revient'],
   ['#/obligations', 'obligations', null],
   ['#/synthese', 'synthese', 'text=Prochaine déclaration'],
   ['#/synthese/emprunter', 'synthese-emprunter', 'h2:has-text("Synthèse globale")'],

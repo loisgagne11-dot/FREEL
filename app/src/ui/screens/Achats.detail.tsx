@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useFaits } from '../../state/store';
 import type { LigneDepense } from '../../state/selecteurs.achats';
+import { type CategorieDepense, nomDeCategorie } from '../../domain/calculs/depenses.categories';
 import { type EtatRapprochement, libelleMotif } from '../../domain/calculs/depenses';
 import { libelleDuCompte } from '../../domain/calculs/comptes';
 import { lienDe } from '../../domain/calculs/lienPiece';
@@ -25,8 +26,10 @@ type Retour = { readonly ton: 'succes' | 'echec'; readonly texte: string } | nul
 
 /** Exporté par défaut : la page le charge à la demande, il ne sert qu'au clic. */
 export default function DetailDepense(
-  { ligne, stockage, photoInitiale, banqueReliee, onAttacher, onLien, onRapprocher, onCorriger, onSupprimer }: {
+  { ligne, categorie, stockage, photoInitiale, banqueReliee, onAttacher, onLien, onRapprocher, onCorriger, onSupprimer }: {
     ligne: LigneDepense;
+    /** Dite ou devinée : la même que dans la liste. */
+    categorie: CategorieDepense | null;
     stockage: StockageJustificatifs;
     /** La photo prise à l'ajout (« photo d'abord »), à partager depuis ce détail. */
     photoInitiale: File | null;
@@ -115,7 +118,7 @@ export default function DetailDepense(
         <Fait terme="Montant TTC" valeur={eurExact(depense.montantTtc)} />
         <Fait terme="Taux de TVA" valeur={`${(depense.tauxTva * 100).toFixed(1).replace('.', ',')} %`} />
         <Fait terme="Provenance" valeur={libelleProvenance(depense.provenance)} />
-        <Fait terme="Catégorie" valeur={depense.categorie ?? 'Non classée'} />
+        <Fait terme="Catégorie" valeur={categorie === null ? 'À classer' : nomDeCategorie(categorie)} />
         {comptes.length > 0 && (
           <Fait
             terme="Compte"

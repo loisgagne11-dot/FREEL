@@ -85,6 +85,8 @@ porte pas.
 | **TVA due** | La TVA collectée moins la TVA déductible, à payer à sa déclaration. |
 | **Passage à la TVA** | Le jour où la franchise cesse : celui de l'encaissement qui dépasse le seuil majoré, ou le 1ᵉʳ janvier qui suit un dépassement du seuil de base. Se compte hors taxes, prorata compris l'année de création. | Les clients établis hors de France, les activités exonérées. |
 | **TVA récupérée** | La TVA des achats payés sur la période que la loi laisse déduire, pièce à l'appui. Jamais celle d'un billet de transport de personnes ; pas celle d'un « Déplacement » tant qu'on n'a pas dit si c'en était un. | La TVA autoliquidée sur un achat hors de France : due et déduite ensemble, elle se dit à part. |
+| **Ce qui revient** | À Achats : le TTC payé des dépenses suivies, et de celles que deux mois voisins montrent chez le même marchand à 1 € près. « Par mois en ce moment » est leur coût d'un an divisé par douze. | Un restaurant, même pris deux fois au même prix ; un abonnement arrêté, dans le « par mois en ce moment ». |
+| **Ponctuel** | À Achats : le dépensé moins ce qui revient. | — |
 
 ## L'activité
 

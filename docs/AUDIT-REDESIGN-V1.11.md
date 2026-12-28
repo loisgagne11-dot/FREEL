@@ -2671,6 +2671,18 @@ Planche `direction/analyse-retours-28-decembre.html`, validée le 28/12.
 
 Un œil de 44 px dans le champ, à droite, repris de celui qui masque les montants. La planche `connexion.html` ne le montre pas : ajout demandé par le propriétaire après sa validation.
 
+## 28/12 — Lot 136, Achats par catégorie
+
+Planche `direction/achats-categories.html`, validée le 28/12. Relu à 390, 1 024 et 1 440 px, en Calme et en Nuit.
+
+| Écran | Ce qui change | Écart avec la planche |
+|---|---|---|
+| Achats, en-tête | Cinq chiffres, deux graphes, à la place de la barre par poste | Aucun |
+| « À ranger » | Les états d'avant, avec la catégorie sur la ligne | Le compte et la TVA restent en colonnes : la planche les avait oubliés |
+| « Par catégorie » | La raison du classement, la pièce, le choix sur la ligne | « Billet de transport » au lieu de « Transport » |
+| « Ce qui revient » | Rythme, prochaine date, prix, coût par an | Une dépense suivie s'ouvre pour être modifiée ; les autres se disent « repérée dans tes achats » |
+| Couleurs | `--achat-revient`, `--achat-ponctuel`, choisies par thème et contrôlées pour les daltonismes | Relevé de Trésorerie : ses couleurs de rubriques n'ont pas changé |
+
 ## 28/12 — Lot 135, le thème dans la barre du haut
 
 | Écran | Ce qui change | Conforme à |

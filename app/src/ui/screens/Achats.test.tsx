@@ -76,7 +76,7 @@ describe('ce que l’absence de pièce coûte', () => {
   it('marque chaque ligne sans pièce, et dit pourquoi la TVA manque', () => {
     semer({ depenses: [depense()] });
     rendre();
-    expect(screen.getByText('pièce à joindre')).toBeTruthy();
+    expect(screen.getByLabelText('Joindre la pièce, Fournisseur')).toBeTruthy();
     expect(screen.getByText(/20,00.€ avec la pièce/)).toBeTruthy();
   });
 });
@@ -275,7 +275,7 @@ describe('saisie', () => {
     const utilisateur = userEvent.setup();
 
     await utilisateur.click(screen.getByRole('button', { name: 'Ajouter un achat' }));
-    await utilisateur.type(screen.getByLabelText('Libellé'), 'Train Paris-Lyon');
+    await utilisateur.type(await screen.findByLabelText('Libellé'), 'Train Paris-Lyon');
     await utilisateur.type(screen.getByLabelText('Montant TTC (€)'), '88');
     await utilisateur.clear(screen.getByLabelText('Taux de TVA (%)'));
     await utilisateur.type(screen.getByLabelText('Taux de TVA (%)'), '10');
@@ -597,7 +597,7 @@ describe('chiffres et groupes', () => {
     semer({ depenses: [depense({ id: 'a' }), depense({ id: 'b' }), depense({ id: 'c', justificatifId: 'p' })] });
     rendre();
     expect(sansPiece()).toBe('Sans pièce2sur 3 achats');
-    expect(within(ouvrirLEtat('Il manque la pièce')).getAllByText('pièce à joindre')).toHaveLength(2);
+    expect(within(ouvrirLEtat('Il manque la pièce')).getAllByLabelText(/^Joindre la pièce/)).toHaveLength(2);
     cleanup();
     semer({ depenses: [depense({ justificatifId: 'p1' })] });
     rendre();
@@ -632,27 +632,56 @@ describe('chiffres et groupes', () => {
   it('quitter un état garde son montant à l’écran', async () => {
     semer({ depenses: [depense({ id: 'a' }), depense({ id: 'b', justificatifId: 'p' })] });
     rendre();
-    expect(screen.getByText('pièce à joindre')).toBeTruthy();
+    expect(screen.getByLabelText('Joindre la pièce, Fournisseur')).toBeTruthy();
     await userEvent.setup().click(boutonDeLEtat('C’est en ordre')!);
-    expect(screen.queryByText('pièce à joindre')).toBeNull();
+    expect(screen.queryByLabelText('Joindre la pièce, Fournisseur')).toBeNull();
     expect(boutonDeLEtat('Il manque la pièce')!.textContent).toMatch(/120,00.€ TTC/);
   });
 
-  it('filtre par poste : les chiffres et les groupes suivent, la répartition garde le tout', async () => {
+  it('toucher une catégorie montre ses achats et ses mois ; les chiffres du haut gardent le tout', async () => {
     semer({ depenses: [
       depense({ id: 'a', categorie: 'Matériel', montantTtc: euros(900) }),
       depense({ id: 'b', categorie: 'Logiciels', montantTtc: euros(100) }),
-      depense({ id: 'c', montantTtc: euros(50) })
+      depense({ id: 'c', fournisseur: 'Vente Démo', libelle: '', montantTtc: euros(50) })
     ] });
     rendre();
     const u = userEvent.setup();
-    const poste = screen.getByRole('combobox', { name: 'Poste' });
-    await u.selectOptions(poste, 'Logiciels');
-    expect(screen.getByText('TTC, 1 achat')).toBeTruthy();
-    expect(within(screen.getByRole('list', { name: 'Dépensé par poste' })).getAllByRole('listitem').map((x) => x.textContent))
-      .toEqual([expect.stringMatching(/^Matériel900/), expect.stringMatching(/^Logiciels100/), expect.stringMatching(/^Non classé50/)]);
-    await u.selectOptions(poste, 'Non classé');
-    expect(screen.getByText('TTC, 1 achat')).toBeTruthy();
+    const barres = await screen.findByRole('region', { name: 'Par catégorie' });
+    expect(within(barres).getAllByRole('button').map((x) => x.textContent))
+      .toEqual([expect.stringMatching(/^Matériel900.*86/), expect.stringMatching(/^Logiciels100.*10/), expect.stringMatching(/^À classer50.*5/)]);
+    await u.click(within(barres).getByRole('button', { name: /^À classer/ }));
+    expect(screen.getByText('TTC, 3 achats')).toBeTruthy();
+    expect(within(screen.getByRole('table')).getAllByRole('combobox')).toHaveLength(1);
+    expect(screen.getByText('rien ne dit ce que c’est')).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Mois par mois' })).getByText(/^Septembre 2026/).textContent).toMatch(/: 50/);
+    // Un second toucher rend tout.
+    await u.click(within(barres).getByRole('button', { name: /^À classer/ }));
+    expect(within(screen.getByRole('table')).getAllByRole('combobox')).toHaveLength(3);
+  });
+
+  it('changer la catégorie d’un achat reclasse ceux du même marchand jamais classés, et le dit', async () => {
+    semer({ depenses: [
+      depense({ id: 'a', fournisseur: 'Table Démo', libelle: '', payeeLe: dateISO('2026-09-10') }),
+      depense({ id: 'b', fournisseur: 'Table Démo', libelle: '', montantTtc: euros(40), payeeLe: dateISO('2026-04-02') })
+    ] });
+    rendre();
+    const u = userEvent.setup();
+    await u.click(screen.getByRole('button', { name: 'Par catégorie' }));
+    await u.selectOptions(screen.getAllByRole('combobox', { name: 'Catégorie, Table Démo' })[0]!, 'Restaurant');
+    expect(screen.getAllByRole('combobox', { name: 'Catégorie, Table Démo' }).map((x) => (x as HTMLSelectElement).value)).toEqual(['Repas', 'Repas']);
+    expect(screen.getByText('classé par toi')).toBeTruthy();
+    expect(screen.getByText('comme ton achat du 10 sept.')).toBeTruthy();
+    // Devinée, elle ne s'écrit pas : une supposition n'est pas une réponse.
+    expect(useFaits.getState().faits.depenses.map((d) => d.categorie ?? null)).toEqual(['Repas', null]);
+  });
+
+  it('« SNCF » jamais classé : la page demande si c’est un billet avant de promettre sa TVA', async () => {
+    semer({ depenses: [depense({ fournisseur: 'SNCF', libelle: 'Aller Lyon', justificatifId: 'p' })] });
+    rendre();
+    expect(boutonDeLEtat('À vérifier')).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Oui, un billet' }));
+    expect(useFaits.getState().faits.depenses[0]?.categorie).toBe('Billet de transport');
+    expect(boutonDeLEtat('C’est en ordre')).toBeTruthy();
   });
 
   it('joint la pièce depuis la ligne, et dit le refus sur place', async () => {
@@ -770,7 +799,7 @@ describe('registre en tableau', () => {
     ] });
     rendre();
     expect(screen.getAllByRole('img', { name: 'récurrente' })).toHaveLength(2);
-    expect(screen.getByText(/de dépenses récurrentes sur la période/)).toBeTruthy();
+    expect(screen.getByText('Ce qui revient', { selector: 'dt' }).parentElement?.textContent).toMatch(/^Ce qui revient240.€/);
   });
 
   // Vers Obligations, où vit le dossier de TVA depuis le lot 51 — et par la
@@ -789,14 +818,14 @@ describe('registre en tableau', () => {
     semer({ depenses: [depense()] });
     rendre();
     expect(screen.queryAllByRole('table')).toHaveLength(tableaux);
-    expect(screen.getByText('pièce à joindre')).toBeTruthy();
+    expect(tableaux === 1 ? screen.getByLabelText('Joindre la pièce, Fournisseur') : screen.getByText('pièce à joindre')).toBeTruthy();
   });
 
   it('ouvre la dépense au clic sur sa ligne', async () => {
     semer({ depenses: [depense()] });
     rendre();
     const u = userEvent.setup();
-    await u.click(screen.getByText('pièce à joindre'));
+    await u.click(screen.getByText('Abonnement'));
     const ligne = screen.getByRole('button', { name: /Abonnement/ });
     expect(ligne.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByText('Pays du fournisseur')).toBeTruthy();

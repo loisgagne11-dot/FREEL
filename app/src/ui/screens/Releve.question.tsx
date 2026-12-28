@@ -17,7 +17,7 @@ import { libelleLisible } from '../../domain/calculs/banque.libelle';
 import { cleDeLibelle } from '../../domain/calculs/banque.regles';
 import { joursEntre } from '../../domain/dates';
 import { categorieDevinee } from '../../domain/calculs/banque.question';
-import { type CategorieDepense, REPAS } from '../../domain/calculs/depenses.categories';
+import { type CategorieDepense, MUTUELLE, REPAS, nomDeCategorie } from '../../domain/calculs/depenses.categories';
 import { rythmeVu } from '../../domain/calculs/depenses.prevues';
 import type { NatureDette } from '../../domain/calculs/provisions';
 import { AvertirEcheance } from '../components/AvertirEcheance';
@@ -138,8 +138,8 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
   const enUnClic = (): ReactNode => {
     const devinee = categorieDevinee(m.libelle);
     return <>
-      {devinee !== null && principal(devinee, noter(devinee))}
-      {EN_UN_CLIC.filter((c) => c !== devinee).map((c) => <span key={c}>{second(c, noter(c))}</span>)}
+      {devinee !== null && principal(nomDeCategorie(devinee), noter(devinee))}
+      {EN_UN_CLIC.filter((c) => c !== devinee).map((c) => <span key={c}>{second(nomDeCategorie(c), noter(c))}</span>)}
     </>;
   };
   /** « TVA » : l'échéance de cette nature si une seule ressemble au montant ; sinon, on choisit laquelle. */
@@ -246,7 +246,8 @@ export function LigneQuiAttend({ ligne, groupe = null, echeance, compte, onRepon
     /* D'un clic quand le relevé montre déjà le rythme ; sinon le formulaire le
        demande, et il est rempli du reste. */
     const rythme = rythmeVu(m, faits.mouvementsBancaires);
-    oui = principal('Assurance RC Pro', () => {
+    // Une mutuelle n'est pas une RC Pro : le formulaire s'ouvre, rempli du reste.
+    oui = categorieDevinee(m.libelle) === MUTUELLE ? principal('Mutuelle', () => setFenetre('revient')) : principal('RC Pro', () => {
       if (rythme === null) { setFenetre('revient'); return; }
       const suivies = classerEnAssurance(m.id, fournisseurDepuisLibelle(m.libelle), rythme);
       onRepondu(`Retenu : RC Pro revient ${TOUS_LES[rythme]}, et se rangera seule dans tes achats.`
