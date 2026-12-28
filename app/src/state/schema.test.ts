@@ -107,7 +107,7 @@ describe('refus d’un élément de liste illisible', () => {
   });
 
   it('accepte le jeu de démonstration livré', () => {
-    const demo: unknown = JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8'));
+    const demo: unknown = JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8'));
     expect(motifRefusFaits(demo)).toBeNull();
   });
 });
@@ -969,7 +969,7 @@ describe('schéma 45 → 46 : à qui s’adresse un compte rendu', () => {
 
 describe('le jeu de démonstration', () => {
   const brutDemo = JSON.parse(
-    readFileSync(new URL('../../public/jeu-de-demonstration.json', import.meta.url), 'utf8')
+    readFileSync(new URL('../../src/test/jeu-de-captures.json', import.meta.url), 'utf8')
   ) as Record<string, unknown>;
 
   it('se déclare au schéma courant', () => {

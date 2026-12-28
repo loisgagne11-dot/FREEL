@@ -48,7 +48,7 @@ describe('alerte de conservation', () => {
  * Le test lit le premier rendu tel quel, avant tout effet.
  */
 it('le dossier est chargé dès le premier rendu, pas dans un effet après lui', () => {
-  localStorage.setItem(CLE_STOCKAGE, readFileSync('public/jeu-de-demonstration.json', 'utf8'));
+  localStorage.setItem(CLE_STOCKAGE, readFileSync('src/test/jeu-de-captures.json', 'utf8'));
   window.location.hash = '#/pilote';
   // Un rendu serveur n'exécute aucun effet : ce qu'il a chargé, la première
   // peinture l'a. (`render` de la bibliothèque de test exécute les effets

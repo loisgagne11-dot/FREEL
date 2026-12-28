@@ -35,7 +35,7 @@ import { ouvrirFinDAnnee } from './ouvrir-fin-d-annee.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ICI, '..', 'dist');
-const JEU = JSON.parse(readFileSync(join(ICI, '../public/jeu-de-demonstration.json'), 'utf8'));
+const JEU = JSON.parse(readFileSync(join(ICI, '../src/test/jeu-de-captures.json'), 'utf8'));
 const CHROMIUM_FOURNI = '/opt/pw-browsers/chromium';
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

@@ -15,7 +15,7 @@ import { valeurPubliee } from '../test/resolution';
 
 const JUIN = new Date(2026, 5, 10, 12);
 const DEMO = completerFaitsCourants(
-  JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')) as Record<string, unknown>
+  JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8')) as Record<string, unknown>
 );
 const DECEMBRE = le(2026, 12, 15);
 const ESSAI = faitsAu(chargerJeu(), DECEMBRE);

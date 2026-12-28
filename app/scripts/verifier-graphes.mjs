@@ -64,7 +64,7 @@ const serveur = createServer(async (q, r) => {
 });
 await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${serveur.address().port}/`;
-const JEU = JSON.parse(await readFile(new URL('../public/jeu-de-demonstration.json', import.meta.url), 'utf8'));
+const JEU = JSON.parse(await readFile(new URL('../src/test/jeu-de-captures.json', import.meta.url), 'utf8'));
 const CHROMIUM = '/opt/pw-browsers/chromium';
 const navigateur = await chromium.launch(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {});
 const echecs = [];

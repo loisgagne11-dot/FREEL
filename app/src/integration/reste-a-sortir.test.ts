@@ -16,7 +16,7 @@ import { chargerJeu, le } from '../test/jeu-d-essai';
  * tombaient pas d'accord — même mot, deux chiffres. Le test d'accord porte
  * sur les deux jeux complets, nature par nature.
  */
-const DEMO = completerFaits(JSON.parse(readFileSync(join(import.meta.dirname, '../../public/jeu-de-demonstration.json'), 'utf8')));
+const DEMO = completerFaits(JSON.parse(readFileSync(join(import.meta.dirname, '../../src/test/jeu-de-captures.json'), 'utf8')));
 const CAS = [
   { nom: 'jeu d’essai, 15/12/2026', faits: chargerJeu(), maintenant: le(2026, 12, 15) },
   { nom: 'démonstration, 10/06/2026', faits: DEMO, maintenant: new Date('2026-06-10T09:00:00Z') }

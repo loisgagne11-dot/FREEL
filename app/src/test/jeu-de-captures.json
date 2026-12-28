@@ -1,13 +1,9 @@
 {
   "_lisezMoi": [
-    "Jeu de démonstration partagé. Il sert à DEUX choses, et c'est pour cela",
-    "qu'il vit ici plutôt que dans du code de test :",
-    "",
-    "1. `app/scripts/capturer-app.mjs` le charge, horloge figée au 10 juin 2026,",
-    "   pour rendre nos écrans dans les mêmes conditions que le handoff ;",
-    "2. l'écran Config le propose pour remplir une application vierge — recalé",
-    "   à la date du jour (`recalerDemonstration`), pour que la démonstration",
-    "   ne vieillisse pas en retards fabriqués.",
+    "Jeu des captures et des tests : `app/scripts/capturer-app.mjs` le charge,",
+    "horloge figée au 10 juin 2026, pour rendre nos écrans toujours pareils.",
+    "Ce n'est PLUS le mode démo de l'application : `state/demonstration.ts` le",
+    "construit pour le jour où on l'ouvre (lot 142).",
     "",
     "Il montre une activité SEREINE : déclarations à jour, provisions couvertes,",
     "quelques mois d'autonomie, une facture à relancer. Ses chiffres se tiennent",

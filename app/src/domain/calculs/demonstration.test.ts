@@ -11,7 +11,7 @@ import { estLeJeuDeDemonstration } from './demonstration';
  */
 describe('reconnaître le jeu de démonstration', () => {
   const demo = JSON.parse(
-    readFileSync(new URL('../../../public/jeu-de-demonstration.json', import.meta.url), 'utf8')
+    readFileSync(new URL('../../../src/test/jeu-de-captures.json', import.meta.url), 'utf8')
   ) as { readonly entreprise: { readonly nom: string; readonly siret: string } };
 
   it('reconnaît le jeu tel qu’il est livré', () => {

@@ -103,13 +103,8 @@ export function Accueil() {
   async function voirLaDemonstration(): Promise<void> {
     setRefusDemo(null);
     try {
-      const reponse = await fetch(`${import.meta.env.BASE_URL}jeu-de-demonstration.json`);
-      if (!reponse.ok) throw new Error('indisponible');
-      const brut: unknown = await reponse.json();
-      // Recalé sur la date du jour, comme depuis Données : un jeu figé au
-      // 10 juin montrerait en novembre quatre périodes « en retard ».
-      const { recalerJeuBrut } = await import('../../state/demonstration.recalage');
-      const refus = await adopter(recalerJeuBrut(brut, dateDuJour()));
+      const { dossierDemonstration } = await import('../../state/demonstration');
+      const refus = await adopter(dossierDemonstration(dateDuJour()));
       if (refus !== null) { setRefusDemo(refus); return; }
       ecarter();
     } catch {

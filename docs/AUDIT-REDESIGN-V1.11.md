@@ -2726,6 +2726,10 @@ Planche `premier-envoi.html`. Écarts :
 | Fenêtre, ordinateur | Une croix en plus des boutons | Celle de toutes les fenêtres de FREEL |
 | Un autre appareil a écrit entre-temps | Un état que la planche ne montre pas | « Rien n'a été remplacé », et l'écran du compte fait choisir |
 
+## 28/12 — Lot 142, la démo en chiffres ronds
+
+Aucun écran redessiné : contrôlé sur le Pilote, le Planning, l'Analyse, Factures, Trésorerie et Obligations avec le nouveau dossier.
+
 ## 28/12 — Lot 138, le mois en cascade
 
 | Écran | Planche `tresorerie-mois-en-cascade.cjs` | Livré |

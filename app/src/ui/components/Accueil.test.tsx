@@ -1,6 +1,5 @@
 /** @vitest-environment jsdom */
 
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -73,26 +72,23 @@ describe('l’accueil', () => {
     expect(await screen.findByRole('heading', { name: 'Ton entreprise' })).toBeTruthy();
   });
 
-  it('charge la démonstration, recalée sur la date du jour, puis se referme', async () => {
-    const jeu = readFileSync('public/jeu-de-demonstration.json', 'utf8');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => JSON.parse(jeu) }));
+  it('charge la démonstration, construite pour aujourd’hui, puis se referme', async () => {
     rendre();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Entrer en mode démo' }));
 
     await vi.waitFor(() => expect(estLeJeuDeDemonstration(useFaits.getState().faits.entreprise)).toBe(true));
     expect(screen.queryByRole('dialog')).toBeNull();
-    // Écrit au 10 juin, le jeu doit vivre au 12 novembre : figé, il
-    // montrerait des mois entiers de périodes « en retard ».
     const emissions = useFaits.getState().faits.recettes.flatMap((r) => (r.emiseLe === null ? [] : [r.emiseLe]));
     expect([...emissions].sort().at(-1)! >= '2026-10-01').toBe(true);
   });
 
   it('dit pourquoi la démonstration ne vient pas, sans rien écrire', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('hors ligne')));
+    vi.doMock('../../state/demonstration', () => { throw new Error('hors ligne'); });
     rendre();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Entrer en mode démo' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/n’a pas pu être chargé/);
     expect(dossierVide(useFaits.getState().faits)).toBe(true);
+    vi.doUnmock('../../state/demonstration');
   });
 
   it('mène au compte pour reprendre l’ancienne application', async () => {

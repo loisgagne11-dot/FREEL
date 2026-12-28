@@ -991,10 +991,6 @@ describe('jeu de démonstration', () => {
   it('demande confirmation avant d’écraser, et n’écrit rien avant', async () => {
     const avant = { ...faitsVides(), soldeInitial: euros(4242) };
     useFaits.setState({ faits: avant });
-    globalThis.fetch = (async () => new Response(
-      JSON.stringify({ version: 10, recettes: [{}, {}], depenses: [], missions: [{}], clients: [{}] }),
-      { status: 200 }
-    )) as typeof fetch;
 
     await afficher('donnees');
     const utilisateur = utilisateurTest();
@@ -1006,13 +1002,14 @@ describe('jeu de démonstration', () => {
   });
 
   it('dit que le jeu n’a pas pu être chargé plutôt que d’échouer en silence', async () => {
-    globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+    vi.doMock('../../state/demonstration', () => { throw new Error('hors ligne'); });
 
     await afficher('donnees');
     const utilisateur = utilisateurTest();
     await utilisateur.click(screen.getByRole('button', { name: 'Charger un jeu de démonstration' }));
 
     expect(await screen.findByText(/n’a pas pu être chargé/)).toBeTruthy();
+    vi.doUnmock('../../state/demonstration');
   });
 });
 

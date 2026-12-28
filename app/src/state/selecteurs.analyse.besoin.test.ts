@@ -17,7 +17,7 @@ import { valeurPubliee, valeurRefusee } from '../test/resolution';
 
 const JUIN = new Date(2026, 5, 10, 12);
 const DEMO = completerFaitsCourants(
-  JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')) as Record<string, unknown>
+  JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8')) as Record<string, unknown>
 );
 /** La même entreprise sans ACRE : un taux constant sur les douze mois. */
 const SANS_ACRE: Faits = { ...DEMO, entreprise: { ...DEMO.entreprise, acre: false } };

@@ -39,7 +39,7 @@ const CREATION = new Date(Date.UTC(2026, 10, 27, 9, 30));
 const DOSSIER = mkdtempSync(join(tmpdir(), 'freel-cra-pdf-'));
 
 function demonstration(): Faits {
-  const chemin = join(import.meta.dirname, '../../public/jeu-de-demonstration.json');
+  const chemin = join(import.meta.dirname, '../../src/test/jeu-de-captures.json');
   return completerFaits(JSON.parse(readFileSync(chemin, 'utf8')));
 }
 

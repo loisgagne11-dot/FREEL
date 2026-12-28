@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 const demonstration = (): Faits =>
-  completerFaits(JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')));
+  completerFaits(JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8')));
 
 const semer = (faits: Faits): void => { useFaits.setState({ faits }); };
 

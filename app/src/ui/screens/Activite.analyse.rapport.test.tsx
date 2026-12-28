@@ -17,7 +17,7 @@ vi.mock('../../infra/telechargement', async (original) => ({
 const { OngletAnalyse } = await import('./Activite.analyse');
 
 const DEMO = completerFaitsCourants(
-  JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')) as Record<string, unknown>
+  JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8')) as Record<string, unknown>
 );
 
 afterEach(() => { cleanup(); vi.useRealTimers(); telecharger.mockReset(); });

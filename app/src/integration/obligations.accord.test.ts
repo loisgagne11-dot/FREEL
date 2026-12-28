@@ -12,7 +12,7 @@ import { completerFaits } from '../state/schema.migrations';
 import { recettesEncaissees } from '../state/selecteurs';
 import { aTraiter, nombreAFaire } from '../state/selecteurs.aTraiter';
 import { montantDeclaration, obligationsEntre } from '../state/selecteurs.obligations';
-import { ANCRE_DEMONSTRATION, recalerDemonstration } from '../state/demonstration.recalage';
+import { dossierDemonstration } from '../state/demonstration';
 import { chargerJeu, faitsAu, isoDe, le } from '../test/jeu-d-essai';
 
 /**
@@ -36,14 +36,14 @@ import { chargerJeu, faitsAu, isoDe, le } from '../test/jeu-d-essai';
  */
 
 const demo = completerFaits(JSON.parse(
-  readFileSync(new URL('../../public/jeu-de-demonstration.json', import.meta.url), 'utf8')
+  readFileSync(new URL('../../src/test/jeu-de-captures.json', import.meta.url), 'utf8')
 ));
 const jeu = chargerJeu();
 
 const COMPTES: readonly { readonly nom: string; readonly faits: Faits; readonly jour: DateISO }[] = [
-  { nom: 'la démonstration à son ancre', faits: demo, jour: dateISO(ANCRE_DEMONSTRATION) },
-  { nom: 'la démonstration recalée au 17 novembre 2026', faits: recalerDemonstration(demo, dateISO('2026-11-17')), jour: dateISO('2026-11-17') },
-  { nom: 'la démonstration recalée au 4 janvier 2027', faits: recalerDemonstration(demo, dateISO('2027-01-04')), jour: dateISO('2027-01-04') },
+  { nom: 'le jeu des captures à son ancre', faits: demo, jour: dateISO('2026-06-10') },
+  { nom: 'la démonstration ouverte le 17 novembre 2026', faits: dossierDemonstration(dateISO('2026-11-17')), jour: dateISO('2026-11-17') },
+  { nom: 'la démonstration ouverte le 4 janvier 2027', faits: dossierDemonstration(dateISO('2027-01-04')), jour: dateISO('2027-01-04') },
   ...[le(2026, 1, 2), le(2026, 4, 30), le(2026, 6, 30), le(2026, 12, 15), le(2027, 1, 2)]
     .map((d) => ({ nom: `le jeu d’essai au ${isoDe(d)}`, faits: faitsAu(jeu, d), jour: isoDe(d) }))
 ];

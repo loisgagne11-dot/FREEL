@@ -2427,6 +2427,10 @@ Montants du jeu d'essai au 15/12, un second client final ajouté pour l'anneau.
 
 Aucun autre nombre ni graphe ajouté, déplacé ou retiré.
 
+## 28/12 — Lot 142, la démo en chiffres ronds
+
+Aucun indicateur ajouté ni retiré ; seuls les chiffres fictifs de la démo changent.
+
 ## 28/12 — Lot 138, le mois en cascade
 
 | Nombre | Où | Ce qu'il compte |

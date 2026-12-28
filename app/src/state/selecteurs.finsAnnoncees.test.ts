@@ -64,7 +64,7 @@ describe('la fin de mission annoncée, dans « à faire »', () => {
   /* La démonstration au 10 juin : la refonte (fin dans 51 jours) ; l'identité
      se reconduit, la carte a sept jours de préavis. */
   it('annonce, sur la démonstration, la seule refonte du site', () => {
-    const demo = completerFaits(JSON.parse(readFileSync('public/jeu-de-demonstration.json', 'utf8')));
+    const demo = completerFaits(JSON.parse(readFileSync('src/test/jeu-de-captures.json', 'utf8')));
     expect(finsDe(demo).map((s) => s.id)).toEqual(['fin-mission-mis-refonte']);
   });
 });
