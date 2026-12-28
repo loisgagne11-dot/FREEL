@@ -2342,6 +2342,15 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
 | Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |
 
+## 28/12 — Lot 134, un seul chiffre d'affaires
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Entré, TTC | Analyse, « Ce qui entre et ce qui sort » | Tout ce qui est arrivé, TVA comprise ; dessous, le CA HT encaissé et la TVA qu'il contient |
+| Chiffre d'affaires HT | Simulateurs | `caDeLAnnee` : projeté au 31 décembre, avec l'encaissé et l'attendu écrits dessous ; encaissé pour une année close |
+| CA de l'année, encaissé et projeté | Pilote, Analyse, Synthèse, seuils | `caEncaisseEntre` et `caDeLAnnee`, seules additions |
+| Seuil de l'an passé | Analyse, volet du seuil ; Synthèse ; Frais réels | Celui de l'année dont le régime se joue : 83 600 € pour 2025, et non 77 700 € |
+
 ## Lot 128 — La commune de la CFE (28/12)
 
 Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa ligne.
@@ -2355,3 +2364,11 @@ Aucun nombre ni graphe ajouté, déplacé ou retiré.
 Aucun montant nouveau. Le nombre de dépenses qui reviennent (celles en cours) se
 lit sur sa propre ligne de Réglages › Trésorerie ; le nombre de lignes classées
 seules remplace « n règles ».
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Jours en avance, en retard | Factures, chaque facture payée | Date de paiement moins échéance affichée (`ecartDePaiement`) ; zéro se dit « le jour prévu » |
+| En avance, le jour prévu, en retard | Factures, tête de « C'est réglé » | Le nombre de factures de chaque cas, sur la liste affichée, filtres compris ; leur somme peut être sous le nombre de factures payées quand l'une n'a pas d'échéance |
+| Payé en (délai habituel) | Factures | Inchangé : de l'émission au paiement, pas de l'échéance au paiement |

@@ -115,7 +115,7 @@ function definitions(s: SyntheseBanque): ReactNode {
       <span><b>Marge avant impôt</b> bénéfice avant impôt ÷ chiffre d’affaires.</span>
       <span><b>Taux d’occupation</b> jours travaillés ÷ jours ouvrés, congés déduits.</span>
       <span><b>Produit et encaissé</b> un mois travaillé est payé plus tard&nbsp;: l’écart est à encaisser.</span>
-      {p.statut !== 'refuse' && <span><b>{annee} au 31 décembre</b> <E v={p.valeur.composition.encaisse} /> de chiffre d’affaires, <E v={p.valeur.composition.beneficeAvantImpot} /> de bénéfice avant impôt.</span>}
+      {p.statut !== 'refuse' && <span><b>{annee} au 31 décembre</b> <E v={p.valeur.composition.encaisse} /> de chiffre d’affaires HT projeté, <E v={p.valeur.composition.beneficeAvantImpot} /> de bénéfice avant impôt.</span>}
     </span>
   );
 }
@@ -169,7 +169,7 @@ function ResultatsAuTelephone({ s }: { readonly s: SyntheseBanque }) {
       <section className={`${st.carte} ${st.parties}`}>
         <Partie
           titre="Mois par mois" montant={<E v={total} />} ouverte={false}
-          sous={`de chiffre d’affaires${e.nature === 'en_cours' ? ', fin d’année prévue comprise' : ''}`}
+          sous={`de chiffre d’affaires HT ${e.nature === 'en_cours' ? 'projeté au 31 décembre' : e.nature === 'previsionnel' ? 'prévu' : 'encaissé'}`}
         >
           <MoisDUneAnnee s={s} annee={e.annee} />
         </Partie>

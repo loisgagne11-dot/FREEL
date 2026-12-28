@@ -14,6 +14,7 @@ celui des sommes reçues, une dépense celle qui est payée.
 |---|---|---|
 | **Chiffre d'affaires encaissé (CA HT)** | Les sommes reçues des clients sur la période, hors TVA. | La TVA collectée (elle se reverse) ; ce qui est facturé mais pas encore payé. |
 | **CA projeté au 31/12** | L'encaissé, plus les factures envoyées à leur échéance et le planning signé au délai de paiement du client. | Les prospects ; toute tendance prolongée. |
+| **Entré, TTC** | Tout ce que les clients ont versé sur le compte, TVA comprise. Il s'écrit toujours avec « TTC », et nomme le CA encaissé HT qu'il contient. | Ce n'est pas un chiffre d'affaires. |
 | **CA prévu (Analyse)** | Le rythme de chaque mission à son tarif, moins les congés de l'année (Réglages › Activité) répartis sur douze mois en part des jours ouvrés, au mois où le client doit payer. | Ce qui a été réellement travaillé, posé ou facturé : c'est la projection. |
 | **Cotisations sociales** | Ce que l'URSSAF prend sur l'encaissé, au taux de chaque mois (ACRE comprise). | — |
 | **CFP** | La contribution à la formation professionnelle : un pourcentage de l'encaissé, payé à l'URSSAF avec les cotisations. | Une dépense de formation : celle-là est une dépense. |
@@ -98,6 +99,7 @@ porte pas.
 | **Marge sous le plafond** | Le plafond − le CA projeté au 31/12 (« marge prévue ») ; l'écart avec l'encaissé à ce jour se dit dessous, nommé. |
 | **Encaissé (Factures)** | Le chiffre d'affaires encaissé, rangé par date de paiement dans la période choisie : le montant de l'Analyse. | Une facture émise dans l'année et payée la suivante. |
 | **À encaisser / attendu** | « À encaisser » : toutes les factures envoyées non payées, HT. « Attendu d'ici le 31 décembre » : la part qui arrive avant la fin de l'année, à l'échéance de chaque client. |
+| **Payée en avance / en retard** | Les jours entre l'échéance d'une facture et son paiement : avant, « en avance » ; après, « en retard » ; le jour même, « le jour prévu ». À ne pas confondre avec « Payé en », le délai entre l'émission et le paiement. |
 | **Versable d'un mois** | Son encaissé HT − ses cotisations et la CFP − sa part de l'impôt de l'année projetée au simulateur − ses dépenses au coût réel − la CFE, au mois où elle est due. Sur l'année, la moyenne des mois finis est le bénéfice après impôt par mois ; sur un trimestre ou un mois, un écart reste, dit à l'écran : le bénéfice y répartit la CFE et l'impôt sur l'année, le versable compte la CFE quand elle est due. **À l'Analyse seulement** : « tu peux te verser », ailleurs, lit le compte et la trésorerie de sécurité. Sans impôt calculable, le libellé dit « avant impôt ». |
 | **Balance d'un mois** | Tout ce qui entre sur le compte − tout ce qui en sort, versements et TVA compris. « Cumulé » additionne les mois de la période ; le solde y ajoute ce qu'il y avait avant. Les lignes « à classer » restent dehors, et l'écran le dit : elles peuvent doubler une échéance déjà comptée. |
 

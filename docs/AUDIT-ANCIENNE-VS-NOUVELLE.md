@@ -1610,6 +1610,13 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 | Retirer une dépense que le relevé ne montre pas | 🟢 conservé | Relevé, « Pas sur ton relevé » |
 | D'où vient le solde, ligne par ligne | 🟢 conservé | Trésorerie, volet du solde |
 
+## 28/12 — Lot 134, un seul chiffre d'affaires
+
+| Fonction | État | Où |
+|---|---|---|
+| Lire le CA encaissé et le CA projeté de l'année | 🟢 conservé | Une source, `caDeLAnnee` |
+| Savoir si deux années de suite dépassent le seuil micro | 🟢 corrigé | Au seuil de l'année dont le régime se joue |
+
 ## 28/12 — Lot 128 : la commune de la CFE
 
 | Fonction | État | Note |
@@ -1628,3 +1635,10 @@ Fonctions nouvelles, absentes de l'ancienne version : comparer un avis d'impôt,
 |---|---|---|
 | Changer de thème depuis toute page | 🟢 retrouvée | Barre du haut ; le choix reste aussi dans Réglages › Affichage |
 | Relire et retirer une règle de classement | 🟢 gardée, renommée | Réglages › Trésorerie › « Ce que FREEL classe tout seul », « Me redemander » |
+
+## 28/12 — Lot 130, payée en avance ou en retard
+
+| Fonction | État | Où |
+|---|---|---|
+| Savoir si une facture a été payée en avance ou en retard | 🟢 nouveau | Factures, sous la date de paiement ; au téléphone, dans la ligne d'état |
+| Dates d'émission, d'échéance et de paiement, montants, gestes | 🟢 conservé | Mêmes rangées, même détail |

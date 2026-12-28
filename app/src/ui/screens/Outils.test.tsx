@@ -89,7 +89,8 @@ describe('l’impôt', () => {
     semer({ recettes: [recette(12000, '2026-03-20'), { ...recette(5000, '2026-11-20'), encaisseeLe: null, modeReglement: null }] });
     await ouvrir();
     expect(valeur('Chiffre d’affaires HT')).toBe('17 000');
-    expect(texte()).toContain('dont 5 000 € prévus');
+    // Encaissé ou projeté : écrit à côté du montant (28/12), jamais un projeté qui se lirait comme acquis.
+    expect(texte()).toContain('projeté au 31 décembre : 12 000 € encaissés, 5 000 € attendus');
   });
 
   it('écrit l’impôt de chaque tranche, le total, le taux moyen et le CA avant la suivante', async () => {

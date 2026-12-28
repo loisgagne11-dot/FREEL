@@ -6,7 +6,7 @@ import type { Faits } from '../../state/schema';
 import { moisCourant, vlAu } from '../../state/selecteurs';
 import { foyerDuComparateur, type RevenuDUneAnnee } from '../../state/selecteurs.simulateurs';
 import { dateLongue } from '../format';
-import { Euro, Ligne, pourcent, Reponse, Seuil } from './Outils.pieces';
+import { Euro, Ligne, NatureDuCa, pourcent, Reponse, Seuil } from './Outils.pieces';
 import s from './Outils.module.css';
 
 /**
@@ -93,7 +93,7 @@ export function SimulateurVl({ faits, revenu, maintenant, aujourdhui, onRevenus 
         texte={<>plafond{plafond.statut === 'hypothese' && ' estimé'} <Euro m={seuil} /></>} />
       <details className={s.detail}>
         <summary>Le calcul</summary>
-        <p className={s.source}>L’impôt de ton foyer en {courante}, au chiffre d’affaires de <Euro m={ici.entrees.ca} />.</p>
+        <p className={s.source}>L’impôt de ton foyer en {courante}, au chiffre d’affaires HT de <Euro m={ici.entrees.ca} />, <NatureDuCa r={ici} />.</p>
         <div className={s.lignes}>{ecart > 0 ? lignes.reverse() : lignes}</div>
         {c.situationDecisive && <p className={s.note} role="status">Seul ou en couple, le montant change&nbsp;: le plus élevé est retenu.</p>}
       </details>

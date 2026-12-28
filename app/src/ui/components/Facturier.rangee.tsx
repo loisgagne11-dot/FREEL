@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { type RecetteSuivie, montantsDeLaFacture } from '../../domain/calculs/facturier';
 import { type EcartAvecLePlanning, cleDuNom } from '../../domain/calculs/lignesFacturation';
 import { emiseParFreel } from '../../domain/calculs/emission';
-import { horsTaxesDe, sansEmission } from '../../domain/calculs/partiesDesFactures';
+import { ecartDePaiement, horsTaxesDe, sansEmission } from '../../domain/calculs/partiesDesFactures';
 import { partsDe } from '../../domain/calculs/tvaEnDedans';
 import type { TvaNonDue } from '../../domain/calculs/tvaNonDue';
 import { joursEntre } from '../../domain/dates';
@@ -72,7 +72,7 @@ function nomDe(x: FactureDeLEcran, missions: ReadonlyMap<string, string>, parMis
 type Ton = 'souci' | 'attente' | 'regle' | 'neutre';
 
 /** L'état en mots, et s'il se dit aussi au bureau, où les colonnes portent déjà les dates. */
-interface EtatDit { readonly ton: Ton; readonly texte: ReactNode; readonly partout: boolean }
+interface EtatDit { readonly ton: Ton; readonly texte: ReactNode; readonly partout: boolean; readonly point?: boolean }
 
 function etatDe(x: FactureDeLEcran, annee: string, liee: string | null): EtatDit {
   const { recette: r, statut, echeanceLe, joursDeRetard } = x.facture;
@@ -93,14 +93,27 @@ function etatDe(x: FactureDeLEcran, annee: string, liee: string | null): EtatDit
   }
   if (x.ecart !== null && x.ecart.montant !== 0) return { ton: 'souci', partout: true, texte: <EcartDit ecart={x.ecart} /> };
   if (statut === 'encaissee') {
+    const ecart = ecartDePaiement(x.facture);
     return {
-      ton: 'regle', partout: r.tvaEnDedans != null,
-      texte: `payée le ${jourCourt(r.encaisseeLe, annee)}${r.tvaEnDedans != null ? ', TVA à ta charge fixée' : ''}`
+      ton: ecart === null ? 'regle' : tonDuPaiement(ecart), partout: r.tvaEnDedans != null, point: ecart !== null,
+      texte: (
+        <>
+          payée le {jourCourt(r.encaisseeLe, annee)}
+          {ecart !== null && <span className={styles.telephone}>, <span className={styles.ponctualite}>{motDuPaiement(ecart)}</span></span>}
+          {r.tvaEnDedans != null && ', TVA à ta charge fixée'}
+        </>
+      )
     };
   }
   if (statut === 'emise') return { ton: 'attente', texte: 'pas encore envoyée', partout: true };
   return { ton: 'attente', texte: `attendue le ${jourCourt(echeanceLe, annee)}, ${dansCombien(echeanceLe)}`, partout: false };
 }
+
+/** L'ambre se confondait avec le vert sur une ligne de texte : payée en retard se dit en rouge. */
+const tonDuPaiement = (ecart: number): Ton => (ecart > 0 ? 'souci' : 'regle');
+
+const motDuPaiement = (ecart: number): string => (ecart === 0 ? 'le jour prévu'
+  : `${nombreDe(Math.abs(ecart), 'jour')} en ${ecart < 0 ? 'avance' : 'retard'}`);
 
 function dansCombien(echeance: DateISO | null): string {
   if (echeance === null) return 'sans échéance';
@@ -158,14 +171,21 @@ export function RangeeFacture(
   const enAttente = statut === 'emise' || statut === 'envoyee';
   const aPayer = enAttente || statut === 'en_retard';
 
+  const ecartPaye = ecartDePaiement(x.facture);
   const payee = (
     <Champ libelle={statut === 'annulation' ? 'Remboursée le' : 'Payée le'} vide={r.encaisseeLe === null && !aPayer}>
       {r.encaisseeLe !== null ? jourCourt(r.encaisseeLe, annee) : aPayer ? 'pas encore' : '—'}
+      {ecartPaye !== null && (
+        /* Réglée, la rangée le dit déjà au téléphone, juste au-dessus. */
+        <span className={`${styles.sous} ${x.partie === 'regle' ? styles.bureau : ''} ${styles.ponctualite} ${styles.point} ${styles[tonDuPaiement(ecartPaye)]}`}>
+          {motDuPaiement(ecartPaye)}
+        </span>
+      )}
     </Champ>
   );
 
   return (
-    <li className={styles.rangee} data-ouverte={ouverte ? '' : undefined}>
+    <li className={styles.rangee} data-partie={x.partie} data-ouverte={ouverte ? '' : undefined}>
       <span className={styles.mois}>
         {x.mois === null ? 'Sans mois' : (
           <>
@@ -185,14 +205,14 @@ export function RangeeFacture(
         <Champ libelle="Numéro" classe={styles.numero}>
           {r.numero === '' ? 'sans numéro' : <><span className={styles.bureau}>n° </span>{r.numero}</>}
         </Champ>
-        <span className={`${styles.etat} ${styles[etat.ton]} ${etat.partout ? '' : styles.telephone}`}>{etat.texte}</span>
+        <span className={`${styles.etat} ${styles[etat.ton]} ${etat.partout ? '' : styles.telephone} ${etat.point === true ? styles.point : ''}`}>{etat.texte}</span>
       </div>
 
       {x.partie === 'regle' && payee}
       <Champ libelle="Émise le" vide={r.emiseLe === null}>{jourCourt(r.emiseLe, annee)}</Champ>
       <Champ libelle="Attendue le" vide={brouillon || echeanceLe === null}>
         {brouillon ? '—' : jourCourt(echeanceLe, annee)}
-        {enAttente && <span className={`${styles.sous} ${styles.bureau}`}>{dansCombien(echeanceLe)}</span>}
+        {enAttente && <span className={`${styles.sous} ${styles.bureau} ${styles.ponctualite} ${styles.attente}`}>{dansCombien(echeanceLe)}</span>}
       </Champ>
       {x.partie !== 'regle' && payee}
 

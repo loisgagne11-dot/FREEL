@@ -308,14 +308,14 @@ describe('le plafond de la micro-entreprise', () => {
 
   /*
    * L'an passé se compare à son plafond PRORATISÉ : 15 000 € en novembre et
-   * décembre 2025 dépassent les 12 985 € de deux mois d'existence, pas les
-   * 77 700 € d'une année. Oublier le prorata fait tomber ce test.
+   * décembre 2025 dépassent les 13 972 € de deux mois d'existence, pas les
+   * 83 600 € d'une année. Oublier le prorata fait tomber ce test.
    */
   it('compare l’an passé à son plafond, prorata compris', () => {
     const p = valeurPubliee(plafondDeLAnnee(creeeEnNovembre(15_000, 10_000), MAINTENANT));
     const n1 = p.anneePrecedente;
     expect(n1?.annee).toBe(2025);
-    expect(n1?.plafond.statut !== 'refuse' && n1?.plafond.valeur).toBe(Math.round((77_700 * 61) / 365));
+    expect(n1?.plafond.statut !== 'refuse' && n1?.plafond.valeur).toBe(Math.round((83_600 * 61) / 365));
     expect(n1?.depasse).toBe(true);
     expect(p.alerte).toBe('annee_precedente');
   });
@@ -334,6 +334,22 @@ describe('le plafond de la micro-entreprise', () => {
     expect(p.joursFacturables.statut !== 'refuse' && p.joursFacturables.valeur).toBe(0);
   });
 
+  /*
+   * Le seuil revalorisé vaut pour les recettes d'avant (BOI-BNC-DECLA-20-10,
+   * § 110) : 80 000 € en 2025 passent les 77 700 € de 2025, pas les 83 600 €
+   * qui décident du régime de 2027. Jugés à leur propre année, ils annonçaient
+   * une sortie du micro qui n'a pas lieu.
+   */
+  it('juge l’an passé au seuil de l’année dont le régime se joue', () => {
+    const f = poser({
+      entreprise: { ...poser().entreprise, debutActivite: dateISO('2024-01-01') },
+      recettes: [recette('a', 80_000, '2025-05-01', '2025-06-01'), recette('b', 84_000, '2026-03-01', '2026-03-10')]
+    });
+    const p = valeurPubliee(plafondDeLAnnee(f, MAINTENANT));
+    expect(p.anneePrecedente?.depasse).toBe(false);
+    expect(p.alerte).toBe('cette_annee');
+  });
+
   /* Une seule année au-dessus n'est pas une sortie : elle se dit, sans plus. */
   it('distingue une seule année au-dessus, et l’absence d’an passé', () => {
     expect(valeurPubliee(plafondDeLAnnee(creeeEnNovembre(1_000, 80_000, true), MAINTENANT)).alerte).toBe('cette_annee');
@@ -342,10 +358,10 @@ describe('le plafond de la micro-entreprise', () => {
     expect(valeurPubliee(plafondDeLAnnee(nouvelle, MAINTENANT)).anneePrecedente).toBeNull();
   });
 
-  it('démonstration : 2025 sous son plafond réduit de 19 585 €', () => {
+  it('démonstration : 2025 sous son plafond réduit de 21 072 €', () => {
     const p = valeurPubliee(plafondDeLAnnee(DEMO, MAINTENANT));
     expect(p.anneePrecedente).toMatchObject({ annee: 2025, encaisse: 5_720, depasse: false });
-    expect(p.anneePrecedente?.plafond.statut !== 'refuse' && p.anneePrecedente?.plafond.valeur).toBe(19_585);
+    expect(p.anneePrecedente?.plafond.statut !== 'refuse' && p.anneePrecedente?.plafond.valeur).toBe(21_072);
     expect(p.alerte).toBe('aucune');
   });
 });

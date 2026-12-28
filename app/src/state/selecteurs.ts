@@ -375,19 +375,30 @@ export function tvaDesDepensesPayees(faits: Faits): { deductible: number; autoli
   return { deductible, autoliquidee };
 }
 
-/** Chiffre d'affaires encaissé sur une année civile. */
-export function caEncaisseAnnee(faits: Faits, annee: number): Euros {
-  return encaisseDeLAnnee(faits, annee, () => true);
-}
-
-function encaisseDeLAnnee(faits: Faits, annee: number, retenir: (m: Mois) => boolean): Euros {
-  const prefixe = String(annee);
+/**
+ * LE chiffre d'affaires encaissé, hors taxes, de `du` à `au` compris : une
+ * année (« 2026 »), un mois (« 2026-11 ») ou un jour, au choix.
+ *
+ * Une seule addition pour tous les écrans. Sept sélecteurs refaisaient la
+ * leur ; elles s'accordaient, mais rien ne l'imposait, et le propriétaire
+ * lisait 76 224 € sur une page et 79 680 € sur une autre sans pouvoir dire
+ * lequel était son CA (28/12). Ce qui entre sur le compte TVA comprise est
+ * une autre notion (`arriveDuMois`), et ce qui est attendu aussi (`caDeLAnnee`).
+ */
+export function caEncaisseEntre(
+  faits: Faits, du: string, au: string, retenir: (m: Mois) => boolean = () => true
+): Euros {
   return euros(
     recettesEncaissees(faits)
-      .filter((r) => r.encaisseeLe.startsWith(prefixe) && retenir(moisDe(r.encaisseeLe)))
+      .filter((r) => r.encaisseeLe.slice(0, du.length) >= du && r.encaisseeLe.slice(0, au.length) <= au
+        && retenir(moisDe(r.encaisseeLe)))
       .reduce<number>((somme, r) => somme + r.montant, 0)
   );
 }
+
+/** Chiffre d'affaires encaissé sur une année civile. */
+export const caEncaisseAnnee = (faits: Faits, annee: number): Euros =>
+  caEncaisseEntre(faits, String(annee), String(annee));
 
 /**
  * Ce qu'une année a encaissé HORS versement libératoire : l'assiette de
@@ -398,7 +409,7 @@ function encaisseDeLAnnee(faits: Faits, annee: number, retenir: (m: Mois) => boo
 export function encaisseAuBareme(faits: Faits, annee: number): Euros | null {
   const mois = Array.from({ length: 12 }, (_, i) => `${annee}-${String(i + 1).padStart(2, '0')}` as Mois);
   if (mois.every((m) => vlAu(faits, m))) return null;
-  return encaisseDeLAnnee(faits, annee, (m) => !vlAu(faits, m));
+  return caEncaisseEntre(faits, String(annee), String(annee), (m) => !vlAu(faits, m));
 }
 
 /**
