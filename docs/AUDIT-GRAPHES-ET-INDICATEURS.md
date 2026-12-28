@@ -2342,6 +2342,16 @@ Graphe ajouté : deux cumuls en **escalier**. Une ligne en biais aurait fait cro
 | Écarts de provisions, par charge | Trésorerie, Mois par mois | Provision d'avant, plus ce que le mois fait naître, moins ce qui est payé, moins la provision de fin de mois ; la somme redonne l'écart |
 | Écart avec la banque (ancien) | — | Retiré : il disait les lignes sans réponse, que le solde compte |
 
+## 28/12 — Lot 139, l'Analyse après les retours
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Versable et versé, en moyenne | « Ce que tu te verses », en tête et en travers du graphe | Les moyennes des mois finis ; au moins deux mois finis pour tracer une ligne, aucune par exercice |
+| « +0,5 » | Au-dessus d'un mois trop versé | Le versé moins le versable |
+| « Échéance dans 16 jours » | Carte « À encaisser, HT » | La plus proche échéance d'une facture envoyée, pas encore en retard |
+| Prévu, par mission | Volet « D'où vient le prévu » | Jours × tarif ; missions moins congés font le prévu |
+| CA encaissé par client | « Tes journées » | HT, sur la période ; la somme est l'encaissé, au centime. Les jours sont ceux que le montant paie |
+
 ## 28/12 — Lot 134, un seul chiffre d'affaires
 
 | Nombre | Où | Ce qu'il compte |
@@ -2358,6 +2368,24 @@ Aucun nombre ne change ; la commune retenue (`trouverCommuneCfe`) se lit sur sa 
 ## 28/12 — Lot 129, voir le mot de passe
 
 Aucun nombre ni graphe ajouté, déplacé ou retiré.
+
+## 28/12 — Lot 136, Achats par catégorie
+
+| Nombre | Où | Ce qu'il compte |
+|---|---|---|
+| Ce qui revient | Achats, en-tête | Le TTC payé sur la période des achats suivis, ou vus deux mois voisins à 1 € près, hors restaurant. Remplace « de dépenses récurrentes sur la période » |
+| … par mois en ce moment | Sous le précédent, et en tête de « Ce qui revient » | Le coût annuel de ce qui est en cours aujourd'hui, divisé par douze : une RC Pro annuelle y compte pour un douzième |
+| Ponctuel | Achats, en-tête | Dépensé moins ce qui revient |
+| Mois par mois | Graphe | Le TTC de chaque mois de l'année, en deux parts ; « Tout » montre les douze derniers mois. Les mois hors de la période choisie sont estompés |
+| Moyenne | Trait pointillé | Sur les mois commencés, depuis le premier achat noté : ni les mois à venir, ni ceux d'avant FREEL |
+| Par catégorie | Barres, du plus gros au plus petit | Le TTC de la période et sa part. La somme redonne « Dépensé » (test). Remplace la barre par poste, qui fondait les petites en « autres » |
+| Par an, changement de prix | « Ce qui revient » | Montant fois le rythme ; écart avec le montant d'avant, sur un an. Payée une seule fois : « rien à comparer » |
+
+## 28/12 — Lot 135, le thème dans la barre du haut
+
+Aucun montant nouveau. Le nombre de dépenses qui reviennent (celles en cours) se
+lit sur sa propre ligne de Réglages › Trésorerie ; le nombre de lignes classées
+seules remplace « n règles ».
 
 ## 28/12 — Lot 130, payée en avance ou en retard
 

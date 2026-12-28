@@ -24,7 +24,7 @@
 export const CATEGORIES_DEPENSE = [
   'Logiciels', 'Hébergement', 'Matériel', 'Déplacement', 'Coworking',
   'Assurance RC Pro', 'Honoraires', 'Formation', 'Télécom', 'Repas',
-  'Billet de transport', 'Péage et parking'
+  'Billet de transport', 'Péage et parking', 'Mutuelle', 'Frais bancaires'
 ] as const;
 
 export type CategorieDepense = (typeof CATEGORIES_DEPENSE)[number];
@@ -32,10 +32,20 @@ export type CategorieDepense = (typeof CATEGORIES_DEPENSE)[number];
 /** Le transport de personnes : train, avion, taxi, métro. Sa TVA ne se récupère jamais. */
 export const BILLET: CategorieDepense = 'Billet de transport';
 export const REPAS: CategorieDepense = 'Repas';
+export const RC_PRO: CategorieDepense = 'Assurance RC Pro';
+/** Une dépense personnelle, que le propriétaire veut suivre avec les autres (28/12). Aucune TVA. */
+export const MUTUELLE: CategorieDepense = 'Mutuelle';
 /** Les autres frais de route, dont la TVA suit la règle ordinaire. */
 export const PEAGE: CategorieDepense = 'Péage et parking';
 /** L'ancienne catégorie, qui mélangeait les deux : la question reste à poser. */
 export const DEPLACEMENT_A_PRECISER: CategorieDepense = 'Déplacement';
+
+/**
+ * Le nom qu'on lit. « Restaurant » et « RC Pro » sont les mots du propriétaire
+ * (28/12) ; la valeur gardée ne change pas, sinon chaque dossier serait à
+ * migrer pour un libellé.
+ */
+export const nomDeCategorie = (c: CategorieDepense): string => (c === REPAS ? 'Restaurant' : c === RC_PRO ? 'RC Pro' : c);
 
 /**
  * Ce que la saisie propose. « Déplacement » n'y figure que s'il est déjà choisi :
@@ -62,7 +72,7 @@ const sansAccent = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, 
 const SYNONYMES_LEGACY: ReadonlyMap<string, CategorieDepense> = new Map([
   ...CATEGORIES_DEPENSE.map((c): [string, CategorieDepense] => [sansAccent(c), c]),
   ['logiciel', 'Logiciels'], ['deplacements', 'Déplacement'], ['telecoms', 'Télécom'],
-  ['formations', 'Formation']
+  ['formations', 'Formation'], ['mutuelles', 'Mutuelle']
 ]);
 
 /**

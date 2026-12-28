@@ -14,7 +14,8 @@ import { dateLongue, eur, formaterJours, moisLong } from '../format';
 import { Greet } from '../components/Greet';
 import { Montant } from '../components/Montant';
 import { FAMILLES, familleSynchro, quandSynchro, useEtatSynchro } from '../synchro.affichage';
-import { lireTheme, themesDisponibles } from '../theme';
+import { type Theme, themesDisponibles } from '../theme';
+import { useTheme } from '../useTheme';
 import { useRoute } from '../useRoute';
 import { useEtroit } from '../useTelephone';
 import { Lignes, SousTitre, TitreSection } from './Config.ligne';
@@ -139,7 +140,8 @@ export function Config() {
   }
 
   const { vue, ligne } = ici;
-  const resumes = resumesDesSections(faits, synchroDite(synchro, session));
+  const [theme] = useTheme();
+  const resumes = resumesDesSections(faits, synchroDite(synchro, session), theme);
   const liste = (
     <Liste vue={vue} telephone={telephone} reste={reste} resumes={resumes} onOuvrir={ouvrir} />
   );
@@ -275,7 +277,7 @@ function ResteARegler(
  * Ce que chaque section dit d'elle-même dans la liste. Dérivé des faits à
  * chaque rendu, jamais stocké : un résumé écrit d'avance finit par mentir.
  */
-function resumesDesSections(faits: Faits, compte: string): Readonly<Record<Section, ReactNode>> {
+function resumesDesSections(faits: Faits, compte: string, theme: Theme): Readonly<Record<Section, ReactNode>> {
   const e = faits.entreprise;
   const m = moisCourant();
   // La FIN de l'ACRE, pas la case : elle restait cochée, et la liste
@@ -312,7 +314,7 @@ function resumesDesSections(faits: Faits, compte: string): Readonly<Record<Secti
     tresorerie: <><Montant>{eur(faits.reserve)}</Montant> de sécurité</>,
     compte,
     donnees: 'Livre CSV, sauvegarde, restauration',
-    affichage: `Thème ${themesDisponibles.find((t) => t.id === lireTheme())?.libelle ?? ''}`
+    affichage: `Thème ${themesDisponibles.find((t) => t.id === theme)?.libelle ?? ''}`
   };
 }
 

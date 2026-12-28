@@ -158,9 +158,9 @@ const VUES = [
     /* Lot 77 (décision 38) : le bénéfice en équation — les charges, le bénéfice
        avant impôt, l'impôt sur le revenu, ce qui reste. */
     ['benefice', '', 'Bénéfice après impôt', 'dl'],
-    ['disponible', '/versements', 'Trésorerie nette', 'svg'], ['encaisser', '/versements', 'À encaisser', 'dl'],
+    ['disponible', '/versements', 'Trésorerie nette', 'svg'], ['encaisser', '/versements', 'À encaisser', 'li'],
     ['seuil', '/journees', 'Avant le seuil de CA', 'dl, ul'], ['tjm', '/journees', 'Sur une journée', 'table, li'],
-    ['clients', '/journees', 'Ton premier client', 'li']
+    ['clients', '/journees', 'Détail', 'li'], ['prevu-compose', '/journees', 'D’où vient le prévu', 'dl']
   ].map(([nom, onglet, ligne, attendu]) => ({
     hash: `#/activite/analyse${onglet}`, nom: `activite-analyse-${nom}`, recharger: true,
     avantDOuvrir: `button:has-text("${ligne}")`, ouvrir: [ligne], attendre: `[role="dialog"] :is(${attendu})`, cadre: true
@@ -328,6 +328,7 @@ const VUES = [
     clics: ['[role="dialog"] li button:text-is("Autre")'], apres: '[role="dialog"] button:has-text("Dépense qui revient")', hauteurAuTelephone: 2600 },
   { hash: '#/achats/repas:mv-repas-11', nom: 'achats-repas', scene: 'classement', recharger: true, attendre: 'text=ton nom et ton adresse', hauteurAuTelephone: 1500 },
   { hash: '#/reglages/tresorerie/regles', nom: 'reglages-regles', scene: 'classement', recharger: true, attendre: '[data-ligne="regles"] li', hauteurAuTelephone: 2000 },
+  { hash: '#/pilote', nom: 'barre-theme', clic: 'button[title="Changer de thème"]', apres: '[role="group"][aria-label="Thème"]' },
   { hash: '#/tresorerie/releve', nom: 'tresorerie-releve-retirer', clics: ['[role="dialog"] button:has-text("Tes comptes")', 'button:has-text("Retirer « Compte perso démo »")'],
     apres: 'button:has-text("Retirer le compte")', hauteurAuTelephone: 2000 },
   /* Obligations n'a pas d'homonyme au handoff : sa référence est la maquette
@@ -369,9 +370,12 @@ const VUES = [
   /* La bande « Poids de tes frais » est chargée à la demande : sans attente,
      la photo partait avant elle (contrôle du lot 30). */
   { hash: '#/achats', nom: 'achats', handoff: 'achats', attendre: '[aria-label="Poids de tes frais"]' },
+  { hash: '#/achats', nom: 'achats-categories', clics: ['button:text-matches("^(Par catégorie|Catégories)$")'], apres: 'text=Coworking' },
+  { hash: '#/achats', nom: 'achats-revient', clics: ['button:text-is("Ce qui revient")'], apres: 'text=par an' },
   /* Le détail d'une dépense : « Déposer une pièce » et « Photographier la pièce »
-     côte à côte (lot 39). */
-  { hash: '#/achats', nom: 'achats-detail', clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'], apres: 'text=Photographier la pièce', cadre: true,
+     côte à côte (lot 39). `recharger` : la vue d'avant laissait la page sur
+     « Ce qui revient », où l'achat à ouvrir n'est pas. */
+  { hash: '#/achats', nom: 'achats-detail', recharger: true, clics: ['button[aria-expanded="false"]:has-text("Fnac Pro")', 'button:has-text("Tout le détail")'], apres: 'text=Photographier la pièce', cadre: true,
     hauteur: 1500, hauteurAuTelephone: 1900 },
   { hash: '#/achats/photo', nom: 'achats-ajout-photo', attendre: 'text=Photo de la pièce', cadre: true },
   /* Lot 30, rapatrié de 40 quinquies (4) : la démonstration n'a aucune pièce
@@ -741,7 +745,8 @@ const SCENES = {
         ...faits,
         mouvementsBancaires: faits.mouvementsBancaires.map((m) => (seules.has(m.id) ? { ...m, classement: 'seule' }
           : m.id === 'mv-remuneration-2026-11' ? { ...m, sansContrepartie: null } : m)),
-        reglesClassement: [{ id: 'reg-1', cle: 'frais tenue compte demo', montant: -4.5, poseeLe: '2026-11-03', suite: { type: 'autre' } }]
+        reglesClassement: [{ id: 'reg-1', cle: 'frais tenue compte demo', montant: -4.5, poseeLe: '2026-11-03', suite: { type: 'autre' } },
+          { id: 'reg-2', cle: 'vir livret epargne demo', montant: -300, poseeLe: '2026-10-04', suite: { type: 'ignorer' } }]
       },
       maintenant: '2026-11-30T09:00:00Z'
     };

@@ -362,8 +362,8 @@ describe('rapprochement', () => {
     const u = await importer();
     const d = await autreChose(u, 'PRLV ABONNEMENT');
     const noms = within(within(d).getByRole('group', { name: 'Une dépense' })).getAllByRole('button').map((b) => b.textContent);
-    expect(noms.slice(0, 3)).toEqual(['Repas', 'Matériel', 'Logiciels']);
-    expect(noms).toHaveLength(12);
+    expect(noms.slice(0, 3)).toEqual(['Restaurant', 'Matériel', 'Logiciels']);
+    expect(noms).toHaveLength(14);
     await u.click(within(d).getByRole('button', { name: 'Coworking' }));
     expect(useFaits.getState().faits.depenses).toMatchObject([{ categorie: 'Coworking' }]);
   });
@@ -373,7 +373,7 @@ describe('rapprochement', () => {
     const u = await importer(['Date;Libellé;Montant', '10/07/2026;CB TABLE DEMO;-21,00', '16/07/2026;CB TABLE DEMO;-34,00', '17/07/2026;CB OUTILS DEMO;-60,00'].join('\n'));
     const carte = await screen.findByRole('region', { name: /^Achats sans catégorie/ }, LONG);
     expect(within(carte).getAllByRole('listitem').map((li) => (li.textContent ?? '').match(/^\D+/u)?.[0].trim())).toEqual(['Outils Demo', 'Table Demo']);
-    await u.click(within(within(carte).getByRole('group', { name: 'Catégorie, Table Demo' })).getByRole('button', { name: 'Repas' }));
+    await u.click(within(within(carte).getByRole('group', { name: 'Catégorie, Table Demo' })).getByRole('button', { name: 'Restaurant' }));
     const deTable = useFaits.getState().faits.depenses.filter((d) => d.fournisseur === 'Table Demo');
     expect(deTable.map((d) => [d.categorie, d.tauxTva])).toEqual([['Repas', 0.1], ['Repas', 0.1]]);
     expect(useFaits.getState().faits.depenses.find((d) => d.fournisseur === 'Outils Demo')?.categorie).toBeNull();
@@ -737,7 +737,7 @@ describe('les questions, les réponses, et ce qui se classe seul', () => {
   it('vue une seule fois, l’assurance se demande : FREEL n’invente pas son rythme', async () => {
     render(<Releve />);
     const u = await importer(csv('03/07/2026;PRLV ASSURANCE DEMO;-42,00'));
-    await u.click(within(aVerifier()).getByRole('button', { name: 'Assurance RC Pro' }));
+    await u.click(within(aVerifier()).getByRole('button', { name: 'RC Pro' }));
     expect(await screen.findByRole('dialog', { name: 'Une dépense qui revient' }, LONG)).toBeTruthy();
     expect(useFaits.getState().faits.depensesRecurrentes).toHaveLength(0);
   });
